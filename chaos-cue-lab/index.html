@@ -1,0 +1,1280 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chaos Cue Lab</title>
+<meta name="description" content="Visual and auditory decision cues for rehabilitation after ACL reconstruction: go/no-go, direction, recall under load, and a Fitlight rule caller.">
+<style>
+:root{
+  --navy:#232D4B; --navy-2:#1A2238; --orange:#E57200; --orange-ink:#B35900;
+  --cyan:#009FDF; --yellow:#FDDA24; --green:#62BB46; --magenta:#EF3F6B; --teal:#25CAD3;
+  --bg:#F5F5F2; --surface:#FFFFFF; --ink:#1B2238; --muted:#5B6275; --line:#DCDEE4; --soft:#EEF0F4;
+  --radius:10px;
+  --font:"Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --display:"Franklin Gothic Medium", "Franklin Gothic", "Libre Franklin", "Segoe UI Semibold", "Segoe UI", system-ui, sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--font);-webkit-font-smoothing:antialiased}
+a{color:var(--navy)}
+button,input,select{font:inherit;color:inherit}
+h1,h2,h3{font-family:var(--display);font-weight:500;letter-spacing:.005em;margin:0}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+
+/* Header */
+header.top{background:var(--navy);color:#fff;border-bottom:4px solid var(--orange)}
+header.top .wrap{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-top:18px}
+.brand h1{font-size:26px;line-height:1.15}
+.brand p{margin:2px 0 14px;color:#C9CEDB;font-size:14px}
+nav.tabs{display:flex;gap:2px;flex-wrap:wrap}
+nav.tabs button{background:transparent;border:0;color:#C9CEDB;padding:10px 14px 12px;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-4px;font-size:14px}
+nav.tabs button[aria-selected="true"]{color:#fff;border-bottom-color:#fff}
+nav.tabs button:hover{color:#fff}
+nav.tabs button:focus-visible{outline:2px solid #fff;outline-offset:-2px}
+
+main{padding:22px 0 40px}
+.tabpanel[hidden]{display:none}
+
+/* Layout */
+.cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:900px){.cols{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;margin-bottom:16px}
+.card h2{font-size:17px;margin-bottom:10px;color:var(--navy);display:flex;align-items:center;gap:10px}
+.card h2 .num{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--navy);color:#fff;font:600 13px var(--font)}
+.hint{color:var(--muted);font-size:13px;margin:6px 0 0}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.row > label.lbl{min-width:120px;color:var(--muted);font-size:13px}
+.field{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
+.field input[type=number],.field input[type=text],.field select{padding:7px 9px;border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--ink);min-width:0}
+.field input[type=number]{width:90px}
+input[type=range]{accent-color:var(--navy);width:150px}
+input[type=checkbox]{accent-color:var(--navy);width:16px;height:16px}
+
+/* Task picker */
+.tasks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (max-width:520px){.tasks{grid-template-columns:1fr}}
+.task{text-align:left;background:#fff;border:1px solid var(--line);border-radius:9px;padding:12px 14px;cursor:pointer;position:relative}
+.task:hover{border-color:#AEB3C2}
+.task[aria-pressed="true"]{border-color:var(--navy);box-shadow:inset 0 0 0 1px var(--navy);background:#F8F9FC}
+.task[aria-pressed="true"]::before{content:"";position:absolute;left:-1px;top:10px;bottom:10px;width:4px;border-radius:0 3px 3px 0;background:var(--orange)}
+.task b{display:block;font-family:var(--display);font-weight:500;font-size:15.5px;color:var(--navy)}
+.task span{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+
+/* Levels */
+.levels{display:grid;gap:8px}
+.level{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:center;text-align:left;background:#fff;border:1px solid var(--line);border-radius:9px;padding:9px 12px;cursor:pointer}
+.level .n{width:30px;height:30px;border-radius:7px;display:grid;place-items:center;background:var(--soft);color:var(--navy);font-weight:700}
+.level[aria-pressed="true"]{border-color:var(--navy);box-shadow:inset 0 0 0 1px var(--navy)}
+.level[aria-pressed="true"] .n{background:var(--navy);color:#fff}
+.level small{color:var(--muted);font-size:13.5px;line-height:1.35}
+.level small b{color:var(--ink);font-weight:600}
+
+/* Segmented control */
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
+.seg button{border:0;background:#fff;padding:7px 12px;cursor:pointer;font-size:13.5px;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--navy);color:#fff}
+.seg button:focus-visible,.task:focus-visible,.level:focus-visible,.btn:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+
+.btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 14px;cursor:pointer;font-size:14px}
+.btn:hover{border-color:#AEB3C2}
+.btn.primary{background:var(--navy);border-color:var(--navy);color:#fff}
+.btn.primary:hover{background:#2E3A5F}
+.btn.go{background:var(--orange);border-color:var(--orange);color:#fff;font-family:var(--display);font-size:19px;padding:13px 22px;width:100%;letter-spacing:.02em}
+.btn.go:hover{background:#D06800}
+.btn.small{padding:5px 10px;font-size:13px}
+.startbox{position:sticky;top:12px}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:13px;color:var(--muted);margin-top:12px}
+kbd{font:600 12px var(--font);background:var(--soft);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 6px;color:var(--ink);white-space:nowrap}
+.colors{display:flex;flex-wrap:wrap;gap:6px}
+.colors label{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:4px 10px 4px 6px;font-size:13px;cursor:pointer;background:#fff}
+.colors .sw{width:14px;height:14px;border-radius:50%;border:1px solid rgba(0,0,0,.2)}
+.note{border-left:3px solid var(--orange);background:#FFF7EF;padding:8px 12px;border-radius:0 8px 8px 0;font-size:13.5px;color:#4A3A2A;margin:10px 0 0}
+
+/* Results */
+#results[hidden]{display:none}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:8px 0 14px}
+.stat{background:var(--soft);border-radius:9px;padding:10px 12px}
+.stat .v{font:600 24px var(--display);color:var(--navy)}
+.stat .k{font-size:12.5px;color:var(--muted)}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:12.5px}
+.tablewrap{overflow-x:auto;max-height:420px;overflow-y:auto;border:1px solid var(--line);border-radius:8px}
+.tablewrap table th{position:sticky;top:0;background:#fff}
+.pill{display:inline-block;border-radius:999px;padding:1px 8px;font-size:12px;font-weight:600}
+.pill.ok{background:#E6F4E1;color:#2F6B1E}.pill.err{background:#FDE7EC;color:#9B1C3A}.pill.hes{background:#FFF2D6;color:#7A5200}.pill.na{background:var(--soft);color:var(--muted)}
+.dtc{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
+.dtc output{font:600 20px var(--display);color:var(--navy);min-width:90px}
+
+/* Station cards */
+.cardgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media (max-width:900px){.cardgrid{grid-template-columns:1fr}}
+.scard{background:#fff;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;break-inside:avoid}
+.scard header{background:var(--navy);color:#fff;padding:12px 16px;border-bottom:3px solid var(--orange)}
+.scard header h3{font-size:19px}
+.scard header p{margin:2px 0 0;color:#C9CEDB;font-size:13px}
+.scard .body{padding:12px 16px}
+.scard h4{margin:12px 0 4px;font-size:12.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--orange-ink)}
+.scard ol,.scard ul{margin:0;padding-left:20px}
+.scard li{margin:2px 0}
+.scard .refs{font-size:12.5px;color:var(--muted)}
+
+/* Evidence */
+.prose{max-width:820px}
+.prose h2{font-size:21px;color:var(--navy);margin:22px 0 8px}
+.prose h2:first-child{margin-top:0}
+.prose p,.prose li{max-width:75ch}
+.refs-list li{margin:6px 0;font-size:14px}
+.callout{background:#fff;border:1px solid var(--line);border-left:4px solid var(--navy);border-radius:0 9px 9px 0;padding:12px 16px;margin:12px 0}
+
+footer{border-top:1px solid var(--line);color:var(--muted);font-size:13px;padding:16px 0 30px}
+footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+/* ============ Run overlay (TV display) ============ */
+.run{position:fixed;inset:0;z-index:50;overflow:hidden;font-family:var(--display);
+  --bg:#232D4B; --fg:#FFFFFF; --dim:rgba(255,255,255,.55); --strip:rgba(10,15,30,.78);
+  background:var(--bg);color:var(--fg)}
+.run.light{--bg:#FFFFFF; --fg:#232D4B; --dim:rgba(35,45,75,.5); --strip:rgba(35,45,75,.92)}
+.run[hidden]{display:none}
+body.running{overflow:hidden}
+.run.nocursor{cursor:none}
+#distract{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.run-top{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;gap:2vw;padding:1.6vh 2.4vw;font-size:2.3vmin;color:var(--dim);letter-spacing:.04em;z-index:2}
+.run-top #runRule{color:var(--fg);opacity:.8;text-align:center;flex:1}
+.stage{position:absolute;inset:0;display:grid;place-items:center;z-index:1}
+#stageInner{display:flex;flex-direction:column;align-items:center;justify-content:center;transition:none;text-align:center}
+.fix{font-size:7vmin;color:var(--dim);font-family:var(--font);font-weight:300}
+.listen{display:flex;flex-direction:column;align-items:center;gap:1vmin;color:var(--dim);font-size:3.4vmin;letter-spacing:.1em;text-transform:uppercase}
+.listen svg{width:12vmin;height:12vmin}
+.cue-shape{width:44vmin;height:44vmin;background:var(--c);display:grid;place-items:center;color:#fff;font-size:11vmin;letter-spacing:.04em;position:relative}
+.cue-shape.circle{border-radius:50%}
+.cue-shape.square{border-radius:3vmin}
+.cue-shape.square.labeled{background:transparent;border:2.2vmin dashed var(--c);color:var(--c)}
+.cue-shape .lbl{position:relative;z-index:1}
+.cue-shape .x{position:absolute;font-size:30vmin;opacity:.18;line-height:1}
+.cue-shape.circle .lbl{color:#13213D}
+.cue-arrow{width:50vmin;height:50vmin}
+.cue-arrow svg{width:100%;height:100%;display:block}
+.cue-label{font-size:8vmin;margin-top:1vmin;letter-spacing:.06em}
+.cue-word{position:relative;width:56vmin;height:56vmin}
+.cue-word svg{position:absolute;inset:0;width:100%;height:100%}
+.cue-word span{position:absolute;inset:0;display:grid;place-items:center;font-size:10.5vmin;letter-spacing:.04em;color:var(--fg);paint-order:stroke fill;-webkit-text-stroke:1.2vmin var(--bg)}
+.cue-caption{font-size:7vmin;margin-top:2.4vmin;letter-spacing:.03em;color:var(--fg)}
+.flanker{display:flex;gap:1vmin}
+.flanker .cue-arrow{width:20vmin;height:20vmin}
+.cue-text{font-size:11vmin;line-height:1.05;letter-spacing:.03em;max-width:88vw}
+.cue-sub{font-size:4.6vmin;color:var(--dim);margin-top:2.4vmin;font-family:var(--font);max-width:80vw}
+.items{display:flex;flex-wrap:wrap;gap:3vmin 5vmin;justify-content:center;max-width:90vw}
+.items .it{font-size:13vmin;line-height:1}
+.items.words .it{font-size:9vmin}
+.items .swatch{display:flex;flex-direction:column;align-items:center;gap:1.2vmin;font-size:4.4vmin}
+.items .swatch i{display:block;width:15vmin;height:15vmin;border-radius:50%;border:.5vmin solid rgba(255,255,255,.4)}
+.items .cue-arrow{width:16vmin;height:16vmin}
+.rulecard{display:flex;flex-direction:column;align-items:center;gap:2.4vmin;max-width:86vw}
+.rulecard .t{font-size:4.2vmin;color:var(--orange);text-transform:uppercase;letter-spacing:.14em}
+.rulecard .l{font-size:7.6vmin;line-height:1.12}
+.rulecard .chip{width:16vmin;height:16vmin;border-radius:50%;border:.6vmin solid rgba(255,255,255,.5)}
+.rulecard .chip.not{position:relative}
+.rulecard .chip.not::after{content:"";position:absolute;left:-2vmin;right:-2vmin;top:50%;height:1.4vmin;background:var(--fg);transform:rotate(-35deg);border-radius:1vmin}
+.prompt{font-size:4.6vmin;color:var(--fg);border:.3vmin solid var(--dim);border-radius:1.4vmin;padding:1.2vmin 3vmin;margin-top:2vmin;font-family:var(--font)}
+.timebar{position:absolute;left:0;bottom:0;height:.8vh;background:var(--orange);z-index:3;transition:width .5s linear}
+.count{font-size:34vmin;line-height:1}
+#pauseVeil{position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.45);color:#fff;font-size:9vmin;z-index:4;letter-spacing:.1em}
+#pauseVeil[hidden]{display:none}
+.strip{position:absolute;left:0;right:0;bottom:0;z-index:5;background:var(--strip);color:#fff;font-family:var(--font);font-size:max(13px,1.55vmin);display:flex;align-items:center;gap:1.2vw;padding:.9vh 1.6vw;flex-wrap:wrap}
+.strip.hide{opacity:0}
+.strip.hide:hover{opacity:1}
+.strip .info{flex:1;min-width:240px}
+.strip .info b{color:#FFB46B}
+.strip button{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:6px;padding:4px 10px;cursor:pointer;font-size:inherit}
+.strip button:hover{background:rgba(255,255,255,.22)}
+.strip .flash{font-weight:600;min-width:110px}
+
+/* Print: station cards only */
+@media print{
+  header.top,nav,footer,#tab-run,#tab-evidence,#tab-guide,.noprint{display:none!important}
+  #tab-cards{display:block!important}
+  body{background:#fff}
+  .cardgrid{display:block}
+  .scard{page-break-after:always;border:1px solid #999;margin-bottom:0}
+  .scard header{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  main{padding:0}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <h1>Chaos Cue Lab</h1>
+      <p>Visual and auditory decision cues for rehabilitation after ACL reconstruction</p>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="Sections">
+      <button role="tab" id="t-run" aria-controls="tab-run" aria-selected="true">Run a station</button>
+      <button role="tab" id="t-cards" aria-controls="tab-cards" aria-selected="false">Station cards</button>
+      <button role="tab" id="t-evidence" aria-controls="tab-evidence" aria-selected="false">Evidence</button>
+      <button role="tab" id="t-guide" aria-controls="tab-guide" aria-selected="false">Guide</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+<div class="wrap">
+
+<!-- ================= RUN ================= -->
+<section class="tabpanel" id="tab-run" role="tabpanel" aria-labelledby="t-run">
+  <div class="cols">
+    <div>
+      <div class="card">
+        <h2><span class="num">1</span>Choose a station</h2>
+        <div class="tasks" id="taskPicker"></div>
+      </div>
+      <div class="card">
+        <h2><span class="num">2</span>Choose a level</h2>
+        <div class="levels" id="levelPicker"></div>
+        <p class="hint">Choosing a level also sets the chaos options on the right. You can change them afterward.</p>
+      </div>
+      <div class="card">
+        <h2><span class="num">3</span>Station options</h2>
+        <div data-show="direction">
+          <div class="row"><label class="lbl">Directions</label>
+            <div class="seg" data-key="choices" data-num><button data-v="2">Left / Right</button><button data-v="4">Left / Right / Forward / Back</button></div></div>
+          <div class="row"><label class="lbl">Movement</label>
+            <div class="seg" data-key="moveDir"><button data-v="Hop">Hop</button><button data-v="Cut">Cut</button><button data-v="Shuffle">Shuffle</button></div></div>
+        </div>
+        <div data-show="gonogo">
+          <div class="row"><label class="lbl">GO cues</label>
+            <div class="seg" data-key="goPct" data-num><button data-v="50">50%</button><button data-v="65">65%</button><button data-v="80">80%</button></div></div>
+          <p class="hint">More GO cues build a stronger habit to move, so HOLD cues get harder to obey.</p>
+        </div>
+        <div data-show="recall">
+          <div class="row"><label class="lbl">Items</label>
+            <div class="seg" data-key="recallType"><button data-v="digits">Digits</button><button data-v="words">Words</button><button data-v="colors">Colors</button><button data-v="sequence">Hop sequence</button></div></div>
+          <div class="row"><label class="lbl">Movement label</label>
+            <div class="field"><input type="text" data-key="moveLabel" maxlength="24" style="width:200px"></div></div>
+          <div class="row"><label class="lbl">Movement phase ends</label>
+            <div class="seg" data-key="recallPacing"><button data-v="manual">When I press Space</button><button data-v="auto">After a set time</button></div>
+            <div class="field" data-show-if="recallPacing=auto"><span>Seconds</span><input type="number" data-key="taskSecs" min="3" max="60" step="1"></div></div>
+          <p class="hint">Hop sequence: the athlete sees a sequence of directions (e.g., left, left, right) and hops it from memory.</p>
+        </div>
+        <div data-show="rules">
+          <div class="row"><label class="lbl">Fitlight colors in use</label><div class="colors" id="fitColors"></div></div>
+          <div class="row"><label class="lbl">Bout length</label>
+            <div class="seg" data-key="rcDuration" data-num><button data-v="45">45 s</button><button data-v="60">60 s</button><button data-v="90">90 s</button><button data-v="120">120 s</button></div></div>
+          <p class="hint">Run the Fitlights in their own app (random colors, your usual timing). This screen calls the rule; the moderator marks rule violations.</p>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <h2>Cues</h2>
+        <div class="row"><label class="lbl">Cue type</label>
+          <div class="seg" data-key="modality"><button data-v="visual">Visual</button><button data-v="spoken">Spoken</button><button data-v="both">Both</button></div></div>
+        <p class="hint" id="modalityHint"></p>
+        <div data-show="gonogo,direction,rules">
+          <div class="row"><label class="lbl">Moving distractors</label>
+            <div class="seg" data-key="distract"><button data-v="off">Off</button><button data-v="low">Low</button><button data-v="high">High</button></div></div>
+        </div>
+        <div data-show="gonogo,direction">
+          <div class="row"><label class="lbl">Cue position</label>
+            <div class="seg" data-key="position"><button data-v="center">Center</button><button data-v="random">Anywhere on screen</button></div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Pacing and scoring</h2>
+        <div class="row" data-show="gonogo,direction,recall">
+          <div class="field"><span id="trialsLabel">Cues per set</span><input type="number" data-key="trials" min="1" max="60"></div>
+          <div class="field" data-show="gonogo,direction"><span>Gap between cues (s)</span>
+            <span style="display:flex;gap:6px;align-items:center"><input type="number" data-key="isiMin" min="0.5" max="15" step="0.5"> to <input type="number" data-key="isiMax" min="0.5" max="20" step="0.5"></span></div>
+          <div class="field" data-show="gonogo,direction"><span>Cue on screen (s)</span><input type="number" data-key="cueSecs" min="0.3" max="10" step="0.1"></div>
+        </div>
+        <label class="row" data-show="gonogo,direction" style="gap:8px;cursor:pointer"><input type="checkbox" data-key="assumeCorrect"><span style="flex:1">Count unmarked cues as correct (the moderator marks errors only)</span></label>
+        <p class="hint" data-show="gonogo,direction">A random gap keeps athletes from timing the next cue.</p>
+      </div>
+
+      <div class="card">
+        <h2>Voice and display</h2>
+        <div class="row"><label class="lbl">Sound</label>
+          <div class="seg" data-key="sound"><button data-v="on">On</button><button data-v="off">Off</button></div></div>
+        <p class="hint" style="margin-top:-4px">Off mutes the voice and chimes. Anything that would be spoken is shown on screen as text instead. Press <kbd>M</kbd> during a set to switch.</p>
+        <div class="row"><div class="field" style="flex:1;min-width:200px"><span>Voice</span><select id="voiceSel"></select></div>
+          <div class="field"><span>Speed</span><input type="range" data-key="rate" min="0.7" max="1.5" step="0.05"></div>
+          <div class="field"><span>Volume</span><input type="range" data-key="volume" min="0" max="1" step="0.05"></div></div>
+        <div class="row"><button class="btn small" id="testVoice">Test voice</button><button class="btn small" id="testChime">Test chime</button></div>
+        <div class="row"><label class="lbl">TV display</label>
+          <div class="seg" data-key="display"><button data-v="navy">Navy</button><button data-v="light">White</button></div></div>
+        <div class="row"><div class="field"><span>Athlete label (optional, e.g., initials)</span><input type="text" data-key="athlete" maxlength="16" style="width:180px"></div></div>
+      </div>
+
+      <div class="card startbox">
+        <button class="btn go" id="startBtn">Start station</button>
+        <div class="keys" id="keyHelp"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" id="results" hidden tabindex="-1">
+    <h2>Results</h2>
+    <div id="resultsBody"></div>
+  </div>
+</section>
+
+<!-- ================= CARDS ================= -->
+<section class="tabpanel" id="tab-cards" role="tabpanel" aria-labelledby="t-cards" hidden>
+  <div class="row noprint" style="justify-content:space-between;margin-top:0">
+    <p class="hint" style="margin:0">One card per station, for moderators and helpers. Print them, one per page.</p>
+    <button class="btn primary" onclick="window.print()">Print station cards</button>
+  </div>
+  <div class="cardgrid" id="cardGrid"></div>
+</section>
+
+<!-- ================= EVIDENCE ================= -->
+<section class="tabpanel prose" id="tab-evidence" role="tabpanel" aria-labelledby="t-evidence" hidden>
+  <h2>Why add chaos?</h2>
+  <p>Standard return-to-sport testing happens in a closed, predictable setting: the athlete knows what is coming and can watch their own movement. Sport is the opposite. The studies below show why practicing and testing under visual and cognitive load is a reasonable next step after ACL reconstruction.</p>
+  <ul>
+    <li><b>The brain controls the knee differently after ACLR.</b> In an fMRI study, people after ACLR showed brain activation for a simple knee movement that suggested a shift toward a visual-motor strategy (Grooms et al., 2017).</li>
+    <li><b>Neurocognition and noncontact injury.</b> Athletes who went on to sustain noncontact ACL injuries had slower reaction time and processing speed and lower memory scores at baseline than matched controls (Swanik et al., 2007).</li>
+    <li><b>Reaction time after ACLR.</b> Lower extremity visuomotor reaction time differed between patients with contact and noncontact injuries when the reconstructed limb was the stance limb (J Athl Train, 2023).</li>
+    <li><b>Load reveals hidden deficits.</b> Adding a cognitive or visual task to hop testing changes performance and exposes asymmetries that standard hop tests can miss (Ricupito et al., 2025; Valot et al., 2026; Knurr et al., 2026; Lövgren et al., 2026; Chmielewski et al., 2024).</li>
+    <li><b>Frameworks for the clinic.</b> A progression from controlled to chaotic visual-cognitive demand during recovery (Chaput et al., 2024), adding dual-task challenges to return-to-sport decisions (Grooms et al., 2023; Chaaban et al., 2022), and visual perturbation in late rehabilitation (Wohl et al., 2021).</li>
+    <li><b>Early training trials.</b> Randomized trials of visual-perturbation training after ACLR in male athletes report effects on dual-task hop performance and on unanticipated cutting (Heidarnia et al., 2026, two trials).</li>
+  </ul>
+  <div class="callout"><b>Bottom line.</b> The evidence that visual and cognitive load reveals deficits after ACLR is fairly consistent. The evidence that training under chaos improves outcomes, including reinjury risk, is early and comes from small trials. Use this tool as a structured, progressive way to add these demands, and use clinical judgment on dose and progression.</div>
+
+  <h2>How each station maps to the evidence</h2>
+  <table>
+    <thead><tr><th>Station</th><th>Demand</th><th>Supporting work</th></tr></thead>
+    <tbody>
+      <tr><td>Go / No-Go Hop</td><td>Response inhibition, stopping a planned movement</td><td>Swanik 2007; Grooms 2023</td></tr>
+      <tr><td>Direction: Hop or Cut</td><td>Choice reaction, conflicting cues, late changes</td><td>Heidarnia 2026 (cutting); Chaput 2024; Wohl 2021</td></tr>
+      <tr><td>Recall Under Load</td><td>Working memory during hopping (dual task)</td><td>Ricupito 2025; Valot 2026; Lövgren 2026; Chaaban 2022</td></tr>
+      <tr><td>Rule Caller (Fitlight)</td><td>Visuomotor reaction with changing rules and questions</td><td>J Athl Train 2023; Chmielewski 2024; Grooms 2017</td></tr>
+      <tr><td>Chaos options (distractors, cue position)</td><td>Visual disruption</td><td>Grooms 2018; Knurr 2026; Wohl 2021</td></tr>
+    </tbody>
+  </table>
+
+  <h2>References</h2>
+  <ol class="refs-list">
+    <li>Chaaban CR, et al. Think outside the box: incorporating secondary cognitive tasks into return to sport testing after ACL reconstruction. <i>Front Sports Act Living</i>. 2022. <a href="https://doi.org/10.3389/fspor.2022.1089882">doi:10.3389/fspor.2022.1089882</a></li>
+    <li>Chaput M, et al. From control to chaos: visual-cognitive progression during recovery from ACL reconstruction. <i>J Orthop Sports Phys Ther</i>. 2024. <a href="https://doi.org/10.2519/jospt.2024.12443">doi:10.2519/jospt.2024.12443</a></li>
+    <li>Chmielewski TL, et al. Advanced neuromuscular training differentially changes performance on visuomotor reaction tests and single-leg hop tests in patients with ACL reconstruction. <i>Int J Sports Phys Ther</i>. 2024. <a href="https://doi.org/10.26603/001c.124807">doi:10.26603/001c.124807</a></li>
+    <li>Grooms DR, et al. Neuroplasticity associated with anterior cruciate ligament reconstruction. <i>J Orthop Sports Phys Ther</i>. 2017;47(3):180-189. <a href="https://doi.org/10.2519/jospt.2017.7003">doi:10.2519/jospt.2017.7003</a></li>
+    <li>Grooms DR, et al. Visual-motor control of drop landing after anterior cruciate ligament reconstruction. <i>J Athl Train</i>. 2018. <a href="https://doi.org/10.4085/1062-6050-178-16">doi:10.4085/1062-6050-178-16</a></li>
+    <li>Grooms DR, Chaput M, Simon JE, Criss CR, Myer GD, Diekfuss JA. Combining neurocognitive and functional tests to improve return-to-sport decisions following ACL reconstruction. <i>J Orthop Sports Phys Ther</i>. 2023;53(8):415-419. <a href="https://doi.org/10.2519/jospt.2023.11489">doi:10.2519/jospt.2023.11489</a></li>
+    <li>Heidarnia E, et al. Neurocognitive training with visual perturbation improves dual-task hop performance in male athletes after anterior cruciate ligament reconstruction: a randomized controlled trial. <i>BMC Sports Sci Med Rehabil</i>. 2026. <a href="https://doi.org/10.1186/s13102-026-01932-1">doi:10.1186/s13102-026-01932-1</a></li>
+    <li>Heidarnia E, et al. Eight weeks of visual perturbation training effects on unanticipated cutting lower-limb biomechanics and errors in male athletes following anterior cruciate ligament reconstruction: a randomized controlled clinical trial. <i>BMC Musculoskelet Disord</i>. 2026. <a href="https://doi.org/10.1186/s12891-026-10163-x">doi:10.1186/s12891-026-10163-x</a></li>
+    <li>Knurr KA, et al. The influence of visual disruption and dual-task conditions on single-leg vertical hop performance 1 to 5 years after anterior cruciate ligament reconstruction. <i>Sports Health</i>. 2026. <a href="https://doi.org/10.1177/19417381261471425">doi:10.1177/19417381261471425</a></li>
+    <li>Lower extremity reaction time in individuals with contact versus noncontact anterior cruciate ligament injuries after reconstruction. <i>J Athl Train</i>. 2023. <a href="https://doi.org/10.4085/1062-6050-0428.22">doi:10.4085/1062-6050-0428.22</a></li>
+    <li>Lövgren, et al. A novel dual-task paradigm for return-to-sport screening after ACL injury: a pilot study. <i>Transl Sports Med</i>. 2026. <a href="https://doi.org/10.1155/tsm2/1073180">doi:10.1155/tsm2/1073180</a></li>
+    <li>Ricupito R, et al. The influence of cognitive dual tasking on the outcomes of the triple hop test following anterior cruciate ligament reconstruction. <i>Int J Sports Phys Ther</i>. 2025. <a href="https://doi.org/10.26603/001c.127511">doi:10.26603/001c.127511</a></li>
+    <li>Swanik CB, Covassin T, Stearne DJ, Schatz P. The relationship between neurocognitive function and noncontact anterior cruciate ligament injuries. <i>Am J Sports Med</i>. 2007;35(6):943-948. <a href="https://doi.org/10.1177/0363546507299532">doi:10.1177/0363546507299532</a></li>
+    <li>Valot, et al. Dual-task single-leg hop performance exposes persistent asymmetry and movement deficits after anterior cruciate ligament reconstruction: a randomised crossover experimental study. <i>Transl Sports Med</i>. 2026. <a href="https://doi.org/10.1155/tsm2/5079279">doi:10.1155/tsm2/5079279</a></li>
+    <li>Wohl TR, et al. Visual perturbation to enhance return to sport rehabilitation after anterior cruciate ligament injury: a clinical commentary. <i>Int J Sports Phys Ther</i>. 2021. <a href="https://doi.org/10.26603/001c.21251">doi:10.26603/001c.21251</a></li>
+  </ol>
+</section>
+
+<!-- ================= GUIDE ================= -->
+<section class="tabpanel prose" id="tab-guide" role="tabpanel" aria-labelledby="t-guide" hidden>
+  <h2>Setting up a station</h2>
+  <ol>
+    <li><b>Screen.</b> Connect a laptop to the TV or monitor and <i>mirror</i> the display so the moderator sees the same thing. Place the screen at about eye level, 3 to 5 m in front of the athlete.</li>
+    <li><b>Sound.</b> Use the TV speakers or a wired speaker. Bluetooth speakers add delay. Click <b>Test voice</b> before the first athlete. In a loud room, turn the volume up and stand the speaker near the athlete.</li>
+    <li><b>Choose a station and level</b>, then click <b>Start station</b>. The screen goes full screen, reads the rule out loud, and counts down.</li>
+    <li><b>Score as you watch.</b> The strip along the bottom shows the correct response for each cue. Press <kbd>2</kbd> for an error or <kbd>3</kbd> for a hesitation. Press <kbd>H</kbd> to hide the strip from the athlete; hover over the bottom of the screen to see it again.</li>
+    <li><b>After the set</b>, the results appear below the setup. Download a CSV if you want to keep them. Nothing is saved or sent anywhere unless you download it.</li>
+  </ol>
+
+  <h2>Keys during a set</h2>
+  <table>
+    <tbody>
+      <tr><td><kbd>1</kbd></td><td>Correct (Go/No-Go and Direction)</td></tr>
+      <tr><td><kbd>2</kbd></td><td>Error (wrong move, moved on HOLD, missed a GO, or broke the Fitlight rule)</td></tr>
+      <tr><td><kbd>3</kbd></td><td>Hesitated (right answer, but a visible delay or a false start)</td></tr>
+      <tr><td><kbd>0</kbd>–<kbd>9</kbd></td><td>Recall: number of items the athlete got right</td></tr>
+      <tr><td><kbd>R</kbd></td><td>Recall: show the answer on the moderator strip</td></tr>
+      <tr><td><kbd>Space</kbd></td><td>Pause and resume (Recall: next phase)</td></tr>
+      <tr><td><kbd>P</kbd></td><td>Pause and resume (all stations)</td></tr>
+      <tr><td><kbd>M</kbd></td><td>Sound on or off. With sound off, spoken cues appear on screen as text.</td></tr>
+      <tr><td><kbd>H</kbd></td><td>Hide or show the moderator strip</td></tr>
+      <tr><td><kbd>F</kbd></td><td>Full screen on or off</td></tr>
+      <tr><td><kbd>Esc</kbd></td><td>End the set and show results</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Progressing an athlete</h2>
+  <ul>
+    <li>Start one level below where you think the athlete is. A clean set at an easy level is the baseline.</li>
+    <li>Change one thing at a time: the level (decision difficulty), then a chaos option (distractors, cue position), then the movement (hop to cut, double to single leg).</li>
+    <li>A practical progression rule: move up when the athlete makes about 90% correct decisions <i>and</i> movement quality holds. This is a clinical rule of thumb, not a validated cutoff.</li>
+    <li>Watch movement quality, not just decisions. If landings fall apart, drop the chaos before you drop the movement.</li>
+  </ul>
+
+  <h2>Good to know</h2>
+  <ul>
+    <li><b>Spoken cues have a small, variable delay</b> (usually a fraction of a second, depending on the computer). Use them for decisions, not for timing reaction speed. If you time reactions, use the Fitlights.</li>
+    <li><b>No flashing.</b> The tool does not flash the screen. Moving distractors drift slowly and can be turned off. Ask about photosensitivity, migraine, or motion sensitivity before using distractors, and remember concussion history.</li>
+    <li><b>Strobe glasses</b> work well with any station if you have them.</li>
+    <li><b>Works offline.</b> The whole tool is one file. Save it to your computer and it runs without internet. Voices come from your computer's operating system, so the voice list differs between computers.</li>
+    <li><b>Privacy.</b> Nothing leaves the browser. Use initials or a code, not names, for the athlete label.</li>
+  </ul>
+  <p class="noprint" id="saveCopyWrap" hidden><a class="btn primary" id="saveCopy" download="chaos-cue-lab.html" href="#">Download this tool to use offline</a></p>
+</section>
+
+</div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Chaos Cue Lab · Christopher Kuenze, PhD, ATC, FNATA · University of Virginia</span>
+    <span>Runs entirely in your browser. No data leaves this page.</span>
+  </div>
+</footer>
+
+<!-- ================= RUN OVERLAY ================= -->
+<div class="run" id="run" hidden aria-live="off">
+  <canvas id="distract"></canvas>
+  <div class="run-top"><span id="runTitle"></span><span id="runRule"></span><span id="runProg"></span></div>
+  <div class="stage"><div id="stageInner"></div></div>
+  <div class="timebar" id="timebar" style="width:0"></div>
+  <div id="pauseVeil" hidden>PAUSED</div>
+  <div class="strip" id="strip">
+    <span class="info" id="stripInfo"></span>
+    <span class="flash" id="stripFlash" aria-live="polite"></span>
+    <span id="stripBtns"></span>
+  </div>
+</div>
+
+<script>
+'use strict';
+/* ---------------- Constants ---------------- */
+const C = {navy:'#232D4B', orange:'#E57200', cyan:'#009FDF', yellow:'#FDDA24', green:'#62BB46', magenta:'#EF3F6B', teal:'#25CAD3', fg:'var(--fg)'};
+const CUE_COLORS = [C.orange, C.cyan, C.yellow, C.green, C.magenta, C.teal];
+const DIR_NAME = {L:'Left', R:'Right', F:'Forward', B:'Back'};
+const OPP = {L:'R', R:'L', F:'B', B:'F'};
+const DIR_DEG = {R:0, L:180, F:-90, B:90};
+const FIT = {Red:'#E53935', Green:'#43A047', Blue:'#1E88E5', Yellow:'#FDD835', White:'#F2F2F2', Purple:'#8E24AA', Orange:'#FB8C00', Cyan:'#00ACC1'};
+const RECALL_COLORS = ['Red','Blue','Green','Yellow','Purple','Orange'];
+const WORDS = ['Lamp','Horse','Bread','Cloud','Chair','Train','River','Apple','Glove','Stone','Shirt','Clock','Plant','Beach','Truck','Mouse','Grape','Bell','Coin','Desk','Boat','Tiger','Spoon','Candle'];
+
+const TASKS = {
+  gonogo: {name:'Go / No-Go Hop', blurb:'Hop on GO, hold on HOLD. Trains stopping a planned movement.',
+    levels:[['Labeled cues','GO circle, HOLD square, with words.'],
+            ['Shape rule','Circle = GO, square = HOLD; colors are random. Some GO cues turn to STOP late.'],
+            ['Rule reversals','The rule flips every 6 cues. More late stops.'],
+            ['Screen vs. voice','Screen and voice can disagree. Follow the voice, then the screen after the halfway switch.']],
+    trials:16},
+  direction: {name:'Direction: Hop or Cut', blurb:'Move the way the cue says. Trains fast, accurate choices.',
+    levels:[['Follow the arrow','One clear arrow and its word.'],
+            ['Follow or opposite','Orange arrow: follow it. Blue arrow: go the opposite way.'],
+            ['Conflicting cues','Follow the word, not the arrow (spoken: the voice, not the screen).'],
+            ['Conflict + switches','Level 3 plus late switches. Distractors are on high.']],
+    trials:16},
+  recall: {name:'Recall Under Load', blurb:'Remember a list, hop, then recall it. A dual-task hop.',
+    levels:[['Short list','3 items, recall in order.'],
+            ['Longer list','5 items, recall in order.'],
+            ['Ignore the voice','4 items, with spoken numbers to ignore during the hop.'],
+            ['Count and reverse','5 items, count backward out loud during the hop, then recall in reverse.']],
+    trials:5},
+  rules: {name:'Rule Caller (Fitlight)', blurb:'Changes the Fitlight rule while the athlete works.',
+    levels:[['Color rules','“Tap RED only.” The rule changes every 20 s.'],
+            ['More rule types','Adds “all except” and foot rules. Changes every 12 s.'],
+            ['Two-part rules + questions','Color-and-foot rules plus spoken questions. Every 8 s.'],
+            ['Fast and spoken-only','Changes every 4 to 8 s, some rules by voice only, frequent questions.']],
+    trials:0}
+};
+const LEVEL_CHAOS = {1:{distract:'off',position:'center'}, 2:{distract:'off',position:'center'},
+                     3:{distract:'low',position:'random'}, 4:{distract:'high',position:'random'}};
+
+const DEFAULTS = {task:'gonogo', level:1, modality:'both', distract:'off', position:'center',
+  trials:16, isiMin:2, isiMax:4, cueSecs:1.5, assumeCorrect:true, choices:2, moveDir:'Hop', goPct:65,
+  recallType:'digits', moveLabel:'Triple hop', recallPacing:'manual', taskSecs:8,
+  rcDuration:60, rcColors:['Red','Green','Blue'], sound:'on', voiceURI:'', rate:1, volume:1, display:'navy', athlete:''};
+
+/* ---------------- Utilities ---------------- */
+const $ = (q, el=document) => el.querySelector(q);
+const $$ = (q, el=document) => [...el.querySelectorAll(q)];
+const rint = (a,b) => Math.floor(a + Math.random()*(b-a+1));
+const rnum = (a,b) => a + Math.random()*(b-a);
+const pick = a => a[Math.floor(Math.random()*a.length)];
+const chance = p => Math.random() < p;
+const shuffle = a => { a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]];} return a; };
+const sample = (a,n) => shuffle(a).slice(0,n);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cap = s => s.charAt(0).toUpperCase()+s.slice(1);
+
+/* ---------------- Settings ---------------- */
+const S = {settings: {...DEFAULTS}, last: null};
+try { const saved = JSON.parse(localStorage.getItem('chaosCueLab.settings')||'null'); if(saved) Object.assign(S.settings, saved); } catch(e){}
+function save(){ try { localStorage.setItem('chaosCueLab.settings', JSON.stringify(S.settings)); } catch(e){} }
+
+/* ---------------- Audio ---------------- */
+let AC = null;
+function ensureAudio(){ try { AC = AC || new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==='suspended') AC.resume(); } catch(e){} }
+const soundOn = () => S.settings.sound !== 'off';
+// Which channels a cue uses right now. With sound off, anything meant to be heard is shown instead.
+function channels(s){
+  const muted = !soundOn(), wantsVoice = s.modality !== 'visual';
+  return {aud: wantsVoice && !muted, vis: s.modality !== 'spoken' || muted, cap: wantsVoice && muted};
+}
+let FORCE_SOUND = false; // lets the setup-page test buttons play even when sound is off
+function tone(freq, dur=0.15, when=0, vol=0.28){
+  if(!AC || (!soundOn() && !FORCE_SOUND)) return;
+  const v = Math.max(0.0002, vol*S.settings.volume);
+  const o = AC.createOscillator(), g = AC.createGain(); o.type='sine'; o.frequency.value=freq;
+  const t = AC.currentTime + when;
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t+0.012); g.gain.exponentialRampToValueAtTime(0.0001, t+dur);
+  o.connect(g).connect(AC.destination); o.start(t); o.stop(t+dur+0.03);
+}
+const chime = () => { tone(660,.2,0); tone(880,.3,.17); };
+const tick = () => tone(540,.09);
+const goTone = () => tone(880,.18);
+
+let VOICES = [];
+function loadVoices(){
+  if(!('speechSynthesis' in window)) return;
+  const all = speechSynthesis.getVoices();
+  VOICES = all.filter(v => /^en/i.test(v.lang)); if(!VOICES.length) VOICES = all;
+  const sel = $('#voiceSel'); if(!sel) return;
+  sel.innerHTML = VOICES.length ? VOICES.map(v => `<option value="${esc(v.voiceURI)}">${esc(v.name)} (${esc(v.lang)})</option>`).join('') : '<option value="">No voices found on this computer</option>';
+  if(S.settings.voiceURI && VOICES.some(v=>v.voiceURI===S.settings.voiceURI)) sel.value = S.settings.voiceURI;
+  else { const pref = VOICES.find(v=>/en-US/i.test(v.lang) && /natural|online|aria|jenny|guy|google/i.test(v.name)) || VOICES.find(v=>/en-US/i.test(v.lang)) || VOICES[0]; if(pref){ sel.value = pref.voiceURI; S.settings.voiceURI = pref.voiceURI; } }
+}
+function speak(text, rateMul=1){
+  if(!text || !('speechSynthesis' in window) || (!soundOn() && !FORCE_SOUND)) return;
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    const v = VOICES.find(v=>v.voiceURI===S.settings.voiceURI); if(v){ u.voice=v; u.lang=v.lang; }
+    u.rate = Math.min(2, S.settings.rate*rateMul); u.volume = S.settings.volume;
+    speechSynthesis.speak(u);
+  } catch(e){}
+}
+function hush(){ try { speechSynthesis.cancel(); } catch(e){} }
+
+/* ---------------- Visual rendering ---------------- */
+const ARROW = c => `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M8 37 H56 V15 L94 50 L56 85 V63 H8 Z" fill="${c}"/></svg>`;
+function arrowEl(dir, color, size){ return `<div class="cue-arrow" style="transform:rotate(${DIR_DEG[dir]}deg)${size?`;width:${size};height:${size}`:''}">${ARROW(color)}</div>`; }
+function renderCue(v){
+  if(!v) return '';
+  switch(v.kind){
+    case 'shape': {
+      const labeled = !!v.label;
+      return `<div class="cue-shape ${v.shape} ${labeled&&v.shape==='square'?'labeled':''}" style="--c:${v.color}">${v.shape==='square'&&labeled?'<span class="x">✕</span>':''}${labeled?`<span class="lbl">${v.label}</span>`:''}</div>`;
+    }
+    case 'arrow': return `${arrowEl(v.dir, v.color)}${v.label?`<div class="cue-label">${esc(v.label)}</div>`:''}`;
+    case 'word': return `<div class="cue-word"><div style="position:absolute;inset:0;transform:rotate(${DIR_DEG[v.dir]}deg)">${ARROW(v.color)}</div><span>${esc(v.word)}</span></div>`;
+    case 'text': return `<div class="cue-text">${v.html||esc(v.text)}</div>${v.sub?`<div class="cue-sub">${v.sub}</div>`:''}`;
+    case 'rule': return `<div class="rulecard"><div class="t">${esc(v.title)}</div>${v.chip?`<div class="chip ${v.not?'not':''}" style="background:${v.chip}"></div>`:''}${v.lines.map(l=>`<div class="l">${l}</div>`).join('')}${v.prompt?`<div class="prompt">${esc(v.prompt)}</div>`:''}</div>`;
+    case 'items': {
+      if(v.type==='colors') return `<div class="items">${v.items.map(c=>`<div class="swatch"><i style="background:${FIT[c]}"></i>${esc(c)}</div>`).join('')}</div>`;
+      if(v.type==='sequence') return `<div class="items">${v.items.map(d=>arrowEl(d, C.orange)).join('')}</div>`;
+      return `<div class="items ${v.type==='words'?'words':''}">${v.items.map(x=>`<span class="it">${esc(x)}</span>`).join('')}</div>`;
+    }
+    case 'listen': return `<div class="listen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>Listen</div>`;
+    case 'count': return `<div class="count">${v.n}</div>`;
+    case 'fix': default: return `<div class="fix">+</div>`;
+  }
+}
+function show(v, place, caption){
+  const el = $('#stageInner');
+  el.innerHTML = renderCue(v) + (caption ? `<div class="cue-caption">“${esc(caption)}”</div>` : '');
+  let tx = 0, ty = 0;
+  if(place === 'random'){ tx = rnum(-24,24); ty = rnum(-18,14); }
+  else if(place && place.side){ const s = place.side; tx = s==='L'?-20:s==='R'?20:0; ty = s==='F'?-14:s==='B'?14:0; }
+  el.style.transform = (tx||ty) ? `translate(${tx}vw, ${ty}vh)` : '';
+}
+const showFix = () => show(RUN && RUN.s.modality==='spoken' && soundOn() && RUN.s.task!=='recall' ? {kind:'listen'} : {kind:'fix'});
+
+/* ---------------- Distractors (slow drift, no flashing) ---------------- */
+const DIST = {raf:0, on:false};
+function startDistract(level){
+  stopDistract(); if(level==='off') return;
+  const cv = $('#distract'), ctx = cv.getContext('2d'), dpr = window.devicePixelRatio||1;
+  const size = () => { cv.width = innerWidth*dpr; cv.height = innerHeight*dpr; };
+  size(); DIST.size = size; addEventListener('resize', size);
+  const n = level==='low' ? 10 : 24, sp = (level==='low' ? 0.55 : 1.25) * dpr;
+  const m = Math.min(cv.width, cv.height);
+  const cols = [C.orange, C.cyan, C.yellow, C.teal, C.magenta, '#FFFFFF'];
+  const parts = Array.from({length:n}, () => ({x:Math.random()*cv.width, y:Math.random()*cv.height, r:(0.025+Math.random()*0.06)*m,
+    vx:(Math.random()-.5)*2*sp, vy:(Math.random()-.5)*2*sp, c:pick(cols), k:pick(['c','s','b']), a:Math.random()*6, va:(Math.random()-.5)*0.02}));
+  DIST.on = true;
+  const light = S.settings.display==='light';
+  const frame = () => {
+    if(!DIST.on) return;
+    if(!(RUN && RUN.paused)){
+      ctx.clearRect(0,0,cv.width,cv.height);
+      for(const p of parts){
+        p.x+=p.vx; p.y+=p.vy; p.a+=p.va;
+        if(p.x<-p.r) p.x=cv.width+p.r; if(p.x>cv.width+p.r) p.x=-p.r;
+        if(p.y<-p.r) p.y=cv.height+p.r; if(p.y>cv.height+p.r) p.y=-p.r;
+        ctx.save(); ctx.globalAlpha = light ? .22 : .26; ctx.fillStyle = (light && p.c==='#FFFFFF') ? C.navy : p.c;
+        ctx.translate(p.x,p.y); ctx.rotate(p.a);
+        if(p.k==='c'){ ctx.beginPath(); ctx.arc(0,0,p.r,0,Math.PI*2); ctx.fill(); }
+        else if(p.k==='s'){ ctx.fillRect(-p.r*.8,-p.r*.8,p.r*1.6,p.r*1.6); }
+        else { ctx.fillRect(-p.r*1.4,-p.r*.22,p.r*2.8,p.r*.44); }
+        ctx.restore();
+      }
+    }
+    DIST.raf = requestAnimationFrame(frame);
+  };
+  frame();
+}
+function stopDistract(){ DIST.on=false; cancelAnimationFrame(DIST.raf); if(DIST.size) removeEventListener('resize', DIST.size); const cv=$('#distract'); cv.getContext('2d').clearRect(0,0,cv.width,cv.height); }
+
+/* ---------------- Trial builders ---------------- */
+function buildGoNoGo(s){
+  const L = s.level, out = []; let goShape='circle', holdShape='square', reversed=false, follow='voice';
+  const goP = s.goPct/100, spokenOnly = s.modality==='spoken';
+  for(let i=0;i<s.trials;i++){
+    const t = {n:i+1}; const go = chance(goP);
+    if(L===3 && i>0 && i%6===0){
+      reversed = !reversed; [goShape, holdShape] = [holdShape, goShape];
+      t.ruleChange = spokenOnly
+        ? {title:'Rule reversed', lines: reversed?['“Stop” = GO','“Go” = HOLD']:['Back to normal','“Go” = GO · “Stop” = HOLD'], say: reversed?'Rule reversed. Stop means go. Go means hold.':'Back to normal. Go means go. Stop means hold.', short: reversed?'“Stop” = GO · “Go” = HOLD':'“Go” = GO · “Stop” = HOLD'}
+        : {title:'New rule', lines:[`${cap(goShape)} = GO`, `${cap(holdShape)} = HOLD`], say:`New rule. ${goShape} means go. ${holdShape} means hold.`, short:`${cap(goShape)} = GO · ${cap(holdShape)} = HOLD`};
+    }
+    if(L===4 && i>0 && i===Math.floor(s.trials/2)){
+      follow = 'screen';
+      t.ruleChange = {title:'New rule', lines:['Follow the SCREEN','Ignore the voice'], say:'New rule. Follow the screen. Ignore the voice.', short:'Follow the SCREEN · circle = GO, square = HOLD'};
+    }
+    if(L===1){
+      t.cond = go?'Go':'No-go'; t.expected = go?'GO':'HOLD';
+      t.visual = go ? {kind:'shape', shape:'circle', color:C.green, label:'GO'} : {kind:'shape', shape:'square', color:C.magenta, label:'HOLD'};
+      t.say = go?'Go':'Stop';
+    } else if(L<=3){
+      const color = pick(CUE_COLORS);
+      const word = g => (spokenOnly && reversed) ? (g?'Stop':'Go') : (g?'Go':'Stop');
+      t.visual = {kind:'shape', shape: go?goShape:holdShape, color};
+      t.say = word(go); t.expected = go?'GO':'HOLD'; t.cond = go?'Go':'No-go';
+      if(go && chance(L===2?0.25:0.3)){
+        t.late = {at:rint(250,450), visual:{kind:'shape', shape:holdShape, color}, say: word(false)};
+        t.expected = 'HOLD'; t.cond = 'Late stop';
+      }
+    } else {
+      const vGo = chance(goP), conflict = chance(0.5), aGo = conflict ? !vGo : vGo;
+      const color = pick(CUE_COLORS);
+      t.visual = {kind:'shape', shape: vGo?'circle':'square', color}; t.say = aGo?'Go':'Stop';
+      const f = follow==='voice' ? aGo : vGo;
+      t.expected = f?'GO':'HOLD'; t.cond = conflict?'Conflict':'Agree';
+      if(f && chance(0.2)){ t.late = {at:rint(250,400), visual:{kind:'shape', shape:'square', color}, say:'Stop'}; t.expected='HOLD'; t.cond += ' + late stop'; }
+    }
+    out.push(t);
+  }
+  return out;
+}
+
+function buildDirection(s){
+  const L = s.level, dirs = s.choices===4 ? ['L','R','F','B'] : ['L','R'], out = [];
+  const both = s.modality==='both', spoken = s.modality==='spoken'; let follow = 'voice';
+  for(let i=0;i<s.trials;i++){
+    const t = {n:i+1}; const d = pick(dirs);
+    if(L===1){
+      t.visual = {kind:'arrow', dir:d, color:C.orange, label:DIR_NAME[d].toUpperCase()}; t.say = DIR_NAME[d]; t.expected = d; t.cond='Follow';
+    } else if(L===2){
+      const f = chance(0.6);
+      t.visual = {kind:'arrow', dir:d, color: f?C.orange:C.cyan};
+      t.say = f ? DIR_NAME[d] : 'Opposite, '+DIR_NAME[d].toLowerCase();
+      t.expected = f ? d : OPP[d]; t.cond = f?'Follow':'Opposite';
+    } else {
+      if(L===4 && both && i>0 && i===Math.floor(s.trials/2)){
+        follow = 'screen';
+        t.ruleChange = {title:'New rule', lines:['Follow the ARROW','Ignore the voice'], say:'New rule. Follow the arrow. Ignore the voice.', short:'Follow the ARROW · ignore the voice'};
+      }
+      const other = () => pick(dirs.filter(x=>x!==d));
+      if(both){
+        const a = chance(0.4) ? d : other();
+        t.visual = {kind:'arrow', dir:a, color:pick([C.orange, C.cyan, C.yellow])}; t.say = DIR_NAME[d];
+        t.expected = follow==='voice' ? d : a; t.cond = a===d ? 'Agree' : 'Conflict';
+      } else if(spoken){
+        const w1 = chance(0.4) ? d : other();
+        t.say = `${DIR_NAME[w1]}... ${DIR_NAME[d]}`; t.expected = d; t.cond = w1===d ? 'Same words' : 'Different words';
+      } else {
+        const a = chance(0.35) ? d : other();
+        t.visual = {kind:'word', word:DIR_NAME[d].toUpperCase(), dir:a, color:pick([C.orange, C.cyan])}; t.side = OPP[d];
+        t.expected = d; t.cond = a===d ? 'Agree' : 'Conflict';
+      }
+      if(L===4 && chance(0.2)){
+        const nd = pick(dirs.filter(x=>x!==t.expected));
+        t.late = {at:rint(250,400), visual:{kind:'arrow', dir:nd, color:C.fg, label:'SWITCH: '+DIR_NAME[nd].toUpperCase()}, say:'Switch, '+DIR_NAME[nd].toLowerCase()};
+        t.expected = nd; t.cond += ' + switch';
+      }
+    }
+    out.push(t);
+  }
+  return out;
+}
+
+function buildRecall(s){
+  const L = s.level, type = s.recallType, out = [];
+  const n = type==='sequence' ? {1:3,2:4,3:5,4:6}[L] : {1:3,2:5,3:4,4:5}[L];
+  const dirs = s.choices===4 ? ['L','R','F','B'] : ['L','R'];
+  for(let i=0;i<s.trials;i++){
+    let items;
+    if(type==='digits') items = sample([1,2,3,4,5,6,7,8,9], n).map(String);
+    else if(type==='words') items = sample(WORDS, n);
+    else if(type==='colors') items = sample(RECALL_COLORS, Math.min(n, RECALL_COLORS.length));
+    else { items=[]; while(items.length<n){ const d=pick(dirs); if(items.length>=2 && items[items.length-1]===d && items[items.length-2]===d) continue; items.push(d); } }
+    const reverse = L===4 && type!=='sequence';
+    const t = {n:i+1, items, type, reverse, distract: L===3 ? 'numbers' : L===4 ? 'subtract' : null, subFrom:rint(61,99), subBy:pick([3,7])};
+    const shown = reverse ? items.slice().reverse() : items;
+    t.answer = type==='sequence' ? shown.map(d=>DIR_NAME[d]).join(', ') : shown.join(', ');
+    t.cond = (reverse?'Reverse':'In order') + (t.distract ? (t.distract==='numbers'?' + ignore numbers':' + count back') : '');
+    out.push(t);
+  }
+  return out;
+}
+
+function rulePool(L, colors){
+  const P = [], up = c => c.toUpperCase();
+  colors.forEach(c => P.push({text:`Tap ${up(c)} only`, say:`${c} only`, chip:FIT[c]}));
+  if(!colors.length) P.push({text:'Tap every light', say:'Tap every light'});
+  if(L>=2){
+    if(colors.length>1) colors.forEach(c => P.push({text:`Tap every light EXCEPT ${up(c)}`, say:`Everything except ${c}`, chip:FIT[c], not:true}));
+    P.push({text:'LEFT foot only', say:'Left foot only'}, {text:'RIGHT foot only', say:'Right foot only'});
+  }
+  if(L>=3){
+    colors.forEach(c => P.push({text:`${up(c)}: left foot<br>Others: right foot`, say:`${c}, left foot. Others, right foot.`, chip:FIT[c]}));
+    P.push({text:'Say the color<br>as you tap', say:'Say the color as you tap'});
+  }
+  if(L>=4){ P.push({text:'Hands only', say:'Hands only'}, {text:'Opposite foot<br>to the light’s side', say:'Opposite foot to the side of the light'}); }
+  return P;
+}
+function cogPrompt(){
+  const k = rint(0,4);
+  if(k===0){ const c = pick(['an animal','a fruit','a city','a sport','a color','a vegetable','a country','a car brand']); return {text:`Name ${c}`, say:`Name ${c}`}; }
+  if(k===1){ const l = pick('BCDFGHLMPRST'.split('')); return {text:`A word that starts with ${l}`, say:`A word that starts with ${l}`}; }
+  if(k===2){ const a=rint(3,12), b=rint(3,12); return {text:`${a} + ${b} = ?`, say:`What is ${a} plus ${b}?`}; }
+  if(k===3){ const a=rint(30,90), b=pick([3,4,6,7]); return {text:`${a} − ${b} = ?`, say:`What is ${a} minus ${b}?`}; }
+  const m = pick(['January','March','May','July','September','November']); return {text:`Month after ${m}?`, say:`What month comes after ${m}?`};
+}
+
+/* ---------------- Intro rules ---------------- */
+function introRule(s){
+  const L = s.level, sp = s.modality==='spoken', both = s.modality==='both';
+  if(s.task==='gonogo'){
+    if(L===1) return {title:'Go or hold', lines:['GO: hop','HOLD: stay still'], say:'Hop on go. Hold still on stop.', short:'GO = hop · HOLD = stay still'};
+    if(L===4) return {title:'Go or hold', lines:['Circle = GO · Square = HOLD','Follow the VOICE','Ignore the screen'], say:'Follow the voice. Ignore the screen.', short:'Follow the VOICE · ignore the screen'};
+    if(sp) return {title:'Go or hold', lines:['“Go” = hop','“Stop” = hold still', L===3?'Watch for rule changes':''].filter(Boolean), say:'Go means hop. Stop means hold still.'+(L===3?' Listen for rule changes.':''), short:'“Go” = hop · “Stop” = hold'};
+    return {title:'Go or hold', lines:['Circle = GO','Square = HOLD','Color does not matter', L===3?'Watch for rule changes':''].filter(Boolean), say:'Circle means go. Square means hold. Color does not matter.'+(L===3?' Watch for rule changes.':''), short:'Circle = GO · Square = HOLD'};
+  }
+  if(s.task==='direction'){
+    const mv = s.moveDir.toLowerCase();
+    if(L===1) return {title:`${s.moveDir} the way it says`, lines:[sp?'Listen for the direction':'Follow the arrow'], say:`${cap(mv)} the way the cue says.`, short:'Follow the cue'};
+    if(L===2) return {title:`${s.moveDir}: follow or opposite`, lines: sp?['“Left” = go left','“Opposite, left” = go right']:['<span style="color:#E57200">Orange</span> arrow: follow it','<span style="color:#009FDF">Blue</span> arrow: go the opposite way'], say: sp?'Left means go left. Opposite left means go right.':'Orange arrow, follow it. Blue arrow, go the opposite way.', short: sp?'“Opposite” = go the other way':'Orange = follow · Blue = opposite'};
+    if(both) return {title:`${s.moveDir}: listen`, lines:['Follow the VOICE','Ignore the arrow', L===4?'A SWITCH cue overrides':''].filter(Boolean), say:'Follow the voice. Ignore the arrow.'+(L===4?' If you hear switch, change direction.':''), short:'Follow the VOICE · ignore the arrow'};
+    if(sp) return {title:`${s.moveDir}: last word`, lines:['You will hear two words','Follow the LAST word', L===4?'A SWITCH cue overrides':''].filter(Boolean), say:'You will hear two words. Follow the last word.', short:'Follow the LAST word'};
+    return {title:`${s.moveDir}: read it`, lines:['Follow the WORD','Ignore the arrow', L===4?'A SWITCH cue overrides':''].filter(Boolean), say:'Follow the word. Ignore the arrow.', short:'Follow the WORD · ignore the arrow'};
+  }
+  if(s.task==='recall'){
+    if(s.recallType==='sequence') return {title:'Remember and hop', lines:['Remember the sequence','Then hop it in order', L>=3?(L===3?'Ignore the numbers you hear':'Count backward out loud while you hop'):''].filter(Boolean), say:'Remember the sequence. Then hop it in order.', short:'Remember the sequence · hop it in order'};
+    return {title:'Remember, move, recall', lines:['Remember the list',`Do the ${esc(s.moveLabel.toLowerCase())}`, L===4?'Then say the list BACKWARD':'Then say the list in order', L===3?'Ignore the numbers you hear':L===4?'Count backward out loud while you move':''].filter(Boolean), say:`Remember the list. Do the ${s.moveLabel}. Then say the list${L===4?' backward':''}.`, short: L===4?'Recall the list BACKWARD':'Recall the list in order'};
+  }
+  return {title:'Follow the rule', lines:['Tap the lights by the rule on screen','The rule will change. Switch right away.'], say:'Follow the rule. When it changes, switch right away.', short:''};
+}
+
+/* ---------------- Run engine ---------------- */
+class Cancel extends Error {}
+let RUN = null;
+function sleep(ms){
+  const r = RUN;
+  return new Promise((res, rej) => {
+    let left = ms, last = performance.now();
+    const step = () => {
+      if(!r || r !== RUN || r.cancel) return rej(new Cancel());
+      const now = performance.now(); if(!r.paused) left -= now - last; last = now;
+      if(left <= 0) return res();
+      setTimeout(step, Math.min(25, left));
+    };
+    step();
+  });
+}
+function waitAdvance(autoMs){
+  const r = RUN; r.advance = false;
+  return new Promise((res, rej) => {
+    let left = autoMs==null ? Infinity : autoMs, last = performance.now();
+    const step = () => {
+      if(!r || r !== RUN || r.cancel) return rej(new Cancel());
+      if(r.advance){ r.advance=false; return res(); }
+      const now = performance.now(); if(!r.paused) left -= now - last; last = now;
+      if(left <= 0) return res();
+      setTimeout(step, 30);
+    };
+    step();
+  });
+}
+
+function setTop(prog){ $('#runProg').textContent = prog||''; }
+function setRule(t){ $('#runRule').innerHTML = t||''; }
+
+function expectedLabel(t){
+  if(RUN.s.task==='gonogo') return t.expected;
+  return DIR_NAME[t.expected].toUpperCase();
+}
+function flash(msg){ const f=$('#stripFlash'); f.textContent = msg; clearTimeout(flash._t); flash._t = setTimeout(()=>{ f.textContent=''; }, 1600); }
+
+function updateStrip(){
+  if(!RUN) return;
+  const s = RUN.s, info = $('#stripInfo'), btns = $('#stripBtns');
+  if(s.task==='gonogo' || s.task==='direction'){
+    const t = RUN.trials[RUN.idx];
+    info.innerHTML = t ? `Cue ${t.n}/${RUN.trials.length} · ${esc(t.cond)} · Correct response: <b>${expectedLabel(t)}</b>${t.score?` · marked ${scoreName(t.score)}`:''}` : 'Get ready…';
+    btns.innerHTML = `<button data-k="1">1 Correct</button> <button data-k="2">2 Error</button> <button data-k="3">3 Hesitated</button> ${soundBtn()} <button data-k="p">Pause</button> <button data-k="Escape">End</button>`;
+  } else if(s.task==='recall'){
+    const t = RUN.trials[RUN.idx];
+    if(!t){ info.textContent = 'Get ready…'; }
+    else {
+      const ans = RUN.reveal ? `<b>${esc(t.answer)}</b>` : '<i>hidden (R to show)</i>';
+      info.innerHTML = `List ${t.n}/${RUN.trials.length} · ${esc(RUN.phase||'')} · Answer: ${ans}${t.recalled!=null?` · scored ${t.recalled}/${t.items.length}`:''}`;
+    }
+    btns.innerHTML = `<button data-k="r">R Show answer</button> <button data-k=" ">Space Next</button> ${soundBtn()} <button data-k="p">Pause</button> <button data-k="Escape">End</button>`;
+  } else {
+    const g = RUN.seg;
+    info.innerHTML = g ? `Rule ${g.n} · ${Math.max(0,Math.ceil(RUN.remain||0))} s left · Errors this rule: <b>${g.errors}</b> · Total: <b>${RUN.segs.reduce((a,x)=>a+x.errors,0)}</b>` : 'Get ready…';
+    btns.innerHTML = `<button data-k="2">2 Mark error</button> ${soundBtn()} <button data-k="p">Pause</button> <button data-k="Escape">End</button>`;
+  }
+}
+const soundBtn = () => `<button data-k="m" aria-pressed="${soundOn()}">M Sound: ${soundOn()?'on':'off'}</button>`;
+const scoreName = k => ({correct:'correct', error:'error', hes:'hesitated', assumed:'correct (unmarked)'}[k]||'');
+
+async function startRun(){
+  const s = {...S.settings};
+  if(s.task==='gonogo' && s.level===4) s.modality = 'both';
+  if(s.task==='rules') s.rcColors = s.rcColors.filter(c=>FIT[c]);
+  ensureAudio(); speak(' ');
+  RUN = {s, paused:false, cancel:false, idx:-1, trials:[], segs:[], started:new Date(), advance:false, reveal:false, done:false};
+  const ov = $('#run'); ov.className = 'run ' + (s.display==='light'?'light':''); ov.hidden = false; document.body.classList.add('running');
+  $('#runTitle').textContent = TASKS[s.task].name + ' · Level ' + s.level;
+  setRule(''); setTop(''); $('#timebar').style.width='0'; $('#pauseVeil').hidden = true; $('#strip').classList.remove('hide');
+  try { if(document.documentElement.requestFullscreen && !document.fullscreenElement) await document.documentElement.requestFullscreen(); } catch(e){}
+  startDistract(s.task==='recall' ? 'off' : s.distract);
+  updateStrip(); showFix();
+  try {
+    const intro = introRule(s);
+    await introCard(intro);
+    if(s.task==='rules') await runRules(s);
+    else if(s.task==='recall') await runRecall(s);
+    else await runCues(s);
+    show({kind:'text', text:'Done', sub:'Nice work'}); setRule(''); hush(); speak('Done.');
+    await sleep(1400);
+  } catch(e){ if(!(e instanceof Cancel)) console.error(e); }
+  finishRun();
+}
+
+async function introCard(intro){
+  RUN.ruleShort = intro.short || '';
+  show({kind:'rule', title:intro.title, lines:intro.lines});
+  chime(); await sleep(250);
+  if(RUN.s.modality!=='visual' || RUN.s.task==='rules') speak(intro.say);
+  await sleep(Math.max(3500, intro.lines.length*1300));
+  setRule(esc(RUN.ruleShort));
+  for(const n of [3,2,1]){ show({kind:'count', n}); tick(); await sleep(800); }
+  goTone(); showFix();
+}
+
+async function runCues(s){
+  const trials = s.task==='gonogo' ? buildGoNoGo(s) : buildDirection(s);
+  RUN.trials = trials;
+  const isiMin = Math.min(s.isiMin, s.isiMax), isiMax = Math.max(s.isiMin, s.isiMax);
+  // Present one cue. If sound is off, spoken cues appear as text (a caption under the visual, or on their own).
+  const present = (visual, say, place) => {
+    const ch = channels(s);
+    if(ch.vis){
+      if(s.modality!=='spoken' && visual) show(visual, place, ch.cap ? say : null);
+      else if(ch.cap && say) show({kind:'text', text:say}, place);
+    }
+    if(ch.aud && say) speak(say);
+    return ch;
+  };
+  for(let i=0;i<trials.length;i++){
+    const t = trials[i];
+    if(t.ruleChange){
+      RUN.idx = -1; updateStrip();
+      show({kind:'rule', title:t.ruleChange.title, lines:t.ruleChange.lines}); chime(); await sleep(200);
+      if(s.modality!=='visual' || s.level===4) speak(t.ruleChange.say);
+      RUN.ruleShort = t.ruleChange.short; setRule(esc(t.ruleChange.short));
+      await sleep(3800); showFix();
+    }
+    await sleep(rnum(isiMin, isiMax)*1000);
+    RUN.idx = i; updateStrip(); setTop(`${i+1} / ${trials.length}`);
+    const place = t.side ? {side:t.side} : s.position;
+    let ch = present(t.visual, t.say, place);
+    if(t.late){
+      await sleep(t.late.at);
+      ch = present(t.late.visual, t.late.say, s.position);
+    }
+    await sleep(Math.max(300, s.cueSecs*1000 - (t.late ? t.late.at : 0)));
+    showFix();
+  }
+  await sleep(1500); // last scoring window
+}
+
+async function runRecall(s){
+  const trials = buildRecall(s); RUN.trials = trials;
+  for(let i=0;i<trials.length;i++){
+    const t = trials[i]; RUN.idx = i; RUN.reveal = false; setTop(`List ${i+1} / ${trials.length}`);
+    // Show
+    RUN.phase = 'Remember'; updateStrip();
+    show({kind:'text', text:'Get ready', sub:'Remember the list'}); await sleep(1400);
+    const showMs = 1500 + t.items.length*900;
+    const ch = channels(s);
+    if(ch.vis) show({kind:'items', type:t.type, items:t.items}); else show({kind:'listen'});
+    if(ch.aud){ const words = t.type==='sequence' ? t.items.map(d=>DIR_NAME[d]) : t.items; speak(words.join('. '), 0.85); }
+    await sleep(showMs);
+    showFix(); await sleep(700);
+    // Move
+    RUN.phase = t.type==='sequence' ? 'Hop the sequence' : 'Move'; updateStrip();
+    let sub = t.type==='sequence' ? 'Hop the sequence in order' : '';
+    if(t.distract==='numbers') sub = (sub?sub+' · ':'') + 'Ignore the numbers';
+    if(t.distract==='subtract') sub = (sub?sub+' · ':'') + `Count back by ${t.subBy} from ${t.subFrom}, out loud`;
+    show({kind:'text', text: (t.type==='sequence' ? 'HOP IT' : s.moveLabel.toUpperCase()), sub: esc(sub)});
+    goTone();
+    if(t.distract==='subtract') speak(`Count back by ${t.subBy} from ${t.subFrom}`);
+    let on = true; const r = RUN;
+    if(t.distract==='numbers'){
+      (async () => { try { await sleep(900); while(on && RUN===r && !r.cancel){ if(!r.paused) speak(String(rint(1,9))); await sleep(rnum(900,1400)); } } catch(e){} })();
+    }
+    try { await waitAdvance(s.recallPacing==='auto' ? s.taskSecs*1000 : null); } finally { on = false; }
+    hush();
+    // Recall / score
+    if(t.type==='sequence'){
+      RUN.phase = 'Score: moves correct'; updateStrip();
+      show({kind:'text', text:'Stop', sub:'Moderator: score the moves'}); tick();
+    } else {
+      RUN.phase = 'Recall'; updateStrip();
+      show({kind:'text', text: t.reverse ? 'Say it BACKWARD' : 'Say the list', sub: t.reverse ? 'Out loud, last item first' : 'Out loud, in order'}); tick();
+      if(s.modality!=='visual') speak(t.reverse ? 'Say it backward.' : 'Say the list.');
+    }
+    await waitAdvance(null);
+  }
+}
+
+async function runRules(s){
+  const L = s.level, pool = rulePool(L, s.rcColors), total = s.rcDuration*1000;
+  let elapsed = 0, prev = null, n = 0;
+  const intervalMs = () => L===1 ? 20000 : L===2 ? 12000 : L===3 ? 8000 : rint(4000,8000);
+  const promptEvery = L===3 ? [6000,9000] : L===4 ? [3500,6000] : null;
+  let nextPrompt = promptEvery ? rint(...promptEvery) : Infinity, sinceRule = 0;
+  while(elapsed < total){
+    let rule; do { rule = pick(pool); } while(pool.length>1 && rule===prev); prev = rule; n++;
+    const {vis, aud} = channels(s);
+    const voiceOnly = aud && (s.modality==='spoken' || (L===4 && chance(0.35)));
+    const seg = {n, rule:rule.text.replace(/<br>/g,' · '), at:(elapsed/1000).toFixed(0), errors:0, voiceOnly}; RUN.segs.push(seg); RUN.seg = seg;
+    const card = {kind:'rule', title: voiceOnly ? 'Rule by voice' : 'Rule '+n, lines:[voiceOnly ? 'Listen' : rule.text], chip: voiceOnly?null:rule.chip, not:rule.not};
+    show(vis ? card : {kind:'listen'}); chime();
+    setRule(voiceOnly || !vis ? '' : rule.text.replace(/<br>/g,' · '));
+    if(aud){ await sleep(250); speak(rule.say); }
+    const dur = Math.min(intervalMs(), total - elapsed); let t = 0;
+    while(t < dur){
+      const step = Math.min(250, dur - t); await sleep(step); t += step; elapsed += step; sinceRule += step;
+      RUN.remain = (total - elapsed)/1000; $('#timebar').style.width = (100*elapsed/total)+'%'; updateStrip();
+      if(promptEvery && elapsed >= nextPrompt && dur - t > 1500){
+        const p = cogPrompt(); nextPrompt = elapsed + rint(...promptEvery);
+        const now = channels(s);
+        if(now.aud) speak(p.say);
+        if(now.vis) show({...(voiceOnly && !now.aud ? {...card, title:'Rule '+n, lines:[rule.text], chip:rule.chip} : card), prompt: p.text});
+        seg.prompts = (seg.prompts||0) + 1;
+      }
+    }
+  }
+  $('#timebar').style.width = '100%';
+}
+
+function scoreKey(k){
+  if(!RUN) return;
+  const s = RUN.s;
+  if(s.task==='rules'){
+    if(k==='2' && RUN.seg){ RUN.seg.errors++; flash('Error marked'); updateStrip(); }
+    return;
+  }
+  if(s.task==='recall'){
+    const t = RUN.trials[RUN.idx]; if(!t) return;
+    const v = parseInt(k,10); if(isNaN(v)) return;
+    t.recalled = Math.min(v, t.items.length); flash(`Scored ${t.recalled}/${t.items.length}`); updateStrip();
+    return;
+  }
+  const t = RUN.trials[RUN.idx]; if(!t) return;
+  t.score = k==='1' ? 'correct' : k==='2' ? 'error' : k==='3' ? 'hes' : t.score;
+  flash(`Cue ${t.n}: ${scoreName(t.score)}`); updateStrip();
+}
+
+function toggleSound(){
+  S.settings.sound = soundOn() ? 'off' : 'on'; save();
+  if(!soundOn()) hush();
+  if(RUN){ RUN.s.sound = S.settings.sound; flash(soundOn() ? 'Sound on' : 'Sound off: spoken cues shown as text'); updateStrip(); }
+  syncControls(); refreshHints();
+}
+function togglePause(){
+  if(!RUN) return; RUN.paused = !RUN.paused; $('#pauseVeil').hidden = !RUN.paused;
+  if(RUN.paused) hush();
+}
+function endRun(){ if(RUN){ RUN.cancel = true; } }
+
+function finishRun(){
+  if(!RUN || RUN.done) return; RUN.done = true;
+  const R = RUN; hush(); stopDistract();
+  if(R.s.assumeCorrect && (R.s.task==='gonogo'||R.s.task==='direction')){
+    R.trials.forEach((t,i) => { if(!t.score && i <= R.idx) t.score = 'assumed'; });
+  }
+  R.ended = new Date();
+  R.presented = R.s.task==='rules' ? R.segs.length : Math.max(0, R.idx+1);
+  $('#run').hidden = true; document.body.classList.remove('running');
+  try { if(document.fullscreenElement) document.exitFullscreen(); } catch(e){}
+  RUN = null; S.last = R;
+  renderResults(R);
+}
+
+/* ---------------- Results ---------------- */
+function pct(a,b){ return b ? Math.round(100*a/b)+'%' : '–'; }
+function renderResults(R){
+  const s = R.s, box = $('#results'), body = $('#resultsBody');
+  const head = `<p class="hint" style="margin-top:0">${esc(TASKS[s.task].name)} · Level ${s.level} · ${cap(s.modality)} cues${s.athlete?` · Athlete: ${esc(s.athlete)}`:''} · ${R.started.toLocaleString()}</p>`;
+  let html = head;
+  if(s.task==='gonogo' || s.task==='direction'){
+    const T = R.trials.slice(0, R.presented);
+    const c = k => T.filter(t=>t.score===k).length;
+    const ok = c('correct')+c('assumed'), er = c('error'), hs = c('hes'), un = T.filter(t=>!t.score).length, scored = ok+er+hs;
+    html += `<div class="stats">
+      <div class="stat"><div class="v">${pct(ok+hs, scored)}</div><div class="k">Correct decisions (incl. hesitations)</div></div>
+      <div class="stat"><div class="v">${pct(ok, scored)}</div><div class="k">Clean (no hesitation)</div></div>
+      <div class="stat"><div class="v">${er}</div><div class="k">Errors</div></div>
+      <div class="stat"><div class="v">${hs}</div><div class="k">Hesitations</div></div>
+      <div class="stat"><div class="v">${T.length}</div><div class="k">Cues given${un?` (${un} unmarked)`:''}</div></div></div>`;
+    const conds = [...new Set(T.map(t=>t.cond))];
+    if(conds.length>1){
+      html += `<h3 style="font-size:15px;margin:6px 0">By condition</h3><div class="tablewrap" style="max-height:none;margin-bottom:12px"><table><thead><tr><th>Condition</th><th>Cues</th><th>Correct</th><th>Errors</th><th>Hesitations</th></tr></thead><tbody>${
+        conds.map(cn => { const X=T.filter(t=>t.cond===cn); const o=X.filter(t=>t.score==='correct'||t.score==='assumed').length, e=X.filter(t=>t.score==='error').length, h=X.filter(t=>t.score==='hes').length; return `<tr><td>${esc(cn)}</td><td>${X.length}</td><td>${pct(o+h, o+e+h)}</td><td>${e}</td><td>${h}</td></tr>`; }).join('')
+      }</tbody></table></div>`;
+    }
+    html += `<div class="tablewrap"><table><thead><tr><th>#</th><th>Condition</th><th>Cue</th><th>Correct response</th><th>Score</th></tr></thead><tbody>${
+      T.map(t => `<tr><td>${t.n}</td><td>${esc(t.cond)}</td><td>${esc(describeCue(t, s))}</td><td>${s.task==='gonogo'?t.expected:DIR_NAME[t.expected]}</td><td>${scorePill(t.score)}</td></tr>`).join('')
+    }</tbody></table></div>${T.some(t=>t.score==='assumed')?'<p class="hint">* Not marked by the moderator, so counted as correct.</p>':''}`;
+  } else if(s.task==='recall'){
+    const T = R.trials.slice(0, R.presented);
+    const sc = T.filter(t=>t.recalled!=null), got = sc.reduce((a,t)=>a+t.recalled,0), tot = sc.reduce((a,t)=>a+t.items.length,0);
+    const perfect = sc.filter(t=>t.recalled===t.items.length).length;
+    html += `<div class="stats">
+      <div class="stat"><div class="v">${pct(got,tot)}</div><div class="k">Items recalled</div></div>
+      <div class="stat"><div class="v">${perfect}/${sc.length}</div><div class="k">Perfect lists</div></div>
+      <div class="stat"><div class="v">${T.length}</div><div class="k">Lists given${T.length-sc.length?` (${T.length-sc.length} unscored)`:''}</div></div></div>`;
+    html += `<div class="tablewrap"><table><thead><tr><th>#</th><th>Condition</th><th>List shown</th><th>Answer</th><th>Score</th><th>Hop distance (optional)</th></tr></thead><tbody>${
+      T.map((t,i) => `<tr><td>${t.n}</td><td>${esc(t.cond)}</td><td>${esc(t.type==='sequence'?t.items.map(d=>DIR_NAME[d]).join(', '):t.items.join(', '))}</td><td>${esc(t.answer)}</td><td>${t.recalled!=null?`${t.recalled}/${t.items.length}`:scorePill(null)}</td><td><input type="number" step="0.1" min="0" data-dist="${i}" style="width:90px;padding:4px 6px;border:1px solid var(--line);border-radius:6px" value="${t.dist??''}"></td></tr>`).join('')
+    }</tbody></table></div>`;
+  } else {
+    const tot = R.segs.reduce((a,x)=>a+x.errors,0);
+    html += `<div class="stats">
+      <div class="stat"><div class="v">${tot}</div><div class="k">Rule errors</div></div>
+      <div class="stat"><div class="v">${R.segs.length}</div><div class="k">Rule changes</div></div>
+      <div class="stat"><div class="v">${R.segs.reduce((a,x)=>a+(x.prompts||0),0)}</div><div class="k">Spoken questions</div></div></div>
+      <p class="hint">Hits and reaction times come from the Fitlight app. Pair them with these rule errors.</p>`;
+    html += `<div class="tablewrap"><table><thead><tr><th>#</th><th>Started (s)</th><th>Rule</th><th>Given by</th><th>Errors</th></tr></thead><tbody>${
+      R.segs.map(g => `<tr><td>${g.n}</td><td>${g.at}</td><td>${esc(g.rule)}</td><td>${g.voiceOnly?'Voice only':(s.modality==='visual'?'Screen':s.modality==='spoken'?'Voice':'Screen + voice')}</td><td>${g.errors}</td></tr>`).join('')
+    }</tbody></table></div>`;
+  }
+  html += `<div class="row" style="margin-top:14px"><button class="btn primary" id="dlCsv">Download CSV</button><button class="btn" id="runAgain">Run again</button></div>`;
+  html += `<div class="card" style="margin:14px 0 0;background:var(--soft);border:0">
+    <h2 style="font-size:15px">Dual-task cost</h2>
+    <p class="hint" style="margin-top:0">Compare the same measure with and without the added task (e.g., hop distance, or items recalled standing vs. hopping). Cost = (single − dual) ÷ single × 100. A positive cost means performance dropped under load.</p>
+    <div class="dtc"><div class="field"><span>Single task</span><input type="number" id="dtSingle" step="0.1"></div><div class="field"><span>Dual task</span><input type="number" id="dtDual" step="0.1"></div><div class="field"><span>Dual-task cost</span><output id="dtOut">–</output></div></div></div>`;
+  body.innerHTML = html; box.hidden = false;
+  $('#dlCsv').onclick = () => downloadCsv(R);
+  $('#runAgain').onclick = () => startRun();
+  $$('[data-dist]', body).forEach(inp => inp.addEventListener('input', () => { const t=R.trials[+inp.dataset.dist]; t.dist = inp.value===''?null:+inp.value; }));
+  const calc = () => { const a=parseFloat($('#dtSingle').value), b=parseFloat($('#dtDual').value); $('#dtOut').textContent = (a>0 && !isNaN(b)) ? (((a-b)/a)*100).toFixed(1)+'%' : '–'; };
+  $('#dtSingle').oninput = calc; $('#dtDual').oninput = calc;
+  box.scrollIntoView({behavior:'smooth', block:'start'}); box.focus({preventScroll:true});
+}
+function scorePill(k){
+  if(k==='correct') return '<span class="pill ok">Correct</span>';
+  if(k==='assumed') return '<span class="pill ok">Correct*</span>';
+  if(k==='error') return '<span class="pill err">Error</span>';
+  if(k==='hes') return '<span class="pill hes">Hesitated</span>';
+  return '<span class="pill na">Not scored</span>';
+}
+function describeCue(t, s){
+  const v = t.visual, parts = [];
+  const vis = s.modality!=='spoken', aud = s.modality!=='visual';
+  const colorName = c => ({[C.orange]:'orange',[C.cyan]:'blue',[C.yellow]:'yellow',[C.green]:'green',[C.magenta]:'pink',[C.teal]:'teal',[C.fg]:'white'}[c]||'');
+  const vd = v => !v ? '' : v.kind==='shape' ? `${colorName(v.color)} ${v.shape}` : v.kind==='arrow' ? `${colorName(v.color)} arrow ${DIR_NAME[v.dir].toLowerCase()}` : v.kind==='word' ? `word ${v.word} on arrow ${DIR_NAME[v.dir].toLowerCase()}` : '';
+  if(vis && v) parts.push(vd(v));
+  if(aud && t.say) parts.push(`“${t.say}”`);
+  let out = parts.join(' + ');
+  if(t.late) out += ` → late: ${[vis?vd(t.late.visual):'', aud?`“${t.late.say}”`:''].filter(Boolean).join(' + ')}`;
+  return out;
+}
+function csvCell(x){ x = x==null ? '' : String(x); return /[",\n]/.test(x) ? `"${x.replace(/"/g,'""')}"` : x; }
+function downloadCsv(R){
+  const s = R.s, rows = [];
+  const meta = [s.athlete||'', TASKS[s.task].name, s.level, s.modality, s.distract, s.position, R.started.toISOString()];
+  const mh = ['athlete','station','level','cue_type','distractors','cue_position','started'];
+  if(s.task==='gonogo'||s.task==='direction'){
+    rows.push([...mh,'cue','condition','cue_description','correct_response','score']);
+    R.trials.slice(0,R.presented).forEach(t => rows.push([...meta, t.n, t.cond, describeCue(t,s), s.task==='gonogo'?t.expected:DIR_NAME[t.expected], scoreName(t.score)||'not scored']));
+  } else if(s.task==='recall'){
+    rows.push([...mh,'list','condition','items','answer','items_correct','items_total','hop_distance']);
+    R.trials.slice(0,R.presented).forEach(t => rows.push([...meta, t.n, t.cond, t.type==='sequence'?t.items.map(d=>DIR_NAME[d]).join(' '):t.items.join(' '), t.answer, t.recalled??'', t.items.length, t.dist??'']));
+  } else {
+    rows.push([...mh,'rule_number','started_s','rule','voice_only','errors','questions']);
+    R.segs.forEach(g => rows.push([...meta, g.n, g.at, g.rule, g.voiceOnly?'yes':'no', g.errors, g.prompts||0]));
+  }
+  const csv = rows.map(r => r.map(csvCell).join(',')).join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv'}));
+  const stamp = R.started.toISOString().slice(0,16).replace(/[:T]/g,'-');
+  a.download = `chaos-cue-${s.task}-L${s.level}${s.athlete?'-'+s.athlete.replace(/[^\w-]/g,''):''}-${stamp}.csv`;
+  document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+
+/* ---------------- Setup UI ---------------- */
+function renderTaskPicker(){
+  $('#taskPicker').innerHTML = Object.entries(TASKS).map(([k,t]) => `<button class="task" data-task="${k}" aria-pressed="${S.settings.task===k}"><b>${t.name}</b><span>${t.blurb}</span></button>`).join('');
+  $$('#taskPicker .task').forEach(b => b.onclick = () => {
+    const k = b.dataset.task; if(S.settings.task===k) return;
+    S.settings.task = k; if(TASKS[k].trials) S.settings.trials = TASKS[k].trials;
+    refresh();
+  });
+}
+function renderLevels(){
+  const t = TASKS[S.settings.task];
+  $('#levelPicker').innerHTML = t.levels.map(([name,desc],i) => `<button class="level" data-level="${i+1}" aria-pressed="${S.settings.level===i+1}"><span class="n">${i+1}</span><small><b>${name}.</b> ${desc}</small></button>`).join('');
+  $$('#levelPicker .level').forEach(b => b.onclick = () => { const L = +b.dataset.level; S.settings.level = L; Object.assign(S.settings, LEVEL_CHAOS[L]); refresh(); });
+}
+function renderFitColors(){
+  $('#fitColors').innerHTML = Object.keys(FIT).map(c => `<label><input type="checkbox" value="${c}" ${S.settings.rcColors.includes(c)?'checked':''}><span class="sw" style="background:${FIT[c]}"></span>${c}</label>`).join('');
+  $$('#fitColors input').forEach(cb => cb.onchange = () => { S.settings.rcColors = $$('#fitColors input:checked').map(x=>x.value); save(); });
+}
+function bindControls(){
+  $$('.seg[data-key]').forEach(seg => {
+    seg.addEventListener('click', e => {
+      const b = e.target.closest('button[data-v]'); if(!b) return;
+      const key = seg.dataset.key; let v = b.dataset.v; if(seg.hasAttribute('data-num')) v = +v;
+      S.settings[key] = v; refresh();
+    });
+  });
+  $$('input[data-key]').forEach(inp => {
+    const key = inp.dataset.key;
+    const ev = inp.type==='checkbox' ? 'change' : 'input';
+    inp.addEventListener(ev, () => {
+      if(inp.type==='checkbox') S.settings[key] = inp.checked;
+      else if(inp.type==='number' || inp.type==='range'){ const v = parseFloat(inp.value); if(!isNaN(v)) S.settings[key] = v; }
+      else S.settings[key] = inp.value;
+      save(); if(inp.type!=='text') refreshHints();
+    });
+  });
+  $('#voiceSel').onchange = e => { S.settings.voiceURI = e.target.value; save(); };
+  $('#testVoice').onclick = () => { ensureAudio(); FORCE_SOUND = true; speak('Left. Right. Go. Stop.'); FORCE_SOUND = false; };
+  $('#testChime').onclick = () => { ensureAudio(); FORCE_SOUND = true; chime(); FORCE_SOUND = false; };
+  $('#startBtn').onclick = () => { save(); startRun(); };
+}
+function syncControls(){
+  const st = S.settings;
+  $$('.seg[data-key]').forEach(seg => { const v = String(st[seg.dataset.key]); $$('button', seg).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v===v))); });
+  $$('input[data-key]').forEach(inp => { const v = st[inp.dataset.key]; if(inp.type==='checkbox') inp.checked = !!v; else if(document.activeElement!==inp) inp.value = v; });
+  $$('[data-show]').forEach(el => el.hidden = !el.dataset.show.split(',').includes(st.task));
+  $$('[data-show-if]').forEach(el => { const [k,v] = el.dataset.showIf.split('='); el.hidden = String(st[k])!==v; });
+}
+function refreshHints(){
+  const st = S.settings;
+  const mh = {
+    visual:'Screen only. No speech (chimes still play).',
+    spoken:'Voice only. The screen shows a “Listen” mark, so the athlete can keep their eyes up.',
+    both: st.task==='gonogo' && st.level<4 ? 'Screen and voice give the same answer.' : 'Screen and voice together.'
+  }[st.modality];
+  let extra = '';
+  if(st.task==='gonogo' && st.level===4) extra = ' Level 4 always uses both (screen and voice disagree on purpose).';
+  if(st.task==='direction' && st.level>=3) extra = st.modality==='both' ? ' Levels 3 and 4: the voice and arrow can disagree; follow the voice.' : st.modality==='spoken' ? ' Levels 3 and 4: two words are spoken; follow the last one.' : ' Levels 3 and 4: a word sits on an arrow; follow the word.';
+  if(!soundOn() && st.modality!=='visual') extra += ' Sound is off, so spoken cues will be shown as text.';
+  $('#modalityHint').textContent = mh + extra;
+  $('#trialsLabel').textContent = st.task==='recall' ? 'Lists per set' : 'Cues per set';
+  const k = st.task==='recall'
+    ? [['0–9','Items recalled correctly'],['R','Show the answer on the strip'],['Space','Next phase'],['P','Pause'],['M','Sound on/off'],['H','Hide the strip'],['Esc','End set']]
+    : st.task==='rules'
+    ? [['2','Mark a rule error'],['Space / P','Pause'],['M','Sound on/off'],['H','Hide the strip'],['Esc','End set']]
+    : [['1','Correct'],['2','Error'],['3','Hesitated'],['Space / P','Pause'],['M','Sound on/off'],['H','Hide the strip'],['Esc','End set']];
+  $('#keyHelp').innerHTML = k.map(([a,b]) => `<span>${a.split(' / ').map(x=>`<kbd>${x}</kbd>`).join(' ')}</span><span>${b}</span>`).join('');
+}
+function refresh(){ renderTaskPicker(); renderLevels(); syncControls(); refreshHints(); save(); }
+
+/* ---------------- Station cards ---------------- */
+const CARDS = {
+  gonogo: {purpose:'Stop a planned movement. The athlete loads to hop on every cue, so HOLD cues test inhibition while the limb is ready to go.',
+    setup:['Tape a start line and a landing target 50–100 cm in front.','Athlete starts in single-leg stance (or double-leg early on), facing the screen.','GO: hop to the target and stick the landing. HOLD: stay still in stance.'],
+    score:['Error: moves on HOLD, or misses a GO.','Hesitated: right answer with a visible pause, or a twitch or false start on HOLD.'],
+    tips:['Raise GO cues to 80% to make HOLD cues harder.','Progress the movement too: double-leg, then single-leg, then lateral or rotational hops.'],
+    refs:'Swanik 2007; Grooms 2023'},
+  direction: {purpose:'Choose a direction under time pressure, then resolve conflicting or changing information, as in a reactive cut.',
+    setup:['Cones 1–2 m to each side (add forward and back for 4 directions).','Hop: single-leg hop toward the cued cone and stick it. Cut: 3–5 m approach, cut at a line when the cue appears.','For cutting, the moderator can trigger the set as the athlete starts the approach.'],
+    score:['Error: wrong direction, or a move that is corrected mid-movement.','Hesitated: right direction with a pause or a false step.'],
+    tips:['Use Spoken cues so the athlete has to keep their eyes up.','Add “Anywhere on screen” so the athlete has to scan for the cue.'],
+    refs:'Heidarnia 2026 (cutting RCT); Chaput 2024; Wohl 2021'},
+  recall: {purpose:'Hold information in working memory while hopping: a dual-task hop. Compare hop performance and recall with and without the load.',
+    setup:['Measure a single-task baseline first: the hop alone, and recall alone while standing.','Athlete reads or hears the list, then does the hop when the screen says so, then says the list.','Press Space to move from the hop to recall, and again for the next list.'],
+    score:['Press 0–9 for the number of items recalled in the correct position.','Enter hop distance in the results table, then use the dual-task cost calculator.'],
+    tips:['Hop sequence mode: the athlete hops a remembered direction sequence. Score the number of correct hops.','Try words for verbal load and colors for visual load.'],
+    refs:'Ricupito 2025; Valot 2026; Lövgren 2026; Chaaban 2022'},
+  rules: {purpose:'Add decisions and rule switching to a Fitlight reaction drill. The athlete has to keep updating which lights to hit and how.',
+    setup:['Run the Fitlights in their own app: random colors, your usual layout and timeout.','Tick the light colors in use so rules only name colors on the floor.','Start the Fitlight drill and this station together.'],
+    score:['Press 2 for each rule violation (wrong color, wrong foot, missed question).','Pair the rule errors with the Fitlight hits and reaction times.'],
+    tips:['Level 3 and up asks spoken questions mid-drill. The athlete answers out loud while moving.','Level 4 gives some rules by voice only. Watch for athletes who glance at the screen and miss them.'],
+    refs:'Lower extremity reaction time after ACLR (J Athl Train 2023); Chmielewski 2024; Grooms 2017'}
+};
+function renderCards(){
+  $('#cardGrid').innerHTML = Object.entries(TASKS).map(([k,t]) => { const c = CARDS[k]; return `<article class="scard">
+    <header><h3>${t.name}</h3><p>${t.blurb}</p></header>
+    <div class="body">
+      <p style="margin:0">${c.purpose}</p>
+      <h4>Set up</h4><ul>${c.setup.map(x=>`<li>${x}</li>`).join('')}</ul>
+      <h4>Levels</h4><ol>${t.levels.map(([n,d])=>`<li><b>${n}.</b> ${d}</li>`).join('')}</ol>
+      <h4>Add chaos (any level)</h4><ul><li>Spoken cues only (eyes up)</li><li>Moving distractors, cue anywhere on screen${k==='recall'?' (Go/No-Go and Direction)':''}</li><li>Harder movement: single leg, longer hop, cut instead of hop</li><li>Strobe glasses, if available</li></ul>
+      <h4>Scoring</h4><ul>${c.score.map(x=>`<li>${x}</li>`).join('')}</ul>
+      <h4>Tips</h4><ul>${c.tips.map(x=>`<li>${x}</li>`).join('')}</ul>
+      <h4>Progress when</h4><p style="margin:0">About 90% correct decisions with movement quality held (a clinical rule of thumb, not a validated cutoff).</p>
+      <h4>Evidence</h4><p class="refs" style="margin:0">${c.refs}. Full references on the Evidence tab.</p>
+    </div></article>`; }).join('');
+}
+
+/* ---------------- Tabs ---------------- */
+function bindTabs(){
+  const tabs = $$('nav.tabs [role=tab]');
+  const select = b => { tabs.forEach(x => { const on = x===b; x.setAttribute('aria-selected', String(on)); x.tabIndex = on?0:-1; $('#'+x.getAttribute('aria-controls')).hidden = !on; }); };
+  tabs.forEach((b,i) => { b.onclick = () => select(b); b.onkeydown = e => { if(e.key==='ArrowRight'||e.key==='ArrowLeft'){ const n = tabs[(i + (e.key==='ArrowRight'?1:-1) + tabs.length) % tabs.length]; n.focus(); select(n); } }; });
+  tabs.forEach(x => x.tabIndex = x.getAttribute('aria-selected')==='true'?0:-1);
+}
+
+/* ---------------- Keys in run mode ---------------- */
+document.addEventListener('keydown', e => {
+  if(!RUN) return;
+  const k = e.key;
+  if(k==='Escape'){ e.preventDefault(); endRun(); return; }
+  if(k===' '){ e.preventDefault(); if(RUN.s.task==='recall'){ if(RUN.paused) togglePause(); else RUN.advance = true; } else togglePause(); return; }
+  if(k==='p'||k==='P'){ togglePause(); return; }
+  if(k==='m'||k==='M'){ toggleSound(); return; }
+  if(k==='h'||k==='H'){ $('#strip').classList.toggle('hide'); return; }
+  if(k==='f'||k==='F'){ try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); } catch(err){} return; }
+  if((k==='r'||k==='R') && RUN.s.task==='recall'){ RUN.reveal = !RUN.reveal; updateStrip(); return; }
+  if(/^[0-9]$/.test(k)){ if(RUN.s.task==='recall' || ['1','2','3'].includes(k)) scoreKey(k); }
+});
+$('#stripBtns').addEventListener('click', e => {
+  const b = e.target.closest('button[data-k]'); if(!b || !RUN) return;
+  const k = b.dataset.k;
+  if(k==='Escape') endRun(); else if(k==='p') togglePause(); else if(k===' ') RUN.advance = true;
+  else if(k==='r'){ RUN.reveal = !RUN.reveal; updateStrip(); } else if(k==='m') toggleSound(); else scoreKey(k);
+  b.blur();
+});
+let cursorT;
+$('#run').addEventListener('mousemove', () => { const r=$('#run'); r.classList.remove('nocursor'); clearTimeout(cursorT); cursorT = setTimeout(()=>r.classList.add('nocursor'), 2500); });
+document.addEventListener('fullscreenchange', () => {});
+
+/* ---------------- Init ---------------- */
+bindTabs(); bindControls(); renderFitColors(); renderCards(); refresh();
+if('speechSynthesis' in window){ loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
+else { $('#voiceSel').innerHTML = '<option>Speech not supported in this browser</option>'; }
+if(/^https?:/.test(location.protocol)){ $('#saveCopy').href = location.href.split('#')[0]; $('#saveCopyWrap').hidden = false; }
+</script>
+</body>
+</html>
