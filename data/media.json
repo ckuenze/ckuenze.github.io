@@ -1,6 +1,14 @@
 {
   "_note": "From the CV's POPULAR MEDIA section. Newest first. type: podcast | news | article | video.",
   "items": [
+    { "date": "2026-12-04", "type": "news", "title": "Physical recovery may not reflect psychological readiness to return to sport", "outlet": "Healio / Orthopedics Today", "with": "Coverage of our J Athl Train study (Murphy et al., 2026)",
+      "links": [ { "label": "Read", "url": "https://www.healio.com/news/orthopedics/20261204/physical-recovery-may-not-reflect-psychological-readiness-to-return-to-sport" } ] },
+    { "date": "2026-10-20", "type": "radio", "title": "Radio interview on psychological readiness after ACL reconstruction", "outlet": "SiriusXM Doctor Radio", "with": "Invited interview with our research team on the J Athl Train study (Murphy et al., 2026)",
+      "links": [] },
+    { "date": "2026-10-19", "type": "news", "title": "Anxiety about reinjury can derail a return to sports", "outlet": "NPR", "with": "By Will Stone · coverage of our J Athl Train study (Murphy et al., 2026)",
+      "links": [ { "label": "Read", "url": "https://www.npr.org/2026/10/19/nx-s1-6003676/anxiety-about-reinjury-can-derail-a-return-to-sports" } ] },
+    { "date": "2026-10-07", "type": "video", "title": "JAT Research Spotlight, October 2026", "outlet": "Journal of Athletic Training", "with": "Featured: Determinants of Psychological Readiness to Return to Sport After ACL Reconstruction",
+      "links": [ { "label": "Watch", "url": "https://www.youtube.com/watch?v=S4GQMDlA06k" } ] },
     { "date": "2026-10-20", "type": "podcast", "title": "Clinical thresholds for quad strength after ACLR", "outlet": "The E3 Rehab Podcast, Episode 275", "with": "Hosted by C. Hughen",
       "links": [ { "label": "Listen", "url": "https://podcasts.apple.com/us/podcast/275-clinical-thresholds-for-quad-strength-after-aclr/id1484112288?i=1000797233216" }, { "label": "Watch", "url": "https://www.youtube.com/watch?v=w6CU5fOJAso" } ] },
     { "date": "2026-06-26", "type": "podcast", "title": "ARROW Study Group", "outlet": "Pediatric Sports Lab: A PRiSM Podcast", "with": "With Shelby Baez · hosted by E. Post",
