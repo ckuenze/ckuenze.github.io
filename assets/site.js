@@ -174,8 +174,8 @@
   // media list (data/media.json, from the CV's Popular Media section)
   const media = $('#medialist');
   if (media) fetch(root + 'data/media.json').then(r => r.json()).then(d => {
-    const kinds = { podcast: 'Podcast', news: 'News', article: 'Article', video: 'Video' };
-    media.innerHTML = d.items.map(m => {
+    const kinds = { podcast: 'Podcast', news: 'News', article: 'Article', video: 'Video', radio: 'Radio' };
+    media.innerHTML = d.items.slice().sort((a, b) => b.date.localeCompare(a.date)).map(m => {
       const when = m.when || new Date(m.date + 'T12:00').toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
       const links = (m.links || []).map(l => `<a class="chip" href="${esc(l.url)}" rel="noopener">${esc(l.label)}</a>`).join('');
       const t = m.links && m.links[0] ? `<a href="${esc(m.links[0].url)}" rel="noopener">${esc(m.title)}</a>` : esc(m.title);
