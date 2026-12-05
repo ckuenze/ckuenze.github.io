@@ -162,6 +162,8 @@ body.running{overflow:hidden}
 .cue-word{position:relative;width:56vmin;height:56vmin}
 .cue-word svg{position:absolute;inset:0;width:100%;height:100%}
 .cue-word span{position:absolute;inset:0;display:grid;place-items:center;font-size:10.5vmin;letter-spacing:.04em;color:var(--fg);paint-order:stroke fill;-webkit-text-stroke:1.2vmin var(--bg)}
+.cue-math{font-size:30vmin;line-height:1;letter-spacing:.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cue-stroop{font-size:19vmin;font-weight:800;line-height:1;letter-spacing:.04em;padding:9vmin 11vmin;border-radius:3vmin;min-width:64vmin;font-family:var(--font)}
 .cue-caption{font-size:7vmin;margin-top:2.4vmin;letter-spacing:.03em;color:var(--fg)}
 .flanker{display:flex;gap:1vmin}
 .flanker .cue-arrow{width:20vmin;height:20vmin}
@@ -266,6 +268,11 @@ body.running{overflow:hidden}
             <div class="seg" data-key="rcDuration" data-num><button data-v="45">45 s</button><button data-v="60">60 s</button><button data-v="90">90 s</button><button data-v="120">120 s</button></div></div>
           <p class="hint">Run the Fitlights in their own app (random colors, your usual timing). This screen calls the rule; the moderator marks rule violations.</p>
         </div>
+        <div data-show="stroop">
+          <div class="row"><div class="field"><span>Odd / blue ink exercise</span><input type="text" data-key="exA" maxlength="24" style="width:180px"></div>
+            <div class="field"><span>Even / green ink exercise</span><input type="text" data-key="exB" maxlength="24" style="width:180px"></div></div>
+          <p class="hint">Built for a group: everyone does the exercise at once, seated or supine, during a lecture or between stations. Each cue stays up 3 s with a 2–3 s gap, like a self-advancing slide deck. Level 2 matches the odd/even math slides: say the answer out loud, then move.</p>
+        </div>
       </div>
     </div>
 
@@ -275,11 +282,11 @@ body.running{overflow:hidden}
         <div class="row"><label class="lbl">Cue type</label>
           <div class="seg" data-key="modality"><button data-v="visual">Visual</button><button data-v="spoken">Spoken</button><button data-v="both">Both</button></div></div>
         <p class="hint" id="modalityHint"></p>
-        <div data-show="gonogo,direction,rules">
+        <div data-show="gonogo,direction,rules,stroop">
           <div class="row"><label class="lbl">Moving distractors</label>
             <div class="seg" data-key="distract"><button data-v="off">Off</button><button data-v="low">Low</button><button data-v="high">High</button></div></div>
         </div>
-        <div data-show="gonogo,direction">
+        <div data-show="gonogo,direction,stroop">
           <div class="row"><label class="lbl">Cue position</label>
             <div class="seg" data-key="position"><button data-v="center">Center</button><button data-v="random">Anywhere on screen</button></div></div>
         </div>
@@ -287,14 +294,14 @@ body.running{overflow:hidden}
 
       <div class="card">
         <h2>Pacing and scoring</h2>
-        <div class="row" data-show="gonogo,direction,recall">
+        <div class="row" data-show="gonogo,direction,recall,stroop">
           <div class="field"><span id="trialsLabel">Cues per set</span><input type="number" data-key="trials" min="1" max="60"></div>
-          <div class="field" data-show="gonogo,direction"><span>Gap between cues (s)</span>
+          <div class="field" data-show="gonogo,direction,stroop"><span>Gap between cues (s)</span>
             <span style="display:flex;gap:6px;align-items:center"><input type="number" data-key="isiMin" min="0.5" max="15" step="0.5"> to <input type="number" data-key="isiMax" min="0.5" max="20" step="0.5"></span></div>
-          <div class="field" data-show="gonogo,direction"><span>Cue on screen (s)</span><input type="number" data-key="cueSecs" min="0.3" max="10" step="0.1"></div>
+          <div class="field" data-show="gonogo,direction,stroop"><span>Cue on screen (s)</span><input type="number" data-key="cueSecs" min="0.3" max="10" step="0.1"></div>
         </div>
-        <label class="row" data-show="gonogo,direction" style="gap:8px;cursor:pointer"><input type="checkbox" data-key="assumeCorrect"><span style="flex:1">Count unmarked cues as correct (the moderator marks errors only)</span></label>
-        <p class="hint" data-show="gonogo,direction">A random gap keeps athletes from timing the next cue.</p>
+        <label class="row" data-show="gonogo,direction,stroop" style="gap:8px;cursor:pointer"><input type="checkbox" data-key="assumeCorrect"><span style="flex:1">Count unmarked cues as correct (the moderator marks errors only)</span></label>
+        <p class="hint" data-show="gonogo,direction,stroop">A random gap keeps athletes from timing the next cue.</p>
       </div>
 
       <div class="card">
@@ -355,6 +362,7 @@ body.running{overflow:hidden}
       <tr><td>Direction: Hop or Cut</td><td>Choice reaction, conflicting cues, late changes</td><td>Heidarnia 2026 (cutting); Chaput 2024; Wohl 2021</td></tr>
       <tr><td>Recall Under Load</td><td>Working memory during hopping (dual task)</td><td>Ricupito 2025; Valot 2026; Lövgren 2026; Chaaban 2022</td></tr>
       <tr><td>Rule Caller (Fitlight)</td><td>Visuomotor reaction with changing rules and questions</td><td>J Athl Train 2023; Chmielewski 2024; Grooms 2017</td></tr>
+      <tr><td>Stroop: Quad Set or SLR</td><td>Interference control and rule switching during early-phase exercise</td><td>Knurr 2026; Emami 2024; Chaaban 2022</td></tr>
       <tr><td>Chaos options (distractors, cue position)</td><td>Visual disruption</td><td>Grooms 2018; Knurr 2026; Wohl 2021</td></tr>
     </tbody>
   </table>
@@ -364,6 +372,7 @@ body.running{overflow:hidden}
     <li>Chaaban CR, et al. Think outside the box: incorporating secondary cognitive tasks into return to sport testing after ACL reconstruction. <i>Front Sports Act Living</i>. 2022. <a href="https://doi.org/10.3389/fspor.2022.1089882">doi:10.3389/fspor.2022.1089882</a></li>
     <li>Chaput M, et al. From control to chaos: visual-cognitive progression during recovery from ACL reconstruction. <i>J Orthop Sports Phys Ther</i>. 2024. <a href="https://doi.org/10.2519/jospt.2024.12443">doi:10.2519/jospt.2024.12443</a></li>
     <li>Chmielewski TL, et al. Advanced neuromuscular training differentially changes performance on visuomotor reaction tests and single-leg hop tests in patients with ACL reconstruction. <i>Int J Sports Phys Ther</i>. 2024. <a href="https://doi.org/10.26603/001c.124807">doi:10.26603/001c.124807</a></li>
+    <li>Emami F, Negahban H, Sinaei E, Mostafaee N, Shahtahmassebi B, Ebrahimzadeh MH, Mehravar M. The effects of various cognitive tasks including working memory, visuospatial, and executive function on postural control in patients with anterior cruciate ligament injury. <i>Motor Control</i>. 2024;28(2):193-209. <a href="https://doi.org/10.1123/mc.2023-0062">doi:10.1123/mc.2023-0062</a></li>
     <li>Grooms DR, et al. Neuroplasticity associated with anterior cruciate ligament reconstruction. <i>J Orthop Sports Phys Ther</i>. 2017;47(3):180-189. <a href="https://doi.org/10.2519/jospt.2017.7003">doi:10.2519/jospt.2017.7003</a></li>
     <li>Grooms DR, et al. Visual-motor control of drop landing after anterior cruciate ligament reconstruction. <i>J Athl Train</i>. 2018. <a href="https://doi.org/10.4085/1062-6050-178-16">doi:10.4085/1062-6050-178-16</a></li>
     <li>Grooms DR, Chaput M, Simon JE, Criss CR, Myer GD, Diekfuss JA. Combining neurocognitive and functional tests to improve return-to-sport decisions following ACL reconstruction. <i>J Orthop Sports Phys Ther</i>. 2023;53(8):415-419. <a href="https://doi.org/10.2519/jospt.2023.11489">doi:10.2519/jospt.2023.11489</a></li>
@@ -393,7 +402,7 @@ body.running{overflow:hidden}
   <h2>Keys during a set</h2>
   <table>
     <tbody>
-      <tr><td><kbd>1</kbd></td><td>Correct (Go/No-Go and Direction)</td></tr>
+      <tr><td><kbd>1</kbd></td><td>Correct (Go/No-Go, Direction, and Stroop)</td></tr>
       <tr><td><kbd>2</kbd></td><td>Error (wrong move, moved on HOLD, missed a GO, or broke the Fitlight rule)</td></tr>
       <tr><td><kbd>3</kbd></td><td>Hesitated (right answer, but a visible delay or a false start)</td></tr>
       <tr><td><kbd>0</kbd>–<kbd>9</kbd></td><td>Recall: number of items the athlete got right</td></tr>
@@ -486,15 +495,28 @@ const TASKS = {
             ['More rule types','Adds “all except” and foot rules. Changes every 12 s.'],
             ['Two-part rules + questions','Color-and-foot rules plus spoken questions. Every 8 s.'],
             ['Fast and spoken-only','Changes every 4 to 8 s, some rules by voice only, frequent questions.']],
-    trials:0}
+    trials:0},
+  stroop: {name:'Stroop: Quad Set or SLR', blurb:'Odd/even math and color words pick the exercise. Works for a whole room.',
+    levels:[['Odd or even','A number. Odd = quad set, even = SLR.'],
+            ['Do the math','Say the answer (e.g., 2 + 5). Odd answer = quad set, even = SLR.'],
+            ['Ink color','A color word on a colored card. Blue ink = quad set, green ink = SLR. Ignore the word and the background.'],
+            ['Mixed','Math and color words shuffled together, so the rule switches without warning.']],
+    trials:20, pace:{cueSecs:3, isiMin:2, isiMax:3}}
 };
+const CUE_TASKS = ['gonogo','direction','stroop'];
+const isCueTask = k => CUE_TASKS.includes(k);
+const BASE_PACE = {cueSecs:1.5, isiMin:2, isiMax:4};
+// Stroop colors: dark inks that stay readable on every (light) card background.
+const INK = {Blue:'#1565C0', Green:'#1B8A3A'};
+const INK_LIGHT = {Blue:'#5AA8FF', Green:'#5CD07A'}; // same colors, readable on the navy rule card
+const STROOP_BG = [{name:'yellow', c:'#FDDA24'}, {name:'white', c:'#F4F4F4'}, {name:'pink', c:'#F7B3C2'}, {name:'peach', c:'#FFC58A'}];
 const LEVEL_CHAOS = {1:{distract:'off',position:'center'}, 2:{distract:'off',position:'center'},
                      3:{distract:'low',position:'random'}, 4:{distract:'high',position:'random'}};
 
 const DEFAULTS = {task:'gonogo', level:1, modality:'both', distract:'off', position:'center',
   trials:16, isiMin:2, isiMax:4, cueSecs:1.5, assumeCorrect:true, choices:2, moveDir:'Hop', goPct:65,
   recallType:'digits', moveLabel:'Triple hop', recallPacing:'manual', taskSecs:8,
-  rcDuration:60, rcColors:['Red','Green','Blue'], sound:'on', voiceURI:'', rate:1, volume:1, display:'navy', athlete:''};
+  rcDuration:60, rcColors:['Red','Green','Blue'], exA:'Quad set', exB:'SLR', sound:'on', voiceURI:'', rate:1, volume:1, display:'navy', athlete:''};
 
 /* ---------------- Utilities ---------------- */
 const $ = (q, el=document) => el.querySelector(q);
@@ -578,6 +600,8 @@ function renderCue(v){
     }
     case 'listen': return `<div class="listen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>Listen</div>`;
     case 'count': return `<div class="count">${v.n}</div>`;
+    case 'math': return `<div class="cue-math">${esc(v.text)}</div>`;
+    case 'stroop': return `<div class="cue-stroop" style="background:${v.bg.c};color:${INK[v.ink]}">${esc(v.word)}</div>`;
     case 'fix': default: return `<div class="fix">+</div>`;
   }
 }
@@ -710,6 +734,37 @@ function buildDirection(s){
   return out;
 }
 
+// Stroop station. expected 'A' = first exercise (odd / blue ink), 'B' = second (even / green ink).
+function buildStroop(s){
+  const L = s.level, out = []; let prevType = null;
+  const words = Object.keys(INK);
+  for(let i=0;i<s.trials;i++){
+    const t = {n:i+1};
+    const type = L===1 ? 'number' : L===2 ? 'math' : L===3 ? 'color' : (chance(0.5) ? 'math' : 'color');
+    if(type==='number'){
+      let n; do { n = rint(1,20); } while(out.length && out[out.length-1].value===n);
+      t.value = n; t.visual = {kind:'math', text:String(n)}; t.say = String(n);
+      t.expected = n%2 ? 'A' : 'B'; t.cond = n%2 ? 'Odd' : 'Even';
+    } else if(type==='math'){
+      let a = rint(1,9), b = rint(1,9); const plus = chance(0.5);
+      if(!plus){ if(a<b) [a,b] = [b,a]; if(a===b){ if(a<9) a++; else b--; } } // no negatives or zero
+      const ans = plus ? a+b : a-b;
+      t.value = ans; t.visual = {kind:'math', text:`${a} ${plus?'+':'−'} ${b}`}; t.say = `${a} ${plus?'plus':'minus'} ${b}`;
+      t.expected = ans%2 ? 'A' : 'B'; t.cond = 'Math: ' + (ans%2 ? 'odd' : 'even');
+    } else {
+      const ink = pick(words), word = chance(L===3 ? 0.65 : 0.6) ? words.find(w=>w!==ink) : ink;
+      const bg = pick(STROOP_BG);
+      t.visual = {kind:'stroop', word:word.toUpperCase(), ink, bg};
+      t.say = word; // the voice reads the word, which conflicts with the ink on incongruent cues
+      t.expected = ink==='Blue' ? 'A' : 'B'; t.cond = word===ink ? 'Color: match' : 'Color: conflict';
+    }
+    if(L===4 && prevType) t.cond += prevType===type ? '' : ' (switch)';
+    prevType = type;
+    out.push(t);
+  }
+  return out;
+}
+
 function buildRecall(s){
   const L = s.level, type = s.recallType, out = [];
   const n = type==='sequence' ? {1:3,2:4,3:5,4:6}[L] : {1:3,2:5,3:4,4:5}[L];
@@ -775,6 +830,16 @@ function introRule(s){
     if(s.recallType==='sequence') return {title:'Remember and hop', lines:['Remember the sequence','Then hop it in order', L>=3?(L===3?'Ignore the numbers you hear':'Count backward out loud while you hop'):''].filter(Boolean), say:'Remember the sequence. Then hop it in order.', short:'Remember the sequence · hop it in order'};
     return {title:'Remember, move, recall', lines:['Remember the list',`Do the ${esc(s.moveLabel.toLowerCase())}`, L===4?'Then say the list BACKWARD':'Then say the list in order', L===3?'Ignore the numbers you hear':L===4?'Count backward out loud while you move':''].filter(Boolean), say:`Remember the list. Do the ${s.moveLabel}. Then say the list${L===4?' backward':''}.`, short: L===4?'Recall the list BACKWARD':'Recall the list in order'};
   }
+  if(s.task==='stroop'){
+    const A = esc(s.exA), B = esc(s.exB);
+    const ink = c => `<span style="color:${INK_LIGHT[c]};font-weight:700">${c} ink</span>`;
+    const num = [`Odd: <b>${A}</b>`, `Even: <b>${B}</b>`];
+    const col = [`${ink('Blue')}: <b>${A}</b>`, `${ink('Green')}: <b>${B}</b>`];
+    if(L===1) return {title:'Odd or even', lines:num, say:`Odd number, ${s.exA}. Even number, ${s.exB}.`, short:`Odd = ${A} · Even = ${B}`};
+    if(L===2) return {title:'Do the math', lines:['Say the answer out loud', `Odd answer: <b>${A}</b>`, `Even answer: <b>${B}</b>`], say:`Say the answer. Odd, ${s.exA}. Even, ${s.exB}.`, short:`Odd answer = ${A} · Even answer = ${B}`};
+    if(L===3) return {title:'Go by the INK color', lines:[...col, 'Ignore the word and the background'], say:`Go by the ink color. Blue ink, ${s.exA}. Green ink, ${s.exB}. Ignore the word.`, short:`Blue ink = ${A} · Green ink = ${B}`};
+    return {title:'Mixed rules', lines:[`Math: odd = <b>${A}</b>, even = <b>${B}</b>`, `Colors: ${ink('Blue')} = <b>${A}</b>, ${ink('Green')} = <b>${B}</b>`], say:`Math: odd, ${s.exA}, even, ${s.exB}. Colors: blue ink, ${s.exA}, green ink, ${s.exB}.`, short:`Odd or blue ink = ${A} · Even or green ink = ${B}`};
+  }
   return {title:'Follow the rule', lines:['Tap the lights by the rule on screen','The rule will change. Switch right away.'], say:'Follow the rule. When it changes, switch right away.', short:''};
 }
 
@@ -813,15 +878,19 @@ function setTop(prog){ $('#runProg').textContent = prog||''; }
 function setRule(t){ $('#runRule').innerHTML = t||''; }
 
 function expectedLabel(t){
-  if(RUN.s.task==='gonogo') return t.expected;
-  return DIR_NAME[t.expected].toUpperCase();
+  return esc(respName(t, RUN.s)).toUpperCase();
+}
+function respName(t, s){
+  if(s.task==='gonogo') return t.expected;
+  if(s.task==='stroop') return t.expected==='A' ? s.exA : s.exB;
+  return DIR_NAME[t.expected];
 }
 function flash(msg){ const f=$('#stripFlash'); f.textContent = msg; clearTimeout(flash._t); flash._t = setTimeout(()=>{ f.textContent=''; }, 1600); }
 
 function updateStrip(){
   if(!RUN) return;
   const s = RUN.s, info = $('#stripInfo'), btns = $('#stripBtns');
-  if(s.task==='gonogo' || s.task==='direction'){
+  if(isCueTask(s.task)){
     const t = RUN.trials[RUN.idx];
     info.innerHTML = t ? `Cue ${t.n}/${RUN.trials.length} · ${esc(t.cond)} · Correct response: <b>${expectedLabel(t)}</b>${t.score?` · marked ${scoreName(t.score)}`:''}` : 'Get ready…';
     btns.innerHTML = `<button data-k="1">1 Correct</button> <button data-k="2">2 Error</button> <button data-k="3">3 Hesitated</button> ${soundBtn()} <button data-k="p">Pause</button> <button data-k="Escape">End</button>`;
@@ -846,6 +915,10 @@ async function startRun(){
   const s = {...S.settings};
   if(s.task==='gonogo' && s.level===4) s.modality = 'both';
   if(s.task==='rules') s.rcColors = s.rcColors.filter(c=>FIT[c]);
+  if(s.task==='stroop'){
+    s.exA = (s.exA||'').trim() || 'Quad set'; s.exB = (s.exB||'').trim() || 'SLR';
+    if(s.level>=3 && s.modality==='spoken') s.modality = 'both'; // ink color has to be seen
+  }
   ensureAudio(); speak(' ');
   RUN = {s, paused:false, cancel:false, idx:-1, trials:[], segs:[], started:new Date(), advance:false, reveal:false, done:false};
   const ov = $('#run'); ov.className = 'run ' + (s.display==='light'?'light':''); ov.hidden = false; document.body.classList.add('running');
@@ -878,14 +951,14 @@ async function introCard(intro){
 }
 
 async function runCues(s){
-  const trials = s.task==='gonogo' ? buildGoNoGo(s) : buildDirection(s);
+  const trials = s.task==='gonogo' ? buildGoNoGo(s) : s.task==='stroop' ? buildStroop(s) : buildDirection(s);
   RUN.trials = trials;
   const isiMin = Math.min(s.isiMin, s.isiMax), isiMax = Math.max(s.isiMin, s.isiMax);
   // Present one cue. If sound is off, spoken cues appear as text (a caption under the visual, or on their own).
   const present = (visual, say, place) => {
     const ch = channels(s);
     if(ch.vis){
-      if(s.modality!=='spoken' && visual) show(visual, place, ch.cap ? say : null);
+      if(s.modality!=='spoken' && visual) show(visual, place, ch.cap && visual.kind!=='math' ? say : null);
       else if(ch.cap && say) show({kind:'text', text:say}, place);
     }
     if(ch.aud && say) speak(say);
@@ -1018,7 +1091,7 @@ function endRun(){ if(RUN){ RUN.cancel = true; } }
 function finishRun(){
   if(!RUN || RUN.done) return; RUN.done = true;
   const R = RUN; hush(); stopDistract();
-  if(R.s.assumeCorrect && (R.s.task==='gonogo'||R.s.task==='direction')){
+  if(R.s.assumeCorrect && isCueTask(R.s.task)){
     R.trials.forEach((t,i) => { if(!t.score && i <= R.idx) t.score = 'assumed'; });
   }
   R.ended = new Date();
@@ -1035,7 +1108,7 @@ function renderResults(R){
   const s = R.s, box = $('#results'), body = $('#resultsBody');
   const head = `<p class="hint" style="margin-top:0">${esc(TASKS[s.task].name)} · Level ${s.level} · ${cap(s.modality)} cues${s.athlete?` · Athlete: ${esc(s.athlete)}`:''} · ${R.started.toLocaleString()}</p>`;
   let html = head;
-  if(s.task==='gonogo' || s.task==='direction'){
+  if(isCueTask(s.task)){
     const T = R.trials.slice(0, R.presented);
     const c = k => T.filter(t=>t.score===k).length;
     const ok = c('correct')+c('assumed'), er = c('error'), hs = c('hes'), un = T.filter(t=>!t.score).length, scored = ok+er+hs;
@@ -1052,7 +1125,7 @@ function renderResults(R){
       }</tbody></table></div>`;
     }
     html += `<div class="tablewrap"><table><thead><tr><th>#</th><th>Condition</th><th>Cue</th><th>Correct response</th><th>Score</th></tr></thead><tbody>${
-      T.map(t => `<tr><td>${t.n}</td><td>${esc(t.cond)}</td><td>${esc(describeCue(t, s))}</td><td>${s.task==='gonogo'?t.expected:DIR_NAME[t.expected]}</td><td>${scorePill(t.score)}</td></tr>`).join('')
+      T.map(t => `<tr><td>${t.n}</td><td>${esc(t.cond)}</td><td>${esc(describeCue(t, s))}</td><td>${esc(respName(t, s))}</td><td>${scorePill(t.score)}</td></tr>`).join('')
     }</tbody></table></div>${T.some(t=>t.score==='assumed')?'<p class="hint">* Not marked by the moderator, so counted as correct.</p>':''}`;
   } else if(s.task==='recall'){
     const T = R.trials.slice(0, R.presented);
@@ -1100,7 +1173,7 @@ function describeCue(t, s){
   const v = t.visual, parts = [];
   const vis = s.modality!=='spoken', aud = s.modality!=='visual';
   const colorName = c => ({[C.orange]:'orange',[C.cyan]:'blue',[C.yellow]:'yellow',[C.green]:'green',[C.magenta]:'pink',[C.teal]:'teal',[C.fg]:'white'}[c]||'');
-  const vd = v => !v ? '' : v.kind==='shape' ? `${colorName(v.color)} ${v.shape}` : v.kind==='arrow' ? `${colorName(v.color)} arrow ${DIR_NAME[v.dir].toLowerCase()}` : v.kind==='word' ? `word ${v.word} on arrow ${DIR_NAME[v.dir].toLowerCase()}` : '';
+  const vd = v => !v ? '' : v.kind==='math' ? v.text : v.kind==='stroop' ? `${v.word} in ${v.ink.toLowerCase()} ink on ${v.bg.name}` : v.kind==='shape' ? `${colorName(v.color)} ${v.shape}` : v.kind==='arrow' ? `${colorName(v.color)} arrow ${DIR_NAME[v.dir].toLowerCase()}` : v.kind==='word' ? `word ${v.word} on arrow ${DIR_NAME[v.dir].toLowerCase()}` : '';
   if(vis && v) parts.push(vd(v));
   if(aud && t.say) parts.push(`“${t.say}”`);
   let out = parts.join(' + ');
@@ -1112,9 +1185,9 @@ function downloadCsv(R){
   const s = R.s, rows = [];
   const meta = [s.athlete||'', TASKS[s.task].name, s.level, s.modality, s.distract, s.position, R.started.toISOString()];
   const mh = ['athlete','station','level','cue_type','distractors','cue_position','started'];
-  if(s.task==='gonogo'||s.task==='direction'){
+  if(isCueTask(s.task)){
     rows.push([...mh,'cue','condition','cue_description','correct_response','score']);
-    R.trials.slice(0,R.presented).forEach(t => rows.push([...meta, t.n, t.cond, describeCue(t,s), s.task==='gonogo'?t.expected:DIR_NAME[t.expected], scoreName(t.score)||'not scored']));
+    R.trials.slice(0,R.presented).forEach(t => rows.push([...meta, t.n, t.cond, describeCue(t,s), respName(t,s), scoreName(t.score)||'not scored']));
   } else if(s.task==='recall'){
     rows.push([...mh,'list','condition','items','answer','items_correct','items_total','hop_distance']);
     R.trials.slice(0,R.presented).forEach(t => rows.push([...meta, t.n, t.cond, t.type==='sequence'?t.items.map(d=>DIR_NAME[d]).join(' '):t.items.join(' '), t.answer, t.recalled??'', t.items.length, t.dist??'']));
@@ -1136,6 +1209,7 @@ function renderTaskPicker(){
   $$('#taskPicker .task').forEach(b => b.onclick = () => {
     const k = b.dataset.task; if(S.settings.task===k) return;
     S.settings.task = k; if(TASKS[k].trials) S.settings.trials = TASKS[k].trials;
+    if(isCueTask(k)) Object.assign(S.settings, TASKS[k].pace || BASE_PACE);
     refresh();
   });
 }
@@ -1188,6 +1262,9 @@ function refreshHints(){
   let extra = '';
   if(st.task==='gonogo' && st.level===4) extra = ' Level 4 always uses both (screen and voice disagree on purpose).';
   if(st.task==='direction' && st.level>=3) extra = st.modality==='both' ? ' Levels 3 and 4: the voice and arrow can disagree; follow the voice.' : st.modality==='spoken' ? ' Levels 3 and 4: two words are spoken; follow the last one.' : ' Levels 3 and 4: a word sits on an arrow; follow the word.';
+  if(st.task==='stroop') extra = st.modality==='spoken'
+    ? (st.level>=3 ? ' Levels 3 and 4 always show the screen (ink color has to be seen).' : ' The voice reads the number or problem.')
+    : st.modality==='both' ? ' The voice reads the number or problem; on color cues it reads the word, which can conflict with the ink.' : '';
   if(!soundOn() && st.modality!=='visual') extra += ' Sound is off, so spoken cues will be shown as text.';
   $('#modalityHint').textContent = mh + extra;
   $('#trialsLabel').textContent = st.task==='recall' ? 'Lists per set' : 'Cues per set';
@@ -1221,7 +1298,12 @@ const CARDS = {
     setup:['Run the Fitlights in their own app: random colors, your usual layout and timeout.','Tick the light colors in use so rules only name colors on the floor.','Start the Fitlight drill and this station together.'],
     score:['Press 2 for each rule violation (wrong color, wrong foot, missed question).','Pair the rule errors with the Fitlight hits and reaction times.'],
     tips:['Level 3 and up asks spoken questions mid-drill. The athlete answers out loud while moving.','Level 4 gives some rules by voice only. Watch for athletes who glance at the screen and miss them.'],
-    refs:'Lower extremity reaction time after ACLR (J Athl Train 2023); Chmielewski 2024; Grooms 2017'}
+    refs:'Lower extremity reaction time after ACLR (J Athl Train 2023); Chmielewski 2024; Grooms 2017'},
+  stroop: {purpose:'Pair early-phase exercises with a decision. A number, a math problem, or a color word decides which exercise to do, so attention is split between the task and the knee.',
+    setup:['Seated or supine with the leg out straight, facing the screen. Works for one patient or a whole room during a lecture.','Odd number or blue ink: quad set. Even number or green ink: straight leg raise (SLR). Rename the exercises in Station options to use another pair.','Level 2: say the answer out loud, then do the exercise.'],
+    score:['Error: wrong exercise, or a quad set lost during the SLR (lag).','Hesitated: right exercise after a visible pause or a switch partway.'],
+    tips:['Level 3 is the classic Stroop: go by the ink color, not the word. With Both cues, the voice reads the word, which adds a second conflict.','Level 4 mixes math and color cues, so the rule changes from cue to cue.','Lengthen the cue time for patients early after surgery; shorten the gap to make it harder.'],
+    refs:'Knurr 2026 (Stroop during hopping); Emami 2024 (Stroop and balance after ACL injury); Chaaban 2022'}
 };
 function renderCards(){
   $('#cardGrid').innerHTML = Object.entries(TASKS).map(([k,t]) => { const c = CARDS[k]; return `<article class="scard">
@@ -1230,7 +1312,7 @@ function renderCards(){
       <p style="margin:0">${c.purpose}</p>
       <h4>Set up</h4><ul>${c.setup.map(x=>`<li>${x}</li>`).join('')}</ul>
       <h4>Levels</h4><ol>${t.levels.map(([n,d])=>`<li><b>${n}.</b> ${d}</li>`).join('')}</ol>
-      <h4>Add chaos (any level)</h4><ul><li>Spoken cues only (eyes up)</li><li>Moving distractors, cue anywhere on screen${k==='recall'?' (Go/No-Go and Direction)':''}</li><li>Harder movement: single leg, longer hop, cut instead of hop</li><li>Strobe glasses, if available</li></ul>
+      <h4>Add chaos (any level)</h4><ul><li>Spoken cues only (eyes up)</li><li>Moving distractors, cue anywhere on screen${k==='recall'?' (Go/No-Go and Direction)':''}</li><li>${k==='stroop'?'Harder movement: longer holds, ankle weight, or standing exercises (e.g., mini squat vs. heel raise)':'Harder movement: single leg, longer hop, cut instead of hop'}</li><li>Strobe glasses, if available</li></ul>
       <h4>Scoring</h4><ul>${c.score.map(x=>`<li>${x}</li>`).join('')}</ul>
       <h4>Tips</h4><ul>${c.tips.map(x=>`<li>${x}</li>`).join('')}</ul>
       <h4>Progress when</h4><p style="margin:0">About 90% correct decisions with movement quality held (a clinical rule of thumb, not a validated cutoff).</p>
