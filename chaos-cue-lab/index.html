@@ -187,8 +187,26 @@ body.running{overflow:hidden}
 #pauseVeil{position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.45);color:#fff;font-size:9vmin;z-index:4;letter-spacing:.1em}
 #pauseVeil[hidden]{display:none}
 .strip{position:absolute;left:0;right:0;bottom:0;z-index:5;background:var(--strip);color:#fff;font-family:var(--font);font-size:max(13px,1.55vmin);display:flex;align-items:center;gap:1.2vw;padding:.9vh 1.6vw;flex-wrap:wrap}
-.strip.hide{opacity:0}
-.strip.hide:hover{opacity:1}
+.strip.hide{display:none}
+ol.proto{margin:8px 0;padding-left:22px} ol.proto li{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line)}
+ol.proto .ptxt{flex:1 1 220px;font-size:14px} .psets{font-size:13px;color:var(--muted)} .psets input{width:52px;padding:4px 6px;border:1px solid var(--line);border-radius:6px}
+.pbtns{display:flex;gap:4px} .pbtns .btn{padding:3px 8px}
+.lib-opts label{display:flex;gap:6px;align-items:center;font-size:13.5px;margin-right:12px}
+#runRule kbd{background:rgba(255,255,255,.15);color:inherit;border-color:rgba(255,255,255,.3)}
+details.adv{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}
+details.adv>summary{cursor:pointer;font-size:13.5px;color:var(--muted);font-weight:600;list-style:none;display:flex;align-items:center;gap:6px}
+details.adv>summary::-webkit-details-marker{display:none}
+details.adv>summary::before{content:"▸";font-size:11px;transition:transform .15s}
+details.adv[open]>summary::before{transform:rotate(90deg)}
+details.adv[hidden]{display:none}
+.rep-in{padding:4px 6px;border:1px solid var(--line);border-radius:6px;font:inherit;background:#fff;color:inherit}
+.rep-note{width:100%;min-width:150px}
+.prev-card{background:var(--soft);border-radius:9px;padding:10px 12px;font-size:14px;display:grid;gap:3px}
+.strip-handle{position:absolute;right:1vw;bottom:1vh;z-index:5;background:transparent;border:1px solid rgba(255,255,255,.18);color:rgba(255,255,255,.35);border-radius:6px;font:12px var(--font);padding:3px 8px;cursor:pointer}
+.run.light .strip-handle{border-color:rgba(35,45,75,.2);color:rgba(35,45,75,.4)}
+.strip-handle[hidden]{display:none}
+.mark-toast{position:absolute;right:1vw;bottom:5vh;z-index:6;font:13px var(--font);color:rgba(255,255,255,.55);pointer-events:none}
+.run.light .mark-toast{color:rgba(35,45,75,.55)}
 .strip .info{flex:1;min-width:240px}
 .strip .info b{color:#FFB46B}
 .strip button{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:6px;padding:4px 10px;cursor:pointer;font-size:inherit}
@@ -231,6 +249,11 @@ body.running{overflow:hidden}
   <div class="cols">
     <div>
       <div class="card">
+        <h2>Compare with a previous test <span class="hint" style="font-weight:400">(optional)</span></h2>
+        <div class="row" style="margin-top:0"><label class="btn small" style="cursor:pointer">Load saved reports (CSV)<input type="file" id="prevFile" accept=".csv,text/csv" multiple hidden></label><span class="hint" id="prevMsg" style="margin:0"></span></div>
+        <div id="prevBox"></div>
+      </div>
+      <div class="card">
         <h2><span class="num">1</span>Choose a station</h2>
         <div class="tasks" id="taskPicker"></div>
       </div>
@@ -257,10 +280,12 @@ body.running{overflow:hidden}
             <div class="seg" data-key="recallType"><button data-v="digits">Digits</button><button data-v="words">Words</button><button data-v="colors">Colors</button><button data-v="sequence">Hop sequence</button></div></div>
           <div class="row"><label class="lbl">Movement label</label>
             <div class="field"><input type="text" data-key="moveLabel" maxlength="24" style="width:200px"></div></div>
-          <div class="row"><label class="lbl">Movement phase ends</label>
-            <div class="seg" data-key="recallPacing"><button data-v="manual">When I press Space</button><button data-v="auto">After a set time</button></div>
-            <div class="field" data-show-if="recallPacing=auto"><span>Seconds</span><input type="number" data-key="taskSecs" min="3" max="60" step="1"></div></div>
           <p class="hint">Hop sequence: the athlete sees a sequence of directions (e.g., left, left, right) and hops it from memory.</p>
+          <details class="adv"><summary>Advanced settings</summary>
+            <div class="row"><label class="lbl">Movement phase ends</label>
+              <div class="seg" data-key="recallPacing"><button data-v="manual">When I press Space</button><button data-v="auto">After a set time</button></div>
+              <div class="field" data-show-if="recallPacing=auto"><span>Seconds</span><input type="number" data-key="taskSecs" min="3" max="60" step="1"></div></div>
+          </details>
         </div>
         <div data-show="rules">
           <div class="row"><label class="lbl">Fitlight colors in use</label><div class="colors" id="fitColors"></div></div>
@@ -285,11 +310,19 @@ body.running{overflow:hidden}
         <div data-show="gonogo,direction,rules,stroop">
           <div class="row"><label class="lbl">Moving distractors</label>
             <div class="seg" data-key="distract"><button data-v="off">Off</button><button data-v="low">Low</button><button data-v="high">High</button></div></div>
+          <div class="row" data-show-if="distract!=off"><label class="lbl">Distractor theme</label>
+            <div class="seg" data-key="distractTheme"><button data-v="shapes">Shapes</button><button data-v="balls">Balls flying in</button><button data-v="sports">Sports arena</button><button data-v="animals">Animals</button><button data-v="surprise">Surprise!</button></div></div>
+          <p class="hint" id="themeHint" data-show-if="distract!=off"></p>
         </div>
         <div data-show="gonogo,direction,stroop">
           <div class="row"><label class="lbl">Cue position</label>
             <div class="seg" data-key="position"><button data-v="center">Center</button><button data-v="random">Anywhere on screen</button></div></div>
         </div>
+        <details class="adv" data-show="gonogo,direction,rules,stroop"><summary>Advanced settings</summary>
+          <div class="row"><label class="lbl">Distractor sound</label>
+            <div class="seg" data-key="distractSound"><button data-v="off">Off</button><button data-v="on">On</button></div></div>
+          <p class="hint" style="margin-top:-4px">Background sound that goes with the distractor theme (crowd noise, thumps, squeaks). Plays only when distractors and sound are on.</p>
+        </details>
       </div>
 
       <div class="card">
@@ -300,8 +333,19 @@ body.running{overflow:hidden}
             <span style="display:flex;gap:6px;align-items:center"><input type="number" data-key="isiMin" min="0.5" max="15" step="0.5"> to <input type="number" data-key="isiMax" min="0.5" max="20" step="0.5"></span></div>
           <div class="field" data-show="gonogo,direction,stroop"><span>Cue on screen (s)</span><input type="number" data-key="cueSecs" min="0.3" max="10" step="0.1"></div>
         </div>
-        <label class="row" data-show="gonogo,direction,stroop" style="gap:8px;cursor:pointer"><input type="checkbox" data-key="assumeCorrect"><span style="flex:1">Count unmarked cues as correct (the moderator marks errors only)</span></label>
-        <p class="hint" data-show="gonogo,direction,stroop">A random gap keeps athletes from timing the next cue.</p>
+        <div class="row" data-show="gonogo,direction"><label class="lbl">Late changes</label>
+          <div class="seg" data-key="late"><button data-v="on">On</button><button data-v="off">Off</button></div></div>
+        <p class="hint" data-show="gonogo,direction" id="lateHint" style="margin-top:-4px"></p>
+        <div class="row" data-show="gonogo,direction,stroop,rules"><label class="lbl">Tap or click to score</label>
+          <div class="seg" data-key="clickScore"><button data-v="off">Off</button><button data-v="on">On</button></div></div>
+        <p class="hint" data-show="gonogo,direction,stroop,rules" style="margin-top:-4px">On: tap or left-click the screen to mark an <b>error</b>; right-click or press and hold to mark a <b>hesitation</b>. Good for tablets. A presentation clicker always works: <kbd>Page Down</kbd> or <kbd>→</kbd> marks an error, <kbd>Page Up</kbd> or <kbd>←</kbd> a hesitation.</p>
+        <details class="adv" data-show="gonogo,direction,stroop"><summary>Advanced settings</summary>
+          <div class="row"><label class="lbl">Cue order</label>
+            <div class="seg" data-key="randomize"><button data-v="half">Balanced, blocks of ½</button><button data-v="quarter">Balanced, blocks of ¼</button><button data-v="random">Fully random</button></div></div>
+          <p class="hint" style="margin-top:-4px">Balanced: each half (or quarter) of the set has an even mix of answers, shuffled so the same answer rarely comes up 3 times in a row.</p>
+          <label class="row" style="gap:8px;cursor:pointer"><input type="checkbox" data-key="assumeCorrect"><span style="flex:1">Count unmarked cues as correct (the moderator marks errors only)</span></label>
+          <p class="hint">The gap between cues varies at random within the range above, so athletes can’t time the next cue.</p>
+        </details>
       </div>
 
       <div class="card">
@@ -309,17 +353,37 @@ body.running{overflow:hidden}
         <div class="row"><label class="lbl">Sound</label>
           <div class="seg" data-key="sound"><button data-v="on">On</button><button data-v="off">Off</button></div></div>
         <p class="hint" style="margin-top:-4px">Off mutes the voice and chimes. Anything that would be spoken is shown on screen as text instead. Press <kbd>M</kbd> during a set to switch.</p>
-        <div class="row"><div class="field" style="flex:1;min-width:200px"><span>Voice</span><select id="voiceSel"></select></div>
-          <div class="field"><span>Speed</span><input type="range" data-key="rate" min="0.7" max="1.5" step="0.05"></div>
-          <div class="field"><span>Volume</span><input type="range" data-key="volume" min="0" max="1" step="0.05"></div></div>
         <div class="row"><button class="btn small" id="testVoice">Test voice</button><button class="btn small" id="testChime">Test chime</button></div>
         <div class="row"><label class="lbl">TV display</label>
           <div class="seg" data-key="display"><button data-v="navy">Navy</button><button data-v="light">White</button></div></div>
         <div class="row"><div class="field"><span>Athlete label (optional, e.g., initials)</span><input type="text" data-key="athlete" maxlength="16" style="width:180px"></div></div>
+        <details class="adv"><summary>Advanced settings</summary>
+          <div class="row"><div class="field" style="flex:1;min-width:200px"><span>Voice</span><select id="voiceSel"></select></div>
+            <div class="field"><span>Speed</span><input type="range" data-key="rate" min="0.7" max="1.5" step="0.05"></div>
+            <div class="field"><span>Volume</span><input type="range" data-key="volume" min="0" max="1" step="0.05"></div></div>
+          <div class="row"><label class="lbl">Moderator strip at start</label>
+            <div class="seg" data-key="stripStart"><button data-v="hide">Hidden</button><button data-v="show">Shown</button></div></div>
+          <p class="hint" style="margin-top:-4px">The strip at the bottom shows the correct response, so it starts hidden. Scoring keys, taps and clickers still work. Press <kbd>H</kbd> or click the faint “Show strip” button in the corner to see it.</p>
+        </details>
+      </div>
+
+      <div class="card" id="protoCard">
+        <h2>Protocol <span class="hint" style="font-weight:400">(optional)</span></h2>
+        <p class="hint" style="margin-top:0">Run several tests, or several sets of one test, in a set order. Set up a test above, add it as a step, then set up the next one.</p>
+        <div class="row"><div class="field"><span>Protocol name</span><input type="text" id="protoName" maxlength="40" style="width:220px" placeholder="e.g., 12-week RTS screen"></div>
+          <div class="field"><span>Rest between sets (s)</span><input type="number" id="protoRest" min="0" max="600" step="5" style="width:110px"></div></div>
+        <p class="hint" style="margin-top:0">Rest 0 waits for <kbd>Space</kbd> before each set.</p>
+        <div id="protoList"></div>
+        <div class="row"><button class="btn small primary" id="protoAdd">Add current setup as a step</button><button class="btn small" id="protoCancelEdit" hidden>Cancel edit</button>
+          <button class="btn small" id="protoSave">Save protocol (file)</button><label class="btn small" style="cursor:pointer">Load protocol<input type="file" id="protoFile" accept=".json,application/json" hidden></label><button class="btn small" id="protoClear">Clear</button></div>
+        <p class="hint" id="protoMsg"></p>
+        <div class="row" style="justify-content:center"><button class="btn go" id="protoRun" hidden>Run protocol</button></div>
       </div>
 
       <div class="card startbox">
         <button class="btn go" id="startBtn">Start station</button>
+        <div class="row" style="justify-content:center;margin:8px 0 0"><button class="btn small" id="sheetBtn">Print paper score sheet</button></div>
+        <p class="hint" id="planNote" style="text-align:center;margin:4px 0 0"></p>
         <div class="keys" id="keyHelp"></div>
       </div>
     </div>
@@ -328,6 +392,21 @@ body.running{overflow:hidden}
   <div class="card" id="results" hidden tabindex="-1">
     <h2>Results</h2>
     <div id="resultsBody"></div>
+  </div>
+
+  <div class="card" id="libCard" hidden>
+    <h2>Printable report</h2>
+    <p class="hint" style="margin-top:0">Every set run on this page, plus any saved reports you load. Tick the tests to include, then print or choose “Save as PDF” in the print dialog.</p>
+    <div class="row" style="margin-top:0"><label class="btn small" style="cursor:pointer">Add saved reports (CSV)<input type="file" id="libFile" accept=".csv,text/csv" multiple hidden></label><span class="hint" id="libMsg" style="margin:0"></span></div>
+    <div id="libList"></div>
+    <div class="row" style="align-items:flex-end">
+      <div class="field"><span>Report title</span><input type="text" id="libTitle" style="width:240px" value="Chaos Cue Lab report"></div>
+      <div class="field"><span>Patient or athlete label</span><input type="text" id="libPatient" maxlength="40" style="width:170px" placeholder="Initials or a code"></div>
+      <div class="field"><span>Clinician</span><input type="text" id="libClin" maxlength="60" style="width:170px"></div>
+    </div>
+    <div class="field" style="margin:8px 0"><span>Summary notes (top of the report)</span><textarea id="libSum" rows="2" class="rep-in" style="width:100%" placeholder="e.g., 5 months post-op, cleared for cutting; decisions held at Level 3 with distractors"></textarea></div>
+    <div class="row lib-opts"><label><input type="checkbox" id="libGraphs" checked> Change graphs</label><label><input type="checkbox" id="libConds" checked> Correct by condition</label><label><input type="checkbox" id="libNotes" checked> Test notes</label><label><input type="checkbox" id="libReps"> Rep-by-rep tables</label></div>
+    <div class="row"><button class="btn primary" id="libPrint">Print or save as PDF</button></div>
   </div>
 </section>
 
@@ -395,8 +474,13 @@ body.running{overflow:hidden}
     <li><b>Screen.</b> Connect a laptop to the TV or monitor and <i>mirror</i> the display so the moderator sees the same thing. Place the screen at about eye level, 3 to 5 m in front of the athlete.</li>
     <li><b>Sound.</b> Use the TV speakers or a wired speaker. Bluetooth speakers add delay. Click <b>Test voice</b> before the first athlete. In a loud room, turn the volume up and stand the speaker near the athlete.</li>
     <li><b>Choose a station and level</b>, then click <b>Start station</b>. The screen goes full screen, reads the rule out loud, and counts down.</li>
-    <li><b>Score as you watch.</b> The strip along the bottom shows the correct response for each cue. Press <kbd>2</kbd> for an error or <kbd>3</kbd> for a hesitation. Press <kbd>H</kbd> to hide the strip from the athlete; hover over the bottom of the screen to see it again.</li>
-    <li><b>After the set</b>, the results appear below the setup. Download a CSV if you want to keep them. Nothing is saved or sent anywhere unless you download it.</li>
+    <li><b>Score as you watch.</b> Press <kbd>2</kbd> for an error or <kbd>3</kbd> for a hesitation; unmarked cues count as correct. The moderator strip along the bottom shows the correct response for each cue. It starts hidden so the athlete can't read the answer. Press <kbd>H</kbd> (or click the faint <b>Show strip</b> button in the corner) to show it, and <kbd>H</kbd> again to hide it. To start every set with the strip showing, change <b>Moderator strip at start</b> under Advanced settings.</li>
+    <li><b>Score from across the room.</b> A presentation clicker works without setup: next page (or →, ↓) marks an error, previous page (←, ↑) marks a hesitation, and the clicker's blank-screen button pauses. Or turn on <b>Tap or click to score</b>: a tap or click anywhere marks an error, and a long press or right-click marks a hesitation.</li>
+    <li><b>Score on paper.</b> Click <b>Print paper score sheet</b> before the set. The sheet lists every cue and its correct response, and the next set runs that exact sequence, so the sheet matches the screen.</li>
+    <li><b>After the set</b>, the report appears below the setup. Add a label (initials or a code), the date, and notes for the whole set or for any rep, and fix any score you marked by mistake. Download the report as a CSV or print it. Nothing is saved or sent anywhere unless you download it.</li>
+    <li><b>Next visit</b>, load that CSV under <b>Compare with a previous test</b>. One click sets up the same test or the next level, and the new report shows the change from last time.</li>
+    <li><b>Printable report.</b> Every set run on the page, plus any saved CSVs you load, is listed under <b>Printable report</b>. Tick the tests to include and click <b>Print or save as PDF</b> (choose “Save as PDF” as the printer). The report has a summary table, change-over-time graphs for any station tested two or more times, correct by condition, and, if you want, every rep.</li>
+    <li><b>Protocols.</b> To run a set battery (for example, Go/No-Go Level 2, then two sets of Direction Level 3), set up each test and click <b>Add current setup as a step</b>. Set how many sets each step gets and the rest between sets, then click <b>Run protocol</b>. Between sets the screen shows what’s next; <kbd>Space</kbd> starts early and <kbd>Esc</kbd> stops the protocol. Save the protocol as a file to reuse it or share it with another clinic.</li>
   </ol>
 
   <h2>Keys during a set</h2>
@@ -406,11 +490,13 @@ body.running{overflow:hidden}
       <tr><td><kbd>2</kbd></td><td>Error (wrong move, moved on HOLD, missed a GO, or broke the Fitlight rule)</td></tr>
       <tr><td><kbd>3</kbd></td><td>Hesitated (right answer, but a visible delay or a false start)</td></tr>
       <tr><td><kbd>0</kbd>–<kbd>9</kbd></td><td>Recall: number of items the athlete got right</td></tr>
-      <tr><td><kbd>R</kbd></td><td>Recall: show the answer on the moderator strip</td></tr>
+      <tr><td><kbd>R</kbd></td><td>Recall: show or hide the answer on the moderator strip</td></tr>
       <tr><td><kbd>Space</kbd></td><td>Pause and resume (Recall: next phase)</td></tr>
       <tr><td><kbd>P</kbd></td><td>Pause and resume (all stations)</td></tr>
       <tr><td><kbd>M</kbd></td><td>Sound on or off. With sound off, spoken cues appear on screen as text.</td></tr>
-      <tr><td><kbd>H</kbd></td><td>Hide or show the moderator strip</td></tr>
+      <tr><td><kbd>H</kbd></td><td>Show or hide the moderator strip (hidden at the start)</td></tr>
+      <tr><td>Clicker</td><td>Next page, <kbd>→</kbd> or <kbd>↓</kbd>: error · Previous page, <kbd>←</kbd> or <kbd>↑</kbd>: hesitation · Blank screen (<kbd>.</kbd> or <kbd>B</kbd>): pause. Not used in Recall.</td></tr>
+      <tr><td>Tap or click</td><td>When turned on: tap or click = error, long press or right-click = hesitation</td></tr>
       <tr><td><kbd>F</kbd></td><td>Full screen on or off</td></tr>
       <tr><td><kbd>Esc</kbd></td><td>End the set and show results</td></tr>
     </tbody>
@@ -420,6 +506,8 @@ body.running{overflow:hidden}
   <ul>
     <li>Start one level below where you think the athlete is. A clean set at an easy level is the baseline.</li>
     <li>Change one thing at a time: the level (decision difficulty), then a chaos option (distractors, cue position), then the movement (hop to cut, double to single leg).</li>
+    <li>If late changes (a cue that switches after it appears) are too hard during jumping, turn <b>Late changes</b> off. Level 4 then keeps its rule conflicts and speed without the switch.</li>
+    <li>Cues are shuffled in blocks (half the set by default), so each option comes up about equally often and the same cue rarely repeats more than twice in a row.</li>
     <li>A practical progression rule: move up when the athlete makes about 90% correct decisions <i>and</i> movement quality holds. This is a clinical rule of thumb, not a validated cutoff.</li>
     <li>Watch movement quality, not just decisions. If landings fall apart, drop the chaos before you drop the movement.</li>
   </ul>
@@ -427,7 +515,7 @@ body.running{overflow:hidden}
   <h2>Good to know</h2>
   <ul>
     <li><b>Spoken cues have a small, variable delay</b> (usually a fraction of a second, depending on the computer). Use them for decisions, not for timing reaction speed. If you time reactions, use the Fitlights.</li>
-    <li><b>No flashing.</b> The tool does not flash the screen. Moving distractors drift slowly and can be turned off. Ask about photosensitivity, migraine, or motion sensitivity before using distractors, and remember concussion history.</li>
+    <li><b>No flashing.</b> The tool does not flash the screen. Distractors (shapes, balls coming toward the athlete, a stadium, animals, or surprises) move smoothly and can be turned off. Ask about photosensitivity, migraine, or motion sensitivity before using distractors, and remember concussion history.</li>
     <li><b>Strobe glasses</b> work well with any station if you have them.</li>
     <li><b>Works offline.</b> The whole tool is one file. Save it to your computer and it runs without internet. Voices come from your computer's operating system, so the voice list differs between computers.</li>
     <li><b>Privacy.</b> Nothing leaves the browser. Use initials or a code, not names, for the athlete label.</li>
@@ -457,6 +545,8 @@ body.running{overflow:hidden}
     <span class="flash" id="stripFlash" aria-live="polite"></span>
     <span id="stripBtns"></span>
   </div>
+  <button class="strip-handle" id="stripHandle" hidden>Show strip (H)</button>
+  <div class="mark-toast" id="markToast" aria-live="polite"></div>
 </div>
 
 <script>
@@ -474,15 +564,15 @@ const WORDS = ['Lamp','Horse','Bread','Cloud','Chair','Train','River','Apple','G
 const TASKS = {
   gonogo: {name:'Go / No-Go Hop', blurb:'Hop on GO, hold on HOLD. Trains stopping a planned movement.',
     levels:[['Labeled cues','GO circle, HOLD square, with words.'],
-            ['Shape rule','Circle = GO, square = HOLD; colors are random. Some GO cues turn to STOP late.'],
-            ['Rule reversals','The rule flips every 6 cues. More late stops.'],
+            ['Shape rule','Circle = GO, square = HOLD; colors are random. Some GO cues turn to STOP late (if Late changes is on).'],
+            ['Rule reversals','The rule flips every 6 cues. More late stops (if Late changes is on).'],
             ['Screen vs. voice','Screen and voice can disagree. Follow the voice, then the screen after the halfway switch.']],
     trials:16},
   direction: {name:'Direction: Hop or Cut', blurb:'Move the way the cue says. Trains fast, accurate choices.',
     levels:[['Follow the arrow','One clear arrow and its word.'],
             ['Follow or opposite','Orange arrow: follow it. Blue arrow: go the opposite way.'],
             ['Conflicting cues','Follow the word, not the arrow (spoken: the voice, not the screen).'],
-            ['Conflict + switches','Level 3 plus late switches. Distractors are on high.']],
+            ['Conflict + switches','Level 3 plus late switches (if Late changes is on). Distractors are on high.']],
     trials:16},
   recall: {name:'Recall Under Load', blurb:'Remember a list, hop, then recall it. A dual-task hop.',
     levels:[['Short list','3 items, recall in order.'],
@@ -516,7 +606,8 @@ const LEVEL_CHAOS = {1:{distract:'off',position:'center'}, 2:{distract:'off',pos
 const DEFAULTS = {task:'gonogo', level:1, modality:'both', distract:'off', position:'center',
   trials:16, isiMin:2, isiMax:4, cueSecs:1.5, assumeCorrect:true, choices:2, moveDir:'Hop', goPct:65,
   recallType:'digits', moveLabel:'Triple hop', recallPacing:'manual', taskSecs:8,
-  rcDuration:60, rcColors:['Red','Green','Blue'], exA:'Quad set', exB:'SLR', sound:'on', voiceURI:'', rate:1, volume:1, display:'navy', athlete:''};
+  rcDuration:60, rcColors:['Red','Green','Blue'], exA:'Quad set', exB:'SLR', stripStart:'hide', randomize:'half', late:'on', clickScore:'off',
+  distractTheme:'shapes', distractSound:'off', sound:'on', voiceURI:'', rate:1, volume:1, display:'navy', athlete:''};
 
 /* ---------------- Utilities ---------------- */
 const $ = (q, el=document) => el.querySelector(q);
@@ -527,12 +618,39 @@ const pick = a => a[Math.floor(Math.random()*a.length)];
 const chance = p => Math.random() < p;
 const shuffle = a => { a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]];} return a; };
 const sample = (a,n) => shuffle(a).slice(0,n);
+const maxRunOf = a => { let m = 0, r = 0; a.forEach((x,i) => { r = i && a[i-1]===x ? r+1 : 1; if(r>m) m = r; }); return m; };
+// Balanced randomization. The set is split into blocks (½ or ¼ of the reps); each block holds the options in the
+// requested proportions, shuffled so that no option repeats more than maxRun times in a row when that is possible.
+// s.randomize: 'half' | 'quarter' | 'random'.
+function balancedSeq(opts, n, s, weights, maxRun){
+  const w = weights || opts.map(() => 1), tot = w.reduce((a,b)=>a+b, 0);
+  if(s.randomize==='random'){
+    return Array.from({length:n}, () => { let r = Math.random()*tot; for(let i=0;i<opts.length;i++){ r -= w[i]; if(r<0) return opts[i]; } return opts[opts.length-1]; });
+  }
+  const parts = Math.max(1, Math.min(s.randomize==='quarter' ? 4 : 2, n)), out = [];
+  let start = 0;
+  for(let b=0;b<parts;b++){
+    const end = Math.round(n*(b+1)/parts), len = end - start; start = end; if(len<=0) continue;
+    const raw = w.map(x => len*x/tot), counts = raw.map(Math.floor);
+    let rem = len - counts.reduce((a,c)=>a+c, 0);
+    opts.map((_,i)=>i).sort((i,j) => (raw[j]-counts[j]) - (raw[i]-counts[i]) || Math.random()-.5).forEach(i => { if(rem>0){ counts[i]++; rem--; } });
+    const block = []; counts.forEach((c,i) => { for(let k=0;k<c;k++) block.push(opts[i]); });
+    let best = null, bestRun = Infinity;
+    for(let tries=0; tries<300; tries++){
+      const cand = shuffle(block), r = maxRunOf(out.concat(cand));
+      if(r < bestRun){ best = cand; bestRun = r; } if(r <= (maxRun||Infinity)) break;
+    }
+    out.push(...best);
+  }
+  return out;
+}
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const cap = s => s.charAt(0).toUpperCase()+s.slice(1);
 
 /* ---------------- Settings ---------------- */
 const S = {settings: {...DEFAULTS}, last: null};
 try { const saved = JSON.parse(localStorage.getItem('chaosCueLab.settings')||'null'); if(saved) Object.assign(S.settings, saved); } catch(e){}
+if(!['show','hide'].includes(S.settings.stripStart) || S.settings._stripV!==2){ S.settings.stripStart = 'hide'; S.settings._stripV = 2; } // hidden by default (Dec 2026)
 function save(){ try { localStorage.setItem('chaosCueLab.settings', JSON.stringify(S.settings)); } catch(e){} }
 
 /* ---------------- Audio ---------------- */
@@ -615,48 +733,198 @@ function show(v, place, caption){
 }
 const showFix = () => show(RUN && RUN.s.modality==='spoken' && soundOn() && RUN.s.task!=='recall' ? {kind:'listen'} : {kind:'fix'});
 
-/* ---------------- Distractors (slow drift, no flashing) ---------------- */
-const DIST = {raf:0, on:false};
+/* ---------------- Distractors (no flashing) ----------------
+   Themes: shapes (slow drift), balls (balls loom toward the athlete), sports (stadium backdrop + crowd),
+   animals (friendly animals wander), surprise (quiet, then something unexpected crosses).
+   Emoji come from the computer's own emoji font, so nothing is downloaded. */
+const DIST = {raf:0, on:false, sound:null};
+const EMOJI = {
+  balls:['⚾','🏈','⚽','🥎','🏀','🏐'],   // baseball, football, soccer, softball, basketball, volleyball
+  animals:['🐶','🐱','🐰','🦊','🐼','🐸','🐧','🦒','🐢','🐨','🦆','🐷','🐵','🦁'],
+  surprise:['🦖','🦕','🍩','🦄','🐙','🚀','🌮','🦆','🦥','🍕','🛸','🐳','🦩','🎈']
+};
+const SPRITES = {};
+function sprite(ch){
+  if(SPRITES[ch]) return SPRITES[ch];
+  const c = document.createElement('canvas'); c.width = c.height = 160; const x = c.getContext('2d');
+  x.font = '128px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.fillText(ch, 80, 88); return SPRITES[ch] = c;
+}
 function startDistract(level){
   stopDistract(); if(level==='off') return;
+  const theme = S.settings.distractTheme || 'shapes';
   const cv = $('#distract'), ctx = cv.getContext('2d'), dpr = window.devicePixelRatio||1;
   const size = () => { cv.width = innerWidth*dpr; cv.height = innerHeight*dpr; };
   size(); DIST.size = size; addEventListener('resize', size);
-  const n = level==='low' ? 10 : 24, sp = (level==='low' ? 0.55 : 1.25) * dpr;
-  const m = Math.min(cv.width, cv.height);
-  const cols = [C.orange, C.cyan, C.yellow, C.teal, C.magenta, '#FFFFFF'];
-  const parts = Array.from({length:n}, () => ({x:Math.random()*cv.width, y:Math.random()*cv.height, r:(0.025+Math.random()*0.06)*m,
-    vx:(Math.random()-.5)*2*sp, vy:(Math.random()-.5)*2*sp, c:pick(cols), k:pick(['c','s','b']), a:Math.random()*6, va:(Math.random()-.5)*0.02}));
-  DIST.on = true;
+  const hi = level==='high', W = () => cv.width, H = () => cv.height, M = () => Math.min(cv.width, cv.height);
   const light = S.settings.display==='light';
-  const frame = () => {
+  let last = performance.now(), items = [], nextSpawn = 0, clock = 0;
+  const drawSprite = (ch, x, y, s, rot, alpha) => { ctx.save(); ctx.globalAlpha = alpha; ctx.translate(x,y); ctx.rotate(rot||0); ctx.drawImage(sprite(ch), -s/2, -s/2, s, s); ctx.restore(); };
+
+  // Shapes: the original slow drift.
+  if(theme==='shapes'){
+    const n = hi ? 24 : 10, sp = (hi ? 1.25 : 0.55) * dpr, m = M();
+    const cols = [C.orange, C.cyan, C.yellow, C.teal, C.magenta, '#FFFFFF'];
+    items = Array.from({length:n}, () => ({x:Math.random()*W(), y:Math.random()*H(), r:(0.025+Math.random()*0.06)*m,
+      vx:(Math.random()-.5)*2*sp, vy:(Math.random()-.5)*2*sp, c:pick(cols), k:pick(['c','s','b']), a:Math.random()*6, va:(Math.random()-.5)*0.02}));
+  }
+  if(theme==='animals'){
+    const n = hi ? 9 : 4;
+    items = Array.from({length:n}, () => newWalker(EMOJI.animals));
+  }
+  function newWalker(set){
+    const left = chance(.5), s = M()*rnum(.09,.15);
+    return {ch:pick(set), x: left ? -s : W()+s, y: rnum(.15,.85)*H(), s, vx:(left?1:-1)*rnum(.6,1.4)*(hi?1.6:1)*dpr*60, ph:Math.random()*6, wait: rnum(0, hi?2:5)};
+  }
+  // Sports backdrop is drawn once per frame from these.
+  const crowd = theme==='sports' ? Array.from({length: 260}, () => ({x:Math.random(), row:rint(0,5), c:pick(['#E57200','#FFFFFF','#009FDF','#FDDA24','#EF3F6B','#62BB46','#C9CED9']), ph:Math.random()*6})) : null;
+
+  DIST.on = true;
+  if(S.settings.distractSound==='on') startDistractSound(theme, hi);
+  const frame = now => {
     if(!DIST.on) return;
+    const dt = Math.min(0.05, (now - last)/1000); last = now;
     if(!(RUN && RUN.paused)){
-      ctx.clearRect(0,0,cv.width,cv.height);
-      for(const p of parts){
-        p.x+=p.vx; p.y+=p.vy; p.a+=p.va;
-        if(p.x<-p.r) p.x=cv.width+p.r; if(p.x>cv.width+p.r) p.x=-p.r;
-        if(p.y<-p.r) p.y=cv.height+p.r; if(p.y>cv.height+p.r) p.y=-p.r;
-        ctx.save(); ctx.globalAlpha = light ? .22 : .26; ctx.fillStyle = (light && p.c==='#FFFFFF') ? C.navy : p.c;
-        ctx.translate(p.x,p.y); ctx.rotate(p.a);
-        if(p.k==='c'){ ctx.beginPath(); ctx.arc(0,0,p.r,0,Math.PI*2); ctx.fill(); }
-        else if(p.k==='s'){ ctx.fillRect(-p.r*.8,-p.r*.8,p.r*1.6,p.r*1.6); }
-        else { ctx.fillRect(-p.r*1.4,-p.r*.22,p.r*2.8,p.r*.44); }
+      clock += dt; ctx.clearRect(0,0,W(),H());
+      if(theme==='shapes'){
+        for(const p of items){
+          p.x+=p.vx; p.y+=p.vy; p.a+=p.va;
+          if(p.x<-p.r) p.x=W()+p.r; if(p.x>W()+p.r) p.x=-p.r;
+          if(p.y<-p.r) p.y=H()+p.r; if(p.y>H()+p.r) p.y=-p.r;
+          ctx.save(); ctx.globalAlpha = light ? .22 : .26; ctx.fillStyle = (light && p.c==='#FFFFFF') ? C.navy : p.c;
+          ctx.translate(p.x,p.y); ctx.rotate(p.a);
+          if(p.k==='c'){ ctx.beginPath(); ctx.arc(0,0,p.r,0,Math.PI*2); ctx.fill(); }
+          else if(p.k==='s'){ ctx.fillRect(-p.r*.8,-p.r*.8,p.r*1.6,p.r*1.6); }
+          else { ctx.fillRect(-p.r*1.4,-p.r*.22,p.r*2.8,p.r*.44); }
+          ctx.restore();
+        }
+      }
+      if(theme==='sports'){
+        // Field
+        const top = H()*.34;
+        ctx.save(); ctx.globalAlpha = light ? .18 : .22;
+        for(let i=0;i<8;i++){ ctx.fillStyle = i%2 ? '#2E7D32' : '#388E3C'; ctx.fillRect(0, top + (H()-top)*i/8, W(), (H()-top)/8+1); }
+        ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 3*dpr; ctx.globalAlpha = light ? .25 : .3;
+        ctx.beginPath(); ctx.moveTo(W()/2, top); ctx.lineTo(W()/2, H()); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(W()/2, top+(H()-top)*.5, W()*.09, (H()-top)*.16, 0, 0, Math.PI*2); ctx.stroke();
         ctx.restore();
+        // Crowd: rows of fans swaying (a slow wave rolls along)
+        ctx.save(); ctx.globalAlpha = light ? .3 : .36;
+        for(const f of crowd){
+          const rowY = top - (f.row+0.6)*(top/6.4);
+          const wave = Math.max(0, Math.sin(clock*1.3 - f.x*9))**6;
+          const y = rowY - wave*top*.05 + Math.sin(clock*2 + f.ph)*1.5*dpr;
+          ctx.fillStyle = f.c; ctx.beginPath(); ctx.arc(f.x*W(), y, top/30, 0, Math.PI*2); ctx.fill();
+        }
+        ctx.restore();
+      }
+      // Looming balls (balls theme, and now and then in the arena)
+      if(theme==='balls' || theme==='sports'){
+        const maxLive = theme==='sports' ? (hi?2:1) : (hi?6:3);
+        nextSpawn -= dt;
+        if(nextSpawn<=0 && items.length<maxLive){
+          const dur = theme==='sports' ? rnum(2.2,3.2) : (hi ? rnum(1.6,2.4) : rnum(2.4,3.4));
+          const ang = Math.random()*Math.PI*2;
+          items.push({ch:pick(EMOJI.balls), t:0, dur, x0:W()/2 + Math.cos(ang)*W()*rnum(.02,.12), y0:H()/2 + Math.sin(ang)*H()*rnum(.02,.12),
+            dx:Math.cos(ang)*rnum(.25,.55), dy:Math.sin(ang)*rnum(.25,.55), spin:rnum(-3,3), hit:false});
+          nextSpawn = theme==='sports' ? rnum(2.5,5) : (hi ? rnum(.4,.9) : rnum(1,2));
+        }
+        items = items.filter(b => b.t < b.dur);
+        for(const b of items){
+          b.t += dt; const k = b.t/b.dur, e = k*k;                          // accelerate as it "approaches"
+          const s = M()*(0.03 + e*0.55), x = b.x0 + b.dx*W()*e, y = b.y0 + b.dy*H()*e;
+          const alpha = Math.min(1, k*4) * (k>0.85 ? (1-k)/0.15 : 1) * (light ? .5 : .55);
+          drawSprite(b.ch, x, y, s, b.spin*b.t, alpha);
+          if(!b.hit && k>0.82){ b.hit = true; distractSfx('thump'); }
+        }
+      }
+      if(theme==='animals'){
+        for(let i=0;i<items.length;i++){
+          const a = items[i];
+          if(a.wait>0){ a.wait -= dt; continue; }
+          a.x += a.vx*dt; a.ph += dt*6;
+          const y = a.y + Math.sin(a.ph)*a.s*.06;
+          ctx.save(); if(a.vx<0){ ctx.translate(a.x,0); ctx.scale(-1,1); ctx.translate(-a.x,0); }
+          drawSprite(a.ch, a.x, y, a.s, Math.sin(a.ph)*.06, light ? .5 : .55); ctx.restore();
+          if((a.vx>0 && a.x > W()+a.s) || (a.vx<0 && a.x < -a.s)){ items[i] = newWalker(EMOJI.animals); if(chance(.25)) distractSfx('squeak'); }
+        }
+      }
+      if(theme==='surprise'){
+        nextSpawn -= dt;
+        if(nextSpawn<=0 && items.length < (hi?2:1)){
+          const kind = pick(['cross','cross','peek','rise']), s = M()*rnum(.18,.3), ch = pick(EMOJI.surprise);
+          const left = chance(.5);
+          items.push({ch, kind, s, t:0, dur: kind==='cross' ? rnum(3.5,6)/(hi?1.4:1) : rnum(2.5,3.5), left, y: rnum(.2,.8)*H(), x: rnum(.2,.8)*W(), spin:rnum(-.4,.4)});
+          distractSfx('boing');
+          nextSpawn = hi ? rnum(2,4.5) : rnum(4,9);
+        }
+        items = items.filter(o => o.t < o.dur);
+        for(const o of items){
+          o.t += dt; const k = o.t/o.dur; let x, y, rot = 0;
+          if(o.kind==='cross'){ x = o.left ? -o.s + (W()+2*o.s)*k : W()+o.s - (W()+2*o.s)*k; y = o.y + Math.sin(k*Math.PI*4)*o.s*.15; rot = Math.sin(k*Math.PI*6)*.08; }
+          else if(o.kind==='peek'){ const out = Math.sin(Math.min(1,k)*Math.PI); x = o.left ? -o.s/2 + out*o.s*.9 : W()+o.s/2 - out*o.s*.9; y = o.y; rot = (o.left?1:-1)*.25; }
+          else { const out = Math.sin(Math.min(1,k)*Math.PI); x = o.x; y = H()+o.s/2 - out*o.s*1.1; }
+          ctx.save(); if(!o.left && o.kind!=='rise'){ ctx.translate(x,0); ctx.scale(-1,1); ctx.translate(-x,0); }
+          drawSprite(o.ch, x, y, o.s, rot, light ? .6 : .65); ctx.restore();
+        }
       }
     }
     DIST.raf = requestAnimationFrame(frame);
   };
-  frame();
+  DIST.raf = requestAnimationFrame(frame);
 }
-function stopDistract(){ DIST.on=false; cancelAnimationFrame(DIST.raf); if(DIST.size) removeEventListener('resize', DIST.size); const cv=$('#distract'); cv.getContext('2d').clearRect(0,0,cv.width,cv.height); }
+function stopDistract(){
+  DIST.on=false; cancelAnimationFrame(DIST.raf); if(DIST.size) removeEventListener('resize', DIST.size);
+  const cv=$('#distract'); cv.getContext('2d').clearRect(0,0,cv.width,cv.height);
+  stopDistractSound();
+}
+
+/* Distractor sound: crowd noise (arena) and small effects. Only plays when sound is on and the set isn't paused. */
+const distractAudible = () => AC && soundOn() && S.settings.distractSound==='on' && !(RUN && RUN.paused);
+function startDistractSound(theme, hi){
+  stopDistractSound(); if(!AC) return;
+  if(theme!=='sports'){ DIST.sound = {theme}; return; }
+  try {
+    const len = 2*AC.sampleRate, buf = AC.createBuffer(1, len, AC.sampleRate), d = buf.getChannelData(0);
+    let b0=0, b1=0, b2=0; for(let i=0;i<len;i++){ const w = Math.random()*2-1; b0=.99765*b0+w*.099; b1=.963*b1+w*.2965; b2=.57*b2+w*1.0526; d[i]=(b0+b1+b2+w*.1848)*.12; }
+    const src = AC.createBufferSource(); src.buffer = buf; src.loop = true;
+    const bp = AC.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 900; bp.Q.value = .6;
+    const g = AC.createGain(); g.gain.value = 0.0001;
+    src.connect(bp).connect(g).connect(AC.destination); src.start();
+    const base = (hi ? .22 : .14);
+    const tick = () => {
+      const v = distractAudible() ? base*S.settings.volume*rnum(.7,1.3)*(chance(.12) ? 2.2 : 1) : 0.0001; // now and then a cheer
+      try { g.gain.cancelScheduledValues(AC.currentTime); g.gain.setTargetAtTime(Math.max(0.0001,v), AC.currentTime, .5); } catch(e){}
+    };
+    tick(); const iv = setInterval(tick, 1400);
+    DIST.sound = {theme, src, g, iv};
+  } catch(e){ DIST.sound = null; }
+}
+function stopDistractSound(){
+  const s = DIST.sound; DIST.sound = null; if(!s) return;
+  if(s.iv) clearInterval(s.iv);
+  try { if(s.g) s.g.gain.setTargetAtTime(0.0001, AC.currentTime, .1); if(s.src) s.src.stop(AC.currentTime + .4); } catch(e){}
+}
+function distractSfx(kind){
+  if(!DIST.sound || !distractAudible()) return;
+  const v = .5*S.settings.volume, t = AC.currentTime;
+  try {
+    const o = AC.createOscillator(), g = AC.createGain(); o.connect(g).connect(AC.destination);
+    if(kind==='thump'){ o.type='sine'; o.frequency.setValueAtTime(140,t); o.frequency.exponentialRampToValueAtTime(55,t+.18); g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.35*v,t+.01); g.gain.exponentialRampToValueAtTime(.0001,t+.22); o.start(t); o.stop(t+.25); }
+    else if(kind==='squeak'){ o.type='triangle'; o.frequency.setValueAtTime(900,t); o.frequency.exponentialRampToValueAtTime(1500,t+.12); g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.12*v,t+.02); g.gain.exponentialRampToValueAtTime(.0001,t+.16); o.start(t); o.stop(t+.18); }
+    else { o.type='sine'; o.frequency.setValueAtTime(220,t); o.frequency.exponentialRampToValueAtTime(520,t+.25); o.frequency.exponentialRampToValueAtTime(300,t+.45); g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.18*v,t+.03); g.gain.exponentialRampToValueAtTime(.0001,t+.5); o.start(t); o.stop(t+.55); }
+  } catch(e){}
+}
 
 /* ---------------- Trial builders ---------------- */
 function buildGoNoGo(s){
   const L = s.level, out = []; let goShape='circle', holdShape='square', reversed=false, follow='voice';
-  const goP = s.goPct/100, spokenOnly = s.modality==='spoken';
+  const goP = s.goPct/100, spokenOnly = s.modality==='spoken', late = s.late!=='off';
+  const goRun = s.goPct>=80 ? 6 : s.goPct>=65 ? 4 : 3;
+  const goSeq = balancedSeq([true,false], s.trials, s, [s.goPct, 100-s.goPct], goRun);
+  const conflictSeq = balancedSeq([true,false], s.trials, s, null, 3);
   for(let i=0;i<s.trials;i++){
-    const t = {n:i+1}; const go = chance(goP);
+    const t = {n:i+1}; const go = goSeq[i];
     if(L===3 && i>0 && i%6===0){
       reversed = !reversed; [goShape, holdShape] = [holdShape, goShape];
       t.ruleChange = spokenOnly
@@ -676,17 +944,17 @@ function buildGoNoGo(s){
       const word = g => (spokenOnly && reversed) ? (g?'Stop':'Go') : (g?'Go':'Stop');
       t.visual = {kind:'shape', shape: go?goShape:holdShape, color};
       t.say = word(go); t.expected = go?'GO':'HOLD'; t.cond = go?'Go':'No-go';
-      if(go && chance(L===2?0.25:0.3)){
+      if(late && go && chance(L===2?0.25:0.3)){
         t.late = {at:rint(250,450), visual:{kind:'shape', shape:holdShape, color}, say: word(false)};
         t.expected = 'HOLD'; t.cond = 'Late stop';
       }
     } else {
-      const vGo = chance(goP), conflict = chance(0.5), aGo = conflict ? !vGo : vGo;
+      const vGo = go, conflict = conflictSeq[i], aGo = conflict ? !vGo : vGo;
       const color = pick(CUE_COLORS);
       t.visual = {kind:'shape', shape: vGo?'circle':'square', color}; t.say = aGo?'Go':'Stop';
       const f = follow==='voice' ? aGo : vGo;
       t.expected = f?'GO':'HOLD'; t.cond = conflict?'Conflict':'Agree';
-      if(f && chance(0.2)){ t.late = {at:rint(250,400), visual:{kind:'shape', shape:'square', color}, say:'Stop'}; t.expected='HOLD'; t.cond += ' + late stop'; }
+      if(late && f && chance(0.2)){ t.late ={at:rint(250,400), visual:{kind:'shape', shape:'square', color}, say:'Stop'}; t.expected='HOLD'; t.cond += ' + late stop'; }
     }
     out.push(t);
   }
@@ -696,12 +964,14 @@ function buildGoNoGo(s){
 function buildDirection(s){
   const L = s.level, dirs = s.choices===4 ? ['L','R','F','B'] : ['L','R'], out = [];
   const both = s.modality==='both', spoken = s.modality==='spoken'; let follow = 'voice';
+  const dirSeq = balancedSeq(dirs, s.trials, s, null, 2);
+  const followSeq = balancedSeq([true,false], s.trials, s, [60,40], 3);
   for(let i=0;i<s.trials;i++){
-    const t = {n:i+1}; const d = pick(dirs);
+    const t = {n:i+1}; const d = dirSeq[i];
     if(L===1){
       t.visual = {kind:'arrow', dir:d, color:C.orange, label:DIR_NAME[d].toUpperCase()}; t.say = DIR_NAME[d]; t.expected = d; t.cond='Follow';
     } else if(L===2){
-      const f = chance(0.6);
+      const f = followSeq[i];
       t.visual = {kind:'arrow', dir:d, color: f?C.orange:C.cyan};
       t.say = f ? DIR_NAME[d] : 'Opposite, '+DIR_NAME[d].toLowerCase();
       t.expected = f ? d : OPP[d]; t.cond = f?'Follow':'Opposite';
@@ -723,7 +993,7 @@ function buildDirection(s){
         t.visual = {kind:'word', word:DIR_NAME[d].toUpperCase(), dir:a, color:pick([C.orange, C.cyan])}; t.side = OPP[d];
         t.expected = d; t.cond = a===d ? 'Agree' : 'Conflict';
       }
-      if(L===4 && chance(0.2)){
+      if(L===4 && s.late!=='off' && chance(0.2)){
         const nd = pick(dirs.filter(x=>x!==t.expected));
         t.late = {at:rint(250,400), visual:{kind:'arrow', dir:nd, color:C.fg, label:'SWITCH: '+DIR_NAME[nd].toUpperCase()}, say:'Switch, '+DIR_NAME[nd].toLowerCase()};
         t.expected = nd; t.cond += ' + switch';
@@ -738,21 +1008,27 @@ function buildDirection(s){
 function buildStroop(s){
   const L = s.level, out = []; let prevType = null;
   const words = Object.keys(INK);
+  const abSeq = balancedSeq(['A','B'], s.trials, s, null, 2);           // which exercise is correct
+  const typeSeq = balancedSeq(['math','color'], s.trials, s, null, 3);  // Level 4 mix
+  const conflictSeq = balancedSeq([true,false], s.trials, s, [65,35], 3);
   for(let i=0;i<s.trials;i++){
-    const t = {n:i+1};
-    const type = L===1 ? 'number' : L===2 ? 'math' : L===3 ? 'color' : (chance(0.5) ? 'math' : 'color');
+    const t = {n:i+1}, odd = abSeq[i]==='A';
+    const type = L===1 ? 'number' : L===2 ? 'math' : L===3 ? 'color' : typeSeq[i];
     if(type==='number'){
-      let n; do { n = rint(1,20); } while(out.length && out[out.length-1].value===n);
+      let n; do { n = rint(1,20); } while(n%2!==(odd?1:0) || (out.length && out[out.length-1].value===n));
       t.value = n; t.visual = {kind:'math', text:String(n)}; t.say = String(n);
       t.expected = n%2 ? 'A' : 'B'; t.cond = n%2 ? 'Odd' : 'Even';
     } else if(type==='math'){
-      let a = rint(1,9), b = rint(1,9); const plus = chance(0.5);
-      if(!plus){ if(a<b) [a,b] = [b,a]; if(a===b){ if(a<9) a++; else b--; } } // no negatives or zero
-      const ans = plus ? a+b : a-b;
+      let a, b, plus, ans;
+      do {
+        a = rint(1,9); b = rint(1,9); plus = chance(0.5);
+        if(!plus){ if(a<b) [a,b] = [b,a]; if(a===b){ if(a<9) a++; else b--; } } // no negatives or zero
+        ans = plus ? a+b : a-b;
+      } while(ans%2!==(odd?1:0));
       t.value = ans; t.visual = {kind:'math', text:`${a} ${plus?'+':'−'} ${b}`}; t.say = `${a} ${plus?'plus':'minus'} ${b}`;
       t.expected = ans%2 ? 'A' : 'B'; t.cond = 'Math: ' + (ans%2 ? 'odd' : 'even');
     } else {
-      const ink = pick(words), word = chance(L===3 ? 0.65 : 0.6) ? words.find(w=>w!==ink) : ink;
+      const ink = odd ? 'Blue' : 'Green', word = conflictSeq[i] ? words.find(w=>w!==ink) : ink;
       const bg = pick(STROOP_BG);
       t.visual = {kind:'stroop', word:word.toUpperCase(), ink, bg};
       t.say = word; // the voice reads the word, which conflicts with the ink on incongruent cues
@@ -822,9 +1098,9 @@ function introRule(s){
     const mv = s.moveDir.toLowerCase();
     if(L===1) return {title:`${s.moveDir} the way it says`, lines:[sp?'Listen for the direction':'Follow the arrow'], say:`${cap(mv)} the way the cue says.`, short:'Follow the cue'};
     if(L===2) return {title:`${s.moveDir}: follow or opposite`, lines: sp?['“Left” = go left','“Opposite, left” = go right']:['<span style="color:#E57200">Orange</span> arrow: follow it','<span style="color:#009FDF">Blue</span> arrow: go the opposite way'], say: sp?'Left means go left. Opposite left means go right.':'Orange arrow, follow it. Blue arrow, go the opposite way.', short: sp?'“Opposite” = go the other way':'Orange = follow · Blue = opposite'};
-    if(both) return {title:`${s.moveDir}: listen`, lines:['Follow the VOICE','Ignore the arrow', L===4?'A SWITCH cue overrides':''].filter(Boolean), say:'Follow the voice. Ignore the arrow.'+(L===4?' If you hear switch, change direction.':''), short:'Follow the VOICE · ignore the arrow'};
-    if(sp) return {title:`${s.moveDir}: last word`, lines:['You will hear two words','Follow the LAST word', L===4?'A SWITCH cue overrides':''].filter(Boolean), say:'You will hear two words. Follow the last word.', short:'Follow the LAST word'};
-    return {title:`${s.moveDir}: read it`, lines:['Follow the WORD','Ignore the arrow', L===4?'A SWITCH cue overrides':''].filter(Boolean), say:'Follow the word. Ignore the arrow.', short:'Follow the WORD · ignore the arrow'};
+    if(both) return {title:`${s.moveDir}: listen`, lines:['Follow the VOICE','Ignore the arrow', L===4&&s.late!=='off'?'A SWITCH cue overrides':''].filter(Boolean), say:'Follow the voice. Ignore the arrow.'+(L===4&&s.late!=='off'?' If you hear switch, change direction.':''), short:'Follow the VOICE · ignore the arrow'};
+    if(sp) return {title:`${s.moveDir}: last word`, lines:['You will hear two words','Follow the LAST word', L===4&&s.late!=='off'?'A SWITCH cue overrides':''].filter(Boolean), say:'You will hear two words. Follow the last word.', short:'Follow the LAST word'};
+    return {title:`${s.moveDir}: read it`, lines:['Follow the WORD','Ignore the arrow', L===4&&s.late!=='off'?'A SWITCH cue overrides':''].filter(Boolean), say:'Follow the word. Ignore the arrow.', short:'Follow the WORD · ignore the arrow'};
   }
   if(s.task==='recall'){
     if(s.recallType==='sequence') return {title:'Remember and hop', lines:['Remember the sequence','Then hop it in order', L>=3?(L===3?'Ignore the numbers you hear':'Count backward out loud while you hop'):''].filter(Boolean), say:'Remember the sequence. Then hop it in order.', short:'Remember the sequence · hop it in order'};
@@ -885,7 +1161,16 @@ function respName(t, s){
   if(s.task==='stroop') return t.expected==='A' ? s.exA : s.exB;
   return DIR_NAME[t.expected];
 }
-function flash(msg){ const f=$('#stripFlash'); f.textContent = msg; clearTimeout(flash._t); flash._t = setTimeout(()=>{ f.textContent=''; }, 1600); }
+function flash(msg){
+  const f=$('#stripFlash'), t=$('#markToast'); f.textContent = msg;
+  t.textContent = $('#strip').classList.contains('hide') ? msg : ''; // small, faint note for the moderator when the strip is hidden
+  clearTimeout(flash._t); flash._t = setTimeout(()=>{ f.textContent=''; t.textContent=''; }, 1600);
+}
+function setStrip(hidden){
+  $('#strip').classList.toggle('hide', hidden); $('#stripHandle').hidden = !hidden;
+  if(hidden) $('#stripFlash').textContent = '';
+}
+const toggleStrip = () => setStrip(!$('#strip').classList.contains('hide'));
 
 function updateStrip(){
   if(!RUN) return;
@@ -893,7 +1178,7 @@ function updateStrip(){
   if(isCueTask(s.task)){
     const t = RUN.trials[RUN.idx];
     info.innerHTML = t ? `Cue ${t.n}/${RUN.trials.length} · ${esc(t.cond)} · Correct response: <b>${expectedLabel(t)}</b>${t.score?` · marked ${scoreName(t.score)}`:''}` : 'Get ready…';
-    btns.innerHTML = `<button data-k="1">1 Correct</button> <button data-k="2">2 Error</button> <button data-k="3">3 Hesitated</button> ${soundBtn()} <button data-k="p">Pause</button> <button data-k="Escape">End</button>`;
+    btns.innerHTML = `<button data-k="1">1 Correct</button> <button data-k="2">2 Error</button> <button data-k="3">3 Hesitated</button> ${soundBtn()} ${hideBtn} <button data-k="p">Pause</button> <button data-k="Escape">End</button>`;
   } else if(s.task==='recall'){
     const t = RUN.trials[RUN.idx];
     if(!t){ info.textContent = 'Get ready…'; }
@@ -901,17 +1186,18 @@ function updateStrip(){
       const ans = RUN.reveal ? `<b>${esc(t.answer)}</b>` : '<i>hidden (R to show)</i>';
       info.innerHTML = `List ${t.n}/${RUN.trials.length} · ${esc(RUN.phase||'')} · Answer: ${ans}${t.recalled!=null?` · scored ${t.recalled}/${t.items.length}`:''}`;
     }
-    btns.innerHTML = `<button data-k="r">R Show answer</button> <button data-k=" ">Space Next</button> ${soundBtn()} <button data-k="p">Pause</button> <button data-k="Escape">End</button>`;
+    btns.innerHTML = `<button data-k="r" aria-pressed="${!!RUN.reveal}">R ${RUN.reveal?'Hide':'Show'} answer</button> <button data-k=" ">Space Next</button> ${soundBtn()} ${hideBtn} <button data-k="p">Pause</button> <button data-k="Escape">End</button>`;
   } else {
     const g = RUN.seg;
     info.innerHTML = g ? `Rule ${g.n} · ${Math.max(0,Math.ceil(RUN.remain||0))} s left · Errors this rule: <b>${g.errors}</b> · Total: <b>${RUN.segs.reduce((a,x)=>a+x.errors,0)}</b>` : 'Get ready…';
-    btns.innerHTML = `<button data-k="2">2 Mark error</button> ${soundBtn()} <button data-k="p">Pause</button> <button data-k="Escape">End</button>`;
+    btns.innerHTML = `<button data-k="2">2 Mark error</button> ${soundBtn()} ${hideBtn} <button data-k="p">Pause</button> <button data-k="Escape">End</button>`;
   }
 }
+const hideBtn = '<button data-k="h">H Hide strip</button>';
 const soundBtn = () => `<button data-k="m" aria-pressed="${soundOn()}">M Sound: ${soundOn()?'on':'off'}</button>`;
 const scoreName = k => ({correct:'correct', error:'error', hes:'hesitated', assumed:'correct (unmarked)'}[k]||'');
 
-async function startRun(){
+function runSettings(){
   const s = {...S.settings};
   if(s.task==='gonogo' && s.level===4) s.modality = 'both';
   if(s.task==='rules') s.rcColors = s.rcColors.filter(c=>FIT[c]);
@@ -919,11 +1205,54 @@ async function startRun(){
     s.exA = (s.exA||'').trim() || 'Quad set'; s.exB = (s.exB||'').trim() || 'SLR';
     if(s.level>=3 && s.modality==='spoken') s.modality = 'both'; // ink color has to be seen
   }
+  return s;
+}
+/* Paper score sheets. Printing a sheet fixes the cue sequence; the next set run with the same settings uses it. */
+const PLAN_IGNORE = ['assumeCorrect','distract','distractTheme','distractSound','position','cueSecs','isiMin','isiMax','taskSecs','recallPacing'];  // display and timing only: the cue order still matches
+const planSig = s => JSON.stringify(REPORT_KEYS.filter(k=>!PLAN_IGNORE.includes(k)).map(k => s[k]));
+const buildTrials = s => s.task==='gonogo' ? buildGoNoGo(s) : s.task==='stroop' ? buildStroop(s) : s.task==='direction' ? buildDirection(s) : s.task==='recall' ? buildRecall(s) : null;
+function takePlan(s){
+  if(!S.plan || S.plan.sig!==planSig(s)) return null;
+  const tr = JSON.parse(JSON.stringify(S.plan.trials)); S.plan = null; refreshPlanNote(); return tr;
+}
+function refreshPlanNote(){
+  const el = $('#planNote'); if(!el) return;
+  el.textContent = S.plan ? (S.plan.sig===planSig(runSettings()) ? 'The next set will use the cue order on the printed sheet.' : 'Settings changed since the sheet was printed, so the next set will use a new order. Print a new sheet to match.') : '';
+}
+function printSheet(){
+  const s = runSettings(), rep = {task:s.task, level:s.level, settings:s};
+  const head = `<h1>Chaos Cue Lab score sheet</h1><p class="sub">${esc(reportTitle(rep))} · ${esc(settingsLine(rep))}</p>
+    <div class="meta"><div><b>Patient/athlete</b>${esc(s.athlete||'')}</div><div><b>Date</b></div><div><b>Clinician</b></div></div>`;
+  let body;
+  if(isCueTask(s.task) || s.task==='recall'){
+    const trials = buildTrials(s); S.plan = {sig:planSig(s), trials}; refreshPlanNote();
+    if(s.task==='recall'){
+      body = `<table><tr><th>#</th><th>Condition</th><th>List</th><th>Answer</th><th>Items correct</th><th>Hop distance</th><th>Note</th></tr>${
+        trials.map(t => `<tr><td>${t.n}</td><td>${esc(t.cond)}</td><td>${esc(t.type==='sequence'?t.items.map(d=>DIR_NAME[d]).join(', '):t.items.join(', '))}</td><td>${esc(t.answer)}</td><td>&nbsp;&nbsp;&nbsp;&nbsp; / ${t.items.length}</td><td></td><td style="width:30%"></td></tr>`).join('')}</table>
+        <p>Total items correct: ______ / ${trials.reduce((a,t)=>a+t.items.length,0)}</p>`;
+    } else {
+      body = `<p class="sub">Mark one box per cue: ✓ correct, ✗ error, H hesitated.</p><table><tr><th>#</th><th>Condition</th><th>Cue</th><th>Correct response</th><th>✓</th><th>✗</th><th>H</th><th>Note</th></tr>${
+        trials.map(t => `<tr><td>${t.n}</td><td>${esc(t.cond)}</td><td>${esc(describeCue(t, s))}</td><td>${esc(respName(t, s))}</td><td class="box">☐</td><td class="box">☐</td><td class="box">☐</td><td style="width:24%"></td></tr>`).join('')}</table>
+        <p>Correct: ______ / ${trials.length} &nbsp;&nbsp; Errors: ______ &nbsp;&nbsp; Hesitations: ______</p>`;
+    }
+    body += `<p class="sub">This sheet matches the next set run with these settings on this computer. The rule-change cards are not listed.</p>`;
+  } else {
+    const n = Math.ceil(s.rcDuration / ({1:20,2:12,3:8,4:6}[s.level])) + 1;
+    body = `<p class="sub">Rules are chosen during the set. Write each rule as it appears and tally errors.</p><table><tr><th>#</th><th>Rule</th><th>Errors (tally)</th><th>Note</th></tr>${
+      Array.from({length:n}, (_,i) => `<tr><td>${i+1}</td><td style="width:40%;height:22px"></td><td style="width:18%"></td><td></td></tr>`).join('')}</table><p>Total rule errors: ______</p>`;
+  }
+  printDoc('Score sheet', head + body + `<p style="margin:8px 0 2px"><b>Notes</b></p><div class="notes"></div>`);
+}
+
+async function startRun(opts){
+  opts = (opts && !(opts instanceof Event)) ? opts : {};
+  const s = runSettings();
+  const planned = takePlan(s);
   ensureAudio(); speak(' ');
-  RUN = {s, paused:false, cancel:false, idx:-1, trials:[], segs:[], started:new Date(), advance:false, reveal:false, done:false};
+  RUN = {s, planned, paused:false, cancel:false, idx:-1, trials:[], segs:[], started:new Date(), advance:false, reveal:false, done:false, protocol:opts.protocol||''};
   const ov = $('#run'); ov.className = 'run ' + (s.display==='light'?'light':''); ov.hidden = false; document.body.classList.add('running');
-  $('#runTitle').textContent = TASKS[s.task].name + ' · Level ' + s.level;
-  setRule(''); setTop(''); $('#timebar').style.width='0'; $('#pauseVeil').hidden = true; $('#strip').classList.remove('hide');
+  $('#runTitle').textContent = TASKS[s.task].name + ' · Level ' + s.level + (opts.progress ? ' · ' + opts.progress : '');
+  setRule(''); setTop(''); $('#timebar').style.width='0'; $('#pauseVeil').hidden = true; setStrip(s.stripStart==='hide');
   try { if(document.documentElement.requestFullscreen && !document.fullscreenElement) await document.documentElement.requestFullscreen(); } catch(e){}
   startDistract(s.task==='recall' ? 'off' : s.distract);
   updateStrip(); showFix();
@@ -951,7 +1280,7 @@ async function introCard(intro){
 }
 
 async function runCues(s){
-  const trials = s.task==='gonogo' ? buildGoNoGo(s) : s.task==='stroop' ? buildStroop(s) : buildDirection(s);
+  const trials = RUN.planned || buildTrials(s);
   RUN.trials = trials;
   const isiMin = Math.min(s.isiMin, s.isiMax), isiMax = Math.max(s.isiMin, s.isiMax);
   // Present one cue. If sound is off, spoken cues appear as text (a caption under the visual, or on their own).
@@ -988,7 +1317,7 @@ async function runCues(s){
 }
 
 async function runRecall(s){
-  const trials = buildRecall(s); RUN.trials = trials;
+  const trials = RUN.planned || buildRecall(s); RUN.trials = trials;
   for(let i=0;i<trials.length;i++){
     const t = trials[i]; RUN.idx = i; RUN.reveal = false; setTop(`List ${i+1} / ${trials.length}`);
     // Show
@@ -1062,7 +1391,7 @@ function scoreKey(k){
   if(!RUN) return;
   const s = RUN.s;
   if(s.task==='rules'){
-    if(k==='2' && RUN.seg){ RUN.seg.errors++; flash('Error marked'); updateStrip(); }
+    if((k==='2'||k==='3') && RUN.seg){ RUN.seg.errors++; flash('Error marked'); updateStrip(); }
     return;
   }
   if(s.task==='recall'){
@@ -1096,72 +1425,191 @@ function finishRun(){
   }
   R.ended = new Date();
   R.presented = R.s.task==='rules' ? R.segs.length : Math.max(0, R.idx+1);
-  $('#run').hidden = true; document.body.classList.remove('running');
-  try { if(document.fullscreenElement) document.exitFullscreen(); } catch(e){}
-  RUN = null; S.last = R;
-  renderResults(R);
+  if(!PROTO.active) closeRunScreen();
+  RUN = null; S.last = makeReport(R); if(R.protocol) S.last.protocol = R.protocol;
+  addReport(S.last, 'session'); renderResults(S.last); renderLibrary();
 }
 
 /* ---------------- Results ---------------- */
 function pct(a,b){ return b ? Math.round(100*a/b)+'%' : '–'; }
-function renderResults(R){
-  const s = R.s, box = $('#results'), body = $('#resultsBody');
-  const head = `<p class="hint" style="margin-top:0">${esc(TASKS[s.task].name)} · Level ${s.level} · ${cap(s.modality)} cues${s.athlete?` · Athlete: ${esc(s.athlete)}`:''} · ${R.started.toLocaleString()}</p>`;
-  let html = head;
-  if(isCueTask(s.task)){
-    const T = R.trials.slice(0, R.presented);
+const todayISO = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset()*60000).toISOString().slice(0,10); };
+const SCORE_OPTS = [['correct','Correct'],['error','Error'],['hes','Hesitated'],['assumed','Correct (unmarked)'],['','Not scored']];
+
+// A report is a plain record of one set, independent of the run engine, so it can be edited, saved as CSV,
+// loaded back later, and compared.
+function makeReport(R){
+  const s = R.s, rep = {v:1, task:s.task, level:s.level, settings:{...s}, label:s.athlete||'', date:todayISO(),
+    notes:'', started:R.started.toISOString(), rows:[]};
+  if(isCueTask(s.task)) rep.rows = R.trials.slice(0, R.presented).map(t => ({n:t.n, cond:t.cond, cue:describeCue(t, s), answer:respName(t, s), score:t.score||'', note:''}));
+  else if(s.task==='recall') rep.rows = R.trials.slice(0, R.presented).map(t => ({n:t.n, cond:t.cond,
+    items: t.type==='sequence' ? t.items.map(d=>DIR_NAME[d]).join(', ') : t.items.join(', '), answer:t.answer, total:t.items.length,
+    recalled: t.recalled ?? null, dist:null, note:''}));
+  else rep.rows = R.segs.map(g => ({n:g.n, at:g.at, rule:g.rule, givenBy: g.voiceOnly ? 'Voice only' : (s.modality==='visual'?'Screen':s.modality==='spoken'?'Voice':'Screen + voice'), errors:g.errors, prompts:g.prompts||0, note:''}));
+  return rep;
+}
+
+// Summary numbers for a report. value is numeric (null if not available); fmt formats it for display.
+function summarize(rep){
+  const T = rep.rows, pc = v => v==null ? '–' : Math.round(v)+'%', n = v => v==null ? '–' : String(v);
+  if(isCueTask(rep.task)){
     const c = k => T.filter(t=>t.score===k).length;
-    const ok = c('correct')+c('assumed'), er = c('error'), hs = c('hes'), un = T.filter(t=>!t.score).length, scored = ok+er+hs;
-    html += `<div class="stats">
-      <div class="stat"><div class="v">${pct(ok+hs, scored)}</div><div class="k">Correct decisions (incl. hesitations)</div></div>
-      <div class="stat"><div class="v">${pct(ok, scored)}</div><div class="k">Clean (no hesitation)</div></div>
-      <div class="stat"><div class="v">${er}</div><div class="k">Errors</div></div>
-      <div class="stat"><div class="v">${hs}</div><div class="k">Hesitations</div></div>
-      <div class="stat"><div class="v">${T.length}</div><div class="k">Cues given${un?` (${un} unmarked)`:''}</div></div></div>`;
-    const conds = [...new Set(T.map(t=>t.cond))];
-    if(conds.length>1){
-      html += `<h3 style="font-size:15px;margin:6px 0">By condition</h3><div class="tablewrap" style="max-height:none;margin-bottom:12px"><table><thead><tr><th>Condition</th><th>Cues</th><th>Correct</th><th>Errors</th><th>Hesitations</th></tr></thead><tbody>${
-        conds.map(cn => { const X=T.filter(t=>t.cond===cn); const o=X.filter(t=>t.score==='correct'||t.score==='assumed').length, e=X.filter(t=>t.score==='error').length, h=X.filter(t=>t.score==='hes').length; return `<tr><td>${esc(cn)}</td><td>${X.length}</td><td>${pct(o+h, o+e+h)}</td><td>${e}</td><td>${h}</td></tr>`; }).join('')
+    const ok = c('correct')+c('assumed'), er = c('error'), hs = c('hes'), scored = ok+er+hs;
+    const conds = [...new Set(T.map(t=>t.cond))].map(cn => { const X=T.filter(t=>t.cond===cn); const o=X.filter(t=>t.score==='correct'||t.score==='assumed').length, e=X.filter(t=>t.score==='error').length, h=X.filter(t=>t.score==='hes').length; return {cond:cn, cues:X.length, correct: (o+e+h) ? 100*(o+h)/(o+e+h) : null, errors:e, hes:h}; });
+    return {key:'correct', metrics:[
+      {k:'correct', label:'Correct decisions (incl. hesitations)', value: scored ? 100*(ok+hs)/scored : null, fmt:pc, up:true},
+      {k:'clean', label:'Clean (no hesitation)', value: scored ? 100*ok/scored : null, fmt:pc, up:true},
+      {k:'errors', label:'Errors', value:er, fmt:n, up:false},
+      {k:'hes', label:'Hesitations', value:hs, fmt:n, up:false},
+      {k:'cues', label:'Cues given', value:T.length, fmt:n, sub: T.filter(t=>!t.score).length ? `${T.filter(t=>!t.score).length} unmarked` : ''}], conds};
+  }
+  if(rep.task==='recall'){
+    const sc = T.filter(t=>t.recalled!=null), got = sc.reduce((a,t)=>a+t.recalled,0), tot = sc.reduce((a,t)=>a+t.total,0);
+    const dists = T.filter(t=>t.dist!=null && t.dist!=='').map(t=>+t.dist);
+    return {key:'items', metrics:[
+      {k:'items', label:'Items recalled', value: tot ? 100*got/tot : null, fmt:pc, up:true},
+      {k:'perfect', label:'Perfect lists', value: sc.filter(t=>t.recalled===t.total).length, fmt:v => `${v}/${sc.length}`, up:true},
+      {k:'dist', label:'Mean hop distance', value: dists.length ? dists.reduce((a,b)=>a+b,0)/dists.length : null, fmt:v => v==null?'–':v.toFixed(1), up:true},
+      {k:'lists', label:'Lists given', value:T.length, fmt:n, sub: T.length-sc.length ? `${T.length-sc.length} unscored` : ''}]};
+  }
+  return {key:'errors', metrics:[
+    {k:'errors', label:'Rule errors', value:T.reduce((a,x)=>a+(+x.errors||0),0), fmt:n, up:false},
+    {k:'rules', label:'Rule changes', value:T.length, fmt:n},
+    {k:'prompts', label:'Spoken questions', value:T.reduce((a,x)=>a+(+x.prompts||0),0), fmt:n}]};
+}
+function progressAdvice(rep){
+  const m = summarize(rep).metrics[0];
+  if(rep.task==='rules' || m.value==null) return '';
+  return m.value >= 90 ? `${m.fmt(m.value)} ${rep.task==='recall'?'items recalled':'correct'}: ready to progress if movement quality held (≥ 90%, a rule of thumb).`
+                       : `${m.fmt(m.value)} ${rep.task==='recall'?'items recalled':'correct'}: repeat this level before progressing (progress at about 90%).`;
+}
+function reportTitle(rep){ return `${TASKS[rep.task].name} · Level ${rep.level}`; }
+function settingsLine(rep){
+  const s = rep.settings||{}, bits = [`${cap(s.modality||'')} cues`];
+  if(s.distract && s.distract!=='off' && rep.task!=='recall') bits.push(`distractors ${s.distract}${s.distractTheme&&s.distractTheme!=='shapes'?' ('+s.distractTheme+')':''}`);
+  if(s.position==='random' && isCueTask(rep.task)) bits.push('cue anywhere on screen');
+  if(isCueTask(rep.task) && s.cueSecs) bits.push(`cue ${s.cueSecs} s, gap ${s.isiMin}–${s.isiMax} s`);
+  if((rep.task==='gonogo'||rep.task==='direction') && s.late==='off') bits.push('no late changes');
+  if(rep.task==='direction' && s.moveDir) bits.push(`${s.moveDir}, ${s.choices===4?'4':'2'} directions`);
+  if(rep.task==='stroop' && s.exA) bits.push(`${s.exA} / ${s.exB}`);
+  if(rep.task==='recall' && s.recallType) bits.push(s.recallType);
+  return bits.filter(Boolean).join(' · ');
+}
+
+function renderStats(rep){
+  const sm = summarize(rep), prev = S.prev && S.prev.task===rep.task ? S.prev : null;
+  let html = `<div class="stats">${sm.metrics.map(m => `<div class="stat"><div class="v">${m.fmt(m.value)}</div><div class="k">${m.label}${m.sub?` (${m.sub})`:''}</div></div>`).join('')}</div>`;
+  const adv = progressAdvice(rep); if(adv) html += `<p class="hint" style="margin:-4px 0 10px">${esc(adv)}</p>`;
+  if(prev){
+    const pm = summarize(prev).metrics;
+    html += `<h3 style="font-size:15px;margin:6px 0">Compared with ${esc(prev.label||'the previous report')}${prev.date?`, ${esc(prev.date)}`:''}</h3>
+      ${prev.level!==rep.level?`<p class="hint" style="margin:0 0 6px">Previous set was Level ${prev.level}; this set is Level ${rep.level}.</p>`:''}
+      <div class="tablewrap" style="max-height:none;margin-bottom:12px"><table><thead><tr><th>Measure</th><th>Previous</th><th>Now</th><th>Change</th></tr></thead><tbody>${
+      sm.metrics.filter(m => m.up!==undefined).map(m => { const p = pm.find(x=>x.k===m.k); if(!p) return '';
+        const d = (m.value!=null && p.value!=null) ? m.value - p.value : null;
+        const better = d==null || d===0 ? '' : ((d>0) === m.up ? 'ok' : 'err');
+        const ds = d==null ? '–' : (d>0?'+':'') + (String(m.fmt(1)).endsWith('%') ? Math.round(d)+' pts' : (Math.round(d*10)/10));
+        return `<tr><td>${m.label}</td><td>${p.fmt(p.value)}</td><td>${m.fmt(m.value)}</td><td>${better?`<span class="pill ${better}">${ds}</span>`:ds}</td></tr>`; }).join('')
       }</tbody></table></div>`;
-    }
-    html += `<div class="tablewrap"><table><thead><tr><th>#</th><th>Condition</th><th>Cue</th><th>Correct response</th><th>Score</th></tr></thead><tbody>${
-      T.map(t => `<tr><td>${t.n}</td><td>${esc(t.cond)}</td><td>${esc(describeCue(t, s))}</td><td>${esc(respName(t, s))}</td><td>${scorePill(t.score)}</td></tr>`).join('')
-    }</tbody></table></div>${T.some(t=>t.score==='assumed')?'<p class="hint">* Not marked by the moderator, so counted as correct.</p>':''}`;
-  } else if(s.task==='recall'){
-    const T = R.trials.slice(0, R.presented);
-    const sc = T.filter(t=>t.recalled!=null), got = sc.reduce((a,t)=>a+t.recalled,0), tot = sc.reduce((a,t)=>a+t.items.length,0);
-    const perfect = sc.filter(t=>t.recalled===t.items.length).length;
-    html += `<div class="stats">
-      <div class="stat"><div class="v">${pct(got,tot)}</div><div class="k">Items recalled</div></div>
-      <div class="stat"><div class="v">${perfect}/${sc.length}</div><div class="k">Perfect lists</div></div>
-      <div class="stat"><div class="v">${T.length}</div><div class="k">Lists given${T.length-sc.length?` (${T.length-sc.length} unscored)`:''}</div></div></div>`;
-    html += `<div class="tablewrap"><table><thead><tr><th>#</th><th>Condition</th><th>List shown</th><th>Answer</th><th>Score</th><th>Hop distance (optional)</th></tr></thead><tbody>${
-      T.map((t,i) => `<tr><td>${t.n}</td><td>${esc(t.cond)}</td><td>${esc(t.type==='sequence'?t.items.map(d=>DIR_NAME[d]).join(', '):t.items.join(', '))}</td><td>${esc(t.answer)}</td><td>${t.recalled!=null?`${t.recalled}/${t.items.length}`:scorePill(null)}</td><td><input type="number" step="0.1" min="0" data-dist="${i}" style="width:90px;padding:4px 6px;border:1px solid var(--line);border-radius:6px" value="${t.dist??''}"></td></tr>`).join('')
-    }</tbody></table></div>`;
-  } else {
-    const tot = R.segs.reduce((a,x)=>a+x.errors,0);
-    html += `<div class="stats">
-      <div class="stat"><div class="v">${tot}</div><div class="k">Rule errors</div></div>
-      <div class="stat"><div class="v">${R.segs.length}</div><div class="k">Rule changes</div></div>
-      <div class="stat"><div class="v">${R.segs.reduce((a,x)=>a+(x.prompts||0),0)}</div><div class="k">Spoken questions</div></div></div>
-      <p class="hint">Hits and reaction times come from the Fitlight app. Pair them with these rule errors.</p>`;
-    html += `<div class="tablewrap"><table><thead><tr><th>#</th><th>Started (s)</th><th>Rule</th><th>Given by</th><th>Errors</th></tr></thead><tbody>${
-      R.segs.map(g => `<tr><td>${g.n}</td><td>${g.at}</td><td>${esc(g.rule)}</td><td>${g.voiceOnly?'Voice only':(s.modality==='visual'?'Screen':s.modality==='spoken'?'Voice':'Screen + voice')}</td><td>${g.errors}</td></tr>`).join('')
+  }
+  if(sm.conds && sm.conds.length>1){
+    const pc = prev ? summarize(prev).conds||[] : [];
+    html += `<h3 style="font-size:15px;margin:6px 0">By condition</h3><div class="tablewrap" style="max-height:none;margin-bottom:12px"><table><thead><tr><th>Condition</th><th>Cues</th><th>Correct</th><th>Errors</th><th>Hesitations</th>${prev?'<th>Previous correct</th>':''}</tr></thead><tbody>${
+      sm.conds.map(c => { const p = pc.find(x=>x.cond===c.cond); return `<tr><td>${esc(c.cond)}</td><td>${c.cues}</td><td>${c.correct==null?'–':Math.round(c.correct)+'%'}</td><td>${c.errors}</td><td>${c.hes}</td>${prev?`<td>${p&&p.correct!=null?Math.round(p.correct)+'%':'–'}</td>`:''}</tr>`; }).join('')
     }</tbody></table></div>`;
   }
-  html += `<div class="row" style="margin-top:14px"><button class="btn primary" id="dlCsv">Download CSV</button><button class="btn" id="runAgain">Run again</button></div>`;
+  return html;
+}
+
+function renderResults(rep){
+  const box = $('#results'), body = $('#resultsBody'), s = rep.settings;
+  let html = `<p class="hint" style="margin-top:0">${esc(reportTitle(rep))} · ${esc(settingsLine(rep))} · started ${new Date(rep.started).toLocaleString()}</p>
+    <div class="row" style="align-items:flex-end">
+      <div class="field"><span>Patient or athlete label</span><input type="text" id="repLabel" maxlength="40" style="width:200px" value="${esc(rep.label)}" placeholder="Initials or a code"></div>
+      <div class="field"><span>Test date</span><input type="date" id="repDate" value="${esc(rep.date)}"></div>
+    </div>
+    <div class="field" style="margin:6px 0 12px"><span>Notes for this test</span><textarea id="repNotes" rows="2" class="rep-in" style="width:100%" placeholder="e.g., weeks since surgery, brace, pain, movement quality, fatigue">${esc(rep.notes)}</textarea></div>
+    <div id="repStats"></div>`;
+  const noteIn = i => `<input type="text" class="rep-in rep-note" data-note="${i}" value="${esc(rep.rows[i].note||'')}" placeholder="Note">`;
+  if(isCueTask(rep.task)){
+    html += `<div class="tablewrap"><table><thead><tr><th>#</th><th>Condition</th><th>Cue</th><th>Correct response</th><th>Score</th><th>Note</th></tr></thead><tbody>${
+      rep.rows.map((t,i) => `<tr><td>${t.n}</td><td>${esc(t.cond)}</td><td>${esc(t.cue)}</td><td>${esc(t.answer)}</td><td><select class="rep-in" data-score="${i}">${SCORE_OPTS.map(([v,l]) => `<option value="${v}" ${t.score===v?'selected':''}>${l}</option>`).join('')}</select></td><td>${noteIn(i)}</td></tr>`).join('')
+    }</tbody></table></div><p class="hint">Change any score here if it was marked wrong. “Correct (unmarked)” means the moderator didn’t mark it, so it counts as correct.</p>`;
+  } else if(rep.task==='recall'){
+    html += `<div class="tablewrap"><table><thead><tr><th>#</th><th>Condition</th><th>List shown</th><th>Answer</th><th>Items correct</th><th>Hop distance</th><th>Note</th></tr></thead><tbody>${
+      rep.rows.map((t,i) => `<tr><td>${t.n}</td><td>${esc(t.cond)}</td><td>${esc(t.items)}</td><td>${esc(t.answer)}</td><td><input type="number" class="rep-in" data-recalled="${i}" min="0" max="${t.total}" style="width:64px" value="${t.recalled??''}"> / ${t.total}</td><td><input type="number" class="rep-in" step="0.1" min="0" data-dist="${i}" style="width:84px" value="${t.dist??''}"></td><td>${noteIn(i)}</td></tr>`).join('')
+    }</tbody></table></div>`;
+  } else {
+    html += `<p class="hint">Hits and reaction times come from the Fitlight app. Pair them with these rule errors.</p><div class="tablewrap"><table><thead><tr><th>#</th><th>Started (s)</th><th>Rule</th><th>Given by</th><th>Errors</th><th>Note</th></tr></thead><tbody>${
+      rep.rows.map((g,i) => `<tr><td>${g.n}</td><td>${g.at}</td><td>${esc(g.rule)}</td><td>${esc(g.givenBy)}</td><td><input type="number" class="rep-in" data-errors="${i}" min="0" style="width:64px" value="${g.errors}"></td><td>${noteIn(i)}</td></tr>`).join('')
+    }</tbody></table></div>`;
+  }
+  html += `<div class="row" style="margin-top:14px"><button class="btn primary" id="dlCsv">Download report (CSV)</button><button class="btn" id="printRep">Print report</button><button class="btn" id="runAgain">Run again</button></div>
+    <p class="hint">Keep the CSV: load it next visit under “Compare with a previous test” to set up the same test and see the change.</p>`;
   html += `<div class="card" style="margin:14px 0 0;background:var(--soft);border:0">
     <h2 style="font-size:15px">Dual-task cost</h2>
     <p class="hint" style="margin-top:0">Compare the same measure with and without the added task (e.g., hop distance, or items recalled standing vs. hopping). Cost = (single − dual) ÷ single × 100. A positive cost means performance dropped under load.</p>
     <div class="dtc"><div class="field"><span>Single task</span><input type="number" id="dtSingle" step="0.1"></div><div class="field"><span>Dual task</span><input type="number" id="dtDual" step="0.1"></div><div class="field"><span>Dual-task cost</span><output id="dtOut">–</output></div></div></div>`;
   body.innerHTML = html; box.hidden = false;
-  $('#dlCsv').onclick = () => downloadCsv(R);
+  const restat = () => { $('#repStats').innerHTML = renderStats(rep); };
+  restat();
+  $('#repLabel').oninput = e => { rep.label = e.target.value; };
+  $('#repDate').oninput = e => { rep.date = e.target.value; };
+  $('#repNotes').oninput = e => { rep.notes = e.target.value; };
+  $$('[data-note]', body).forEach(inp => inp.oninput = () => { rep.rows[+inp.dataset.note].note = inp.value; });
+  $$('[data-score]', body).forEach(sel => sel.onchange = () => { rep.rows[+sel.dataset.score].score = sel.value; restat(); });
+  $$('[data-recalled]', body).forEach(inp => inp.oninput = () => { const r = rep.rows[+inp.dataset.recalled]; r.recalled = inp.value==='' ? null : Math.max(0, Math.min(r.total, +inp.value)); restat(); });
+  $$('[data-dist]', body).forEach(inp => inp.oninput = () => { rep.rows[+inp.dataset.dist].dist = inp.value==='' ? null : +inp.value; restat(); });
+  $$('[data-errors]', body).forEach(inp => inp.oninput = () => { rep.rows[+inp.dataset.errors].errors = Math.max(0, +inp.value||0); restat(); });
+  $('#dlCsv').onclick = () => downloadCsv(rep);
+  $('#printRep').onclick = () => printReport(rep);
   $('#runAgain').onclick = () => startRun();
-  $$('[data-dist]', body).forEach(inp => inp.addEventListener('input', () => { const t=R.trials[+inp.dataset.dist]; t.dist = inp.value===''?null:+inp.value; }));
   const calc = () => { const a=parseFloat($('#dtSingle').value), b=parseFloat($('#dtDual').value); $('#dtOut').textContent = (a>0 && !isNaN(b)) ? (((a-b)/a)*100).toFixed(1)+'%' : '–'; };
   $('#dtSingle').oninput = calc; $('#dtDual').oninput = calc;
   box.scrollIntoView({behavior:'smooth', block:'start'}); box.focus({preventScroll:true});
 }
+
+/* Printable pages (report and paper score sheets) open in their own window. */
+function printDoc(title, inner){
+  const w = window.open('', '_blank');
+  if(!w){ alertInline('Your browser blocked the print window. Allow pop-ups for this page and try again.'); return; }
+  w.document.write(`<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${esc(title)}</title><style>
+    body{font:13px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#111;margin:18px 22px}
+    h1{font-size:19px;margin:0 0 2px;color:#232D4B} .sub{color:#444;margin:0 0 10px}
+    .meta{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 18px;margin:8px 0 12px} .meta div{border-bottom:1px solid #999;padding:3px 0;min-height:18px}
+    .meta b{font-weight:600;color:#444;margin-right:6px}
+    table{border-collapse:collapse;width:100%;margin:6px 0 12px} th,td{border:1px solid #999;padding:4px 6px;text-align:left;vertical-align:top}
+    th{background:#E8EBF2;-webkit-print-color-adjust:exact;print-color-adjust:exact} td.box{width:26px;text-align:center}
+    .stats{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 10px} .stats div{border:1px solid #999;border-radius:6px;padding:5px 10px}
+    .stats b{display:block;font-size:16px} .notes{border:1px solid #999;min-height:60px;padding:6px;white-space:pre-wrap}
+    .foot{color:#555;font-size:11px;margin-top:10px} @media print{body{margin:0}}
+    @page{size:letter;margin:13mm 12mm}
+    header.band{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #E57200;padding-bottom:6px;margin-bottom:8px}
+    header.band h1{margin:0} header.band .sub{margin:2px 0 0} .brand{color:#232D4B;font-weight:700;font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+    h2{font-size:15px;color:#232D4B;margin:16px 0 6px;border-bottom:1px solid #D5D9E2;padding-bottom:3px} h3{font-size:13.5px;margin:10px 0 2px;color:#232D4B;break-after:avoid}
+    .small{font-size:11px;color:#555;margin:2px 0} figure.chart{margin:4px 0 14px;break-inside:avoid} figcaption{font-weight:600;font-size:12.5px;margin:0 0 2px}
+    table.mini{width:auto;font-size:11px;margin:4px 0 0} table.mini td,table.mini th{padding:2px 8px} table.reps{font-size:11px}
+    section.grp{break-inside:avoid-page} .pb{break-before:page} section.test .stats div{font-size:11px;padding:3px 8px} section.test .stats b{font-size:14px}
+  </style></head><body>${inner}<p class="foot">Chaos Cue Lab · Christopher Kuenze, PhD, ATC, FNATA · University of Virginia</p></body></html>`);
+  w.document.close(); w.focus(); setTimeout(() => { try { w.print(); } catch(e){} }, 300);
+}
+function alertInline(msg){ const r = $('#results'); const p = document.createElement('p'); p.className = 'hint'; p.style.color = '#B3261E'; p.textContent = msg; (r.hidden ? $('#startBtn').parentNode : $('#resultsBody')).appendChild(p); setTimeout(()=>p.remove(), 6000); }
+
+function printReport(rep){
+  const sm = summarize(rep);
+  const prev = S.prev && S.prev.task===rep.task ? S.prev : null, pm = prev ? summarize(prev).metrics : null;
+  let rows;
+  if(isCueTask(rep.task)) rows = `<tr><th>#</th><th>Condition</th><th>Cue</th><th>Correct response</th><th>Score</th><th>Note</th></tr>` + rep.rows.map(t => `<tr><td>${t.n}</td><td>${esc(t.cond)}</td><td>${esc(t.cue)}</td><td>${esc(t.answer)}</td><td>${esc((SCORE_OPTS.find(o=>o[0]===t.score)||['','Not scored'])[1])}</td><td>${esc(t.note||'')}</td></tr>`).join('');
+  else if(rep.task==='recall') rows = `<tr><th>#</th><th>Condition</th><th>List</th><th>Answer</th><th>Items correct</th><th>Hop distance</th><th>Note</th></tr>` + rep.rows.map(t => `<tr><td>${t.n}</td><td>${esc(t.cond)}</td><td>${esc(t.items)}</td><td>${esc(t.answer)}</td><td>${t.recalled??'–'} / ${t.total}</td><td>${t.dist??''}</td><td>${esc(t.note||'')}</td></tr>`).join('');
+  else rows = `<tr><th>#</th><th>Started (s)</th><th>Rule</th><th>Given by</th><th>Errors</th><th>Note</th></tr>` + rep.rows.map(g => `<tr><td>${g.n}</td><td>${g.at}</td><td>${esc(g.rule)}</td><td>${esc(g.givenBy)}</td><td>${g.errors}</td><td>${esc(g.note||'')}</td></tr>`).join('');
+  printDoc(`${rep.label||'Report'} ${rep.date}`, `<h1>Chaos Cue Lab report</h1><p class="sub">${esc(reportTitle(rep))} · ${esc(settingsLine(rep))}</p>
+    <div class="meta"><div><b>Patient/athlete</b>${esc(rep.label||'')}</div><div><b>Date</b>${esc(rep.date||'')}</div><div><b>Clinician</b></div></div>
+    <div class="stats">${sm.metrics.map(m => `<div><b>${m.fmt(m.value)}</b>${m.label}${prev&&m.up!==undefined&&pm.find(x=>x.k===m.k)?` <span style="color:#555">(previous ${pm.find(x=>x.k===m.k).fmt(pm.find(x=>x.k===m.k).value)})</span>`:''}</div>`).join('')}</div>
+    ${prev?`<p class="sub">Previous: ${esc(prev.label||'')} ${esc(prev.date||'')}, Level ${prev.level}.</p>`:''}
+    ${progressAdvice(rep)?`<p class="sub">${esc(progressAdvice(rep))}</p>`:''}
+    <p style="margin:8px 0 2px"><b>Notes</b></p><div class="notes">${esc(rep.notes||'')}</div>
+    <table>${rows}</table>`);
+}
+
 function scorePill(k){
   if(k==='correct') return '<span class="pill ok">Correct</span>';
   if(k==='assumed') return '<span class="pill ok">Correct*</span>';
@@ -1180,27 +1628,341 @@ function describeCue(t, s){
   if(t.late) out += ` → late: ${[vis?vd(t.late.visual):'', aud?`“${t.late.say}”`:''].filter(Boolean).join(' + ')}`;
   return out;
 }
-function csvCell(x){ x = x==null ? '' : String(x); return /[",\n]/.test(x) ? `"${x.replace(/"/g,'""')}"` : x; }
-function downloadCsv(R){
-  const s = R.s, rows = [];
-  const meta = [s.athlete||'', TASKS[s.task].name, s.level, s.modality, s.distract, s.position, R.started.toISOString()];
-  const mh = ['athlete','station','level','cue_type','distractors','cue_position','started'];
-  if(isCueTask(s.task)){
-    rows.push([...mh,'cue','condition','cue_description','correct_response','score']);
-    R.trials.slice(0,R.presented).forEach(t => rows.push([...meta, t.n, t.cond, describeCue(t,s), respName(t,s), scoreName(t.score)||'not scored']));
-  } else if(s.task==='recall'){
-    rows.push([...mh,'list','condition','items','answer','items_correct','items_total','hop_distance']);
-    R.trials.slice(0,R.presented).forEach(t => rows.push([...meta, t.n, t.cond, t.type==='sequence'?t.items.map(d=>DIR_NAME[d]).join(' '):t.items.join(' '), t.answer, t.recalled??'', t.items.length, t.dist??'']));
-  } else {
-    rows.push([...mh,'rule_number','started_s','rule','voice_only','errors','questions']);
-    R.segs.forEach(g => rows.push([...meta, g.n, g.at, g.rule, g.voiceOnly?'yes':'no', g.errors, g.prompts||0]));
-  }
-  const csv = rows.map(r => r.map(csvCell).join(',')).join('\r\n');
+function csvCell(x){ x = x==null ? '' : String(x); return /[",\r\n]/.test(x) ? `"${x.replace(/"/g,'""')}"` : x; }
+// Settings worth keeping with a report (so a later visit can repeat the same test). Voice, volume and display are left out.
+const REPORT_KEYS = ['task','level','modality','distract','distractTheme','distractSound','position','trials','isiMin','isiMax','cueSecs','assumeCorrect',
+  'choices','moveDir','goPct','recallType','moveLabel','recallPacing','taskSecs','rcDuration','rcColors','exA','exB','randomize','late'];
+function downloadCsv(rep){
+  const s = rep.settings, rows = [];
+  const keep = {}; REPORT_KEYS.forEach(k => { if(s[k]!==undefined) keep[k] = s[k]; });
+  const mh = ['label','test_date','station','station_key','level','cue_type','distractors','cue_position','started','test_notes','protocol'];
+  const meta = [rep.label||'', rep.date||'', TASKS[rep.task].name, rep.task, rep.level, s.modality, s.distract, s.position, rep.started, rep.notes||'', rep.protocol||''];
+  let head, line;
+  if(isCueTask(rep.task)){ head = ['cue','condition','cue_description','correct_response','score','note']; line = t => [t.n, t.cond, t.cue, t.answer, scoreName(t.score)||'not scored', t.note||'']; }
+  else if(rep.task==='recall'){ head = ['list','condition','items','answer','items_correct','items_total','hop_distance','note']; line = t => [t.n, t.cond, t.items, t.answer, t.recalled??'', t.total, t.dist??'', t.note||'']; }
+  else { head = ['rule_number','started_s','rule','given_by','errors','questions','note']; line = g => [g.n, g.at, g.rule, g.givenBy, g.errors, g.prompts||0, g.note||'']; }
+  rows.push([...mh, ...head, 'settings']);
+  rep.rows.forEach((t,i) => rows.push([...meta, ...line(t), i===0 ? JSON.stringify(keep) : '']));
+  if(!rep.rows.length) rows.push([...meta, ...head.map(()=>''), JSON.stringify(keep)]);
+  const csv = '﻿' + rows.map(r => r.map(csvCell).join(',')).join('\r\n');
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv'}));
-  const stamp = R.started.toISOString().slice(0,16).replace(/[:T]/g,'-');
-  a.download = `chaos-cue-${s.task}-L${s.level}${s.athlete?'-'+s.athlete.replace(/[^\w-]/g,''):''}-${stamp}.csv`;
+  const tag = (rep.label||'').replace(/[^\w-]/g,'');
+  a.download = `chaos-cue-${rep.task}-L${rep.level}${tag?'-'+tag:''}-${rep.date||todayISO()}.csv`;
   document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+
+/* ---------------- Load a previous report ---------------- */
+function parseCsv(text){
+  text = text.replace(/^﻿/, ''); const rows = []; let row = [], cell = '', q = false;
+  for(let i=0;i<text.length;i++){
+    const ch = text[i];
+    if(q){ if(ch==='"'){ if(text[i+1]==='"'){ cell+='"'; i++; } else q = false; } else cell += ch; }
+    else if(ch==='"') q = true;
+    else if(ch===','){ row.push(cell); cell=''; }
+    else if(ch==='\n' || ch==='\r'){ if(ch==='\r' && text[i+1]==='\n') i++; row.push(cell); rows.push(row); row=[]; cell=''; }
+    else cell += ch;
+  }
+  if(cell!=='' || row.length){ row.push(cell); rows.push(row); }
+  return rows.filter(r => r.some(c => c.trim()!==''));
+}
+const SCORE_FROM_TEXT = {'correct':'correct','error':'error','hesitated':'hes','correct (unmarked)':'assumed','not scored':''};
+function reportFromCsv(text){
+  const rows = parseCsv(text); if(rows.length<2) throw new Error('This file has no report rows.');
+  const H = rows[0].map(h => h.trim().toLowerCase()), col = k => H.indexOf(k), get = (r,k) => col(k)<0 ? '' : (r[col(k)]??'').trim();
+  const first = rows[1];
+  let task = get(first,'station_key');
+  if(!TASKS[task]){ const nm = get(first,'station'); task = Object.keys(TASKS).find(k => TASKS[k].name===nm) || ''; }
+  if(!TASKS[task]) throw new Error('This doesn’t look like a Chaos Cue Lab report (no station found).');
+  let settings = {};
+  const sj = rows.slice(1).map(r => get(r,'settings')).find(Boolean);
+  if(sj){ try { settings = JSON.parse(sj); } catch(e){} }
+  settings = {...settings, task, level: +get(first,'level') || settings.level || 1};
+  ['modality:cue_type','distract:distractors','position:cue_position'].forEach(p => { const [k,c] = p.split(':'); if(settings[k]==null && get(first,c)) settings[k] = get(first,c); });
+  const rep = {v:1, task, level:settings.level, settings, label: get(first,'label') || get(first,'athlete'), date: get(first,'test_date') || (get(first,'started')||'').slice(0,10),
+    notes: get(first,'test_notes'), protocol: get(first,'protocol'), started: get(first,'started') || new Date().toISOString(), rows:[]};
+  const data = rows.slice(1).filter(r => isCueTask(task) ? get(r,'cue')!=='' : task==='recall' ? get(r,'list')!=='' : get(r,'rule_number')!=='');
+  if(isCueTask(task)) rep.rows = data.map(r => ({n:+get(r,'cue'), cond:get(r,'condition'), cue:get(r,'cue_description'), answer:get(r,'correct_response'), score: SCORE_FROM_TEXT[get(r,'score').toLowerCase()] ?? '', note:get(r,'note')}));
+  else if(task==='recall') rep.rows = data.map(r => ({n:+get(r,'list'), cond:get(r,'condition'), items:get(r,'items'), answer:get(r,'answer'), total:+get(r,'items_total')||0, recalled: get(r,'items_correct')==='' ? null : +get(r,'items_correct'), dist: get(r,'hop_distance')==='' ? null : +get(r,'hop_distance'), note:get(r,'note')}));
+  else rep.rows = data.map(r => ({n:+get(r,'rule_number'), at:get(r,'started_s'), rule:get(r,'rule'), givenBy:get(r,'given_by') || (get(r,'voice_only')==='yes'?'Voice only':''), errors:+get(r,'errors')||0, prompts:+get(r,'questions')||0, note:get(r,'note')}));
+  if(!settings.trials && rep.rows.length && task!=='rules') settings.trials = rep.rows.length;
+  return rep;
+}
+function renderPrev(){
+  const box = $('#prevBox'), p = S.prev;
+  if(!p){ box.innerHTML = ''; return; }
+  const m = summarize(p).metrics[0];
+  box.innerHTML = `<div class="prev-card">
+    <div><b>${esc(p.label||'No label')}</b>${p.date?` · ${esc(p.date)}`:''}</div>
+    <div>${esc(reportTitle(p))} · ${esc(settingsLine(p))}</div>
+    <div>${esc(m.label)}: <b>${m.fmt(m.value)}</b>${p.notes?` · Notes: ${esc(p.notes)}`:''}</div>
+    ${progressAdvice(p)?`<div class="hint" style="margin:4px 0 0">${esc(progressAdvice(p))}</div>`:''}
+    <div class="row" style="margin-top:8px">
+      <button class="btn small primary" id="prevSame">Set up the same test</button>
+      ${p.level<4?`<button class="btn small" id="prevNext">Set up Level ${p.level+1}</button>`:''}
+      <button class="btn small" id="prevClear">Clear</button>
+    </div>
+    <p class="hint" style="margin:6px 0 0">Results of the next set will be shown next to this one.</p></div>`;
+  const apply = lvl => {
+    const keep = {}; REPORT_KEYS.forEach(k => { if(p.settings[k]!==undefined) keep[k] = p.settings[k]; });
+    Object.assign(S.settings, keep, {task:p.task, level:lvl});
+    if(p.label) S.settings.athlete = p.label;
+    refresh(); flashSetup(lvl===p.level ? 'Set up to match the previous test.' : `Set up Level ${lvl}, other options as before.`);
+  };
+  $('#prevSame').onclick = () => apply(p.level);
+  if($('#prevNext')) $('#prevNext').onclick = () => apply(p.level+1);
+  $('#prevClear').onclick = () => { S.prev = null; renderPrev(); if(S.last) $('#repStats') && ($('#repStats').innerHTML = renderStats(S.last)); };
+}
+function flashSetup(msg){ const el = $('#prevMsg'); el.textContent = msg; clearTimeout(flashSetup._t); flashSetup._t = setTimeout(()=>{ el.textContent=''; }, 4000); }
+function bindPrev(){
+  $('#prevFile').onchange = async e => {
+    const files = [...e.target.files]; if(!files.length) return;
+    const got = await loadReportFiles(files, $('#prevMsg'));
+    if(got.length){ S.prev = got.sort((a,b) => repTime(a) < repTime(b) ? -1 : 1)[got.length-1]; if(files.length===1 && got.length===1) $('#prevMsg').textContent = ''; }
+    else S.prev = null;
+    e.target.value = '';
+    renderPrev(); if(S.last && $('#repStats')) $('#repStats').innerHTML = renderStats(S.last);
+  };
+}
+
+/* ---------------- Session library: every set run today plus every report loaded from a file ---------------- */
+S.reports = [];   // {id, rep, src:'session'|'file', on}
+let REP_ID = 0;
+const repKey = r => `${r.task}|${r.started}`;
+const repTime = r => (r.date||'') + ' ' + (r.started||'');
+function addReport(rep, src){
+  const dup = S.reports.find(x => repKey(x.rep)===repKey(rep));
+  if(dup){ if(src==='session') dup.rep = rep; return dup; }
+  const e = {id:++REP_ID, rep, src, on:true}; S.reports.push(e); return e;
+}
+function libSorted(){ return [...S.reports].sort((a,b) => repTime(a.rep) < repTime(b.rep) ? -1 : 1); }
+function shortResult(rep){ const m = summarize(rep).metrics[0]; return `${m.label.replace(/ \(.*\)/,'')}: ${m.fmt(m.value)}`; }
+function renderLibrary(){
+  const card = $('#libCard'); if(!card) return;
+  card.hidden = !S.reports.length; if(!S.reports.length) return;
+  const L = libSorted();
+  $('#libList').innerHTML = `<div class="tablewrap" style="max-height:340px"><table><thead><tr><th><input type="checkbox" id="libAll" aria-label="Select all" ${L.every(x=>x.on)?'checked':''}></th><th>Date</th><th>Label</th><th>Test</th><th>Result</th><th>From</th><th></th></tr></thead><tbody>${
+    L.map(x => `<tr><td><input type="checkbox" data-lib="${x.id}" ${x.on?'checked':''} aria-label="Include in report"></td><td>${esc(x.rep.date||'')}</td><td>${esc(x.rep.label||'')}</td>
+      <td>${esc(reportTitle(x.rep))}${x.rep.protocol?`<br><span class="hint" style="margin:0">${esc(x.rep.protocol)}</span>`:''}</td><td>${esc(shortResult(x.rep))}</td>
+      <td><span class="pill ${x.src==='session'?'ok':'na'}">${x.src==='session'?'This session':'Loaded file'}</span></td>
+      <td><button class="btn small" data-libdel="${x.id}" title="Remove from this list">✕</button></td></tr>`).join('')}</tbody></table></div>`;
+  if(!$('#libPatient').value){ const labels = L.map(x=>x.rep.label).filter(Boolean); if(labels.length) $('#libPatient').value = labels[labels.length-1]; }
+  $$('[data-lib]').forEach(cb => cb.onchange = () => { S.reports.find(x=>x.id===+cb.dataset.lib).on = cb.checked; renderLibrary(); });
+  $$('[data-libdel]').forEach(b => b.onclick = () => { S.reports = S.reports.filter(x=>x.id!==+b.dataset.libdel); renderLibrary(); });
+  $('#libAll').onchange = e => { S.reports.forEach(x => x.on = e.target.checked); renderLibrary(); };
+  const n = L.filter(x=>x.on).length; $('#libPrint').disabled = !n; $('#libPrint').textContent = `Print or save as PDF (${n} test${n===1?'':'s'})`;
+}
+function bindLibrary(){
+  $('#libPrint').onclick = printSessionReport;
+  $('#libFile').onchange = async e => { await loadReportFiles([...e.target.files], $('#libMsg')); e.target.value = ''; };
+}
+async function loadReportFiles(files, msgEl){
+  const bad = [], got = [];
+  for(const f of files){ try { got.push(reportFromCsv(await f.text())); } catch(err){ bad.push(`${f.name}: ${err.message||'could not read it'}`); } }
+  got.forEach(r => addReport(r, 'file'));
+  if(msgEl) msgEl.textContent = (got.length ? `Loaded ${got.length} report${got.length>1?'s':''}. ` : '') + bad.join(' ');
+  renderLibrary();
+  return got;
+}
+
+/* ---------------- Printable report (PDF via the browser's print dialog) ---------------- */
+const NAVY = '#232D4B', GRID = '#E3E5EB', AXIS = '#9AA0AE', TXT = '#3B4256';
+const RAMP = ['#B9C0D4','#7D88A8','#4A5579','#232D4B'];  // one hue, light (older) to dark (newest)
+const svgEsc = s => esc(String(s));
+function niceMax(v){ if(v<=5) return 5; const p = Math.pow(10, Math.floor(Math.log10(v))); return Math.ceil(v/p*2)/2*p; }
+// Line chart of one measure across tests. pts: [{x:label, y:number|null}]
+function lineChart({title, pts, pct, ref, unit, w=660, h=230}){
+  const P = {l:46, r:40, t:26, b:44}, iw = w-P.l-P.r, ih = h-P.t-P.b;
+  const ys = pts.map(p=>p.y).filter(v=>v!=null), top = Math.max(0, ...ys), max = pct ? 100 : unit!==undefined ? niceMax(Math.max(1, top)*1.1) : Math.max(4, Math.ceil(top*1.15/2)*2);
+  const X = i => P.l + 14 + (pts.length===1 ? (iw-28)/2 : (iw-28)*i/(pts.length-1)), Y = v => P.t + ih - ih*v/max;
+  const ticks = pct ? [0,25,50,75,100] : [0, max/2, max];
+  let g = ticks.map(t => `<line x1="${P.l}" x2="${w-P.r}" y1="${Y(t)}" y2="${Y(t)}" stroke="${GRID}" stroke-width="1"/><text x="${P.l-6}" y="${Y(t)+4}" text-anchor="end" font-size="10.5" fill="${TXT}">${Math.round(t*10)/10}${pct?'%':''}</text>`).join('');
+  if(ref!=null) g += `<line x1="${P.l}" x2="${w-P.r}" y1="${Y(ref)}" y2="${Y(ref)}" stroke="${AXIS}" stroke-width="1.5" stroke-dasharray="5 4"/><text x="${P.l+4}" y="${Y(ref)-5}" text-anchor="start" font-size="10.5" fill="${TXT}">Progress at about ${ref}%</text>`;
+  g += `<line x1="${P.l}" x2="${w-P.r}" y1="${P.t+ih}" y2="${P.t+ih}" stroke="${AXIS}" stroke-width="1"/>`;
+  g += pts.map((p,i) => `<text x="${X(i)}" y="${h-P.b+16}" text-anchor="middle" font-size="10.5" fill="${TXT}">${svgEsc(p.x)}</text>${p.x2?`<text x="${X(i)}" y="${h-P.b+29}" text-anchor="middle" font-size="10" fill="${AXIS}">${svgEsc(p.x2)}</text>`:''}`).join('');
+  // Line broken where a value is missing
+  let d = '', pen = false; pts.forEach((p,i) => { if(p.y==null){ pen = false; return; } d += `${pen?'L':'M'}${X(i).toFixed(1)},${Y(p.y).toFixed(1)}`; pen = true; });
+  g += `<path d="${d}" fill="none" stroke="${NAVY}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+  const fmt = v => (Math.round(v*10)/10) + (pct?'%':unit?` ${unit}`:'');
+  const idx = pts.map((p,i)=>p.y!=null?i:-1).filter(i=>i>=0), labelAt = new Set([idx[0], idx[idx.length-1]]);
+  g += pts.map((p,i) => p.y==null ? '' : `<circle cx="${X(i)}" cy="${Y(p.y)}" r="4.5" fill="${NAVY}" stroke="#fff" stroke-width="2"/>${labelAt.has(i)?`<text x="${X(i)}" y="${Y(p.y)-10}" text-anchor="middle" font-size="11.5" font-weight="700" fill="${TXT}">${fmt(p.y)}</text>`:''}`).join('');
+  return `<figure class="chart"><figcaption>${svgEsc(title)}</figcaption><svg viewBox="0 0 ${w} ${h}" width="100%" role="img" aria-label="${svgEsc(title)}">${g}</svg></figure>`;
+}
+// Grouped bars: correct % by condition, one bar per test (up to the 4 most recent), shaded older to newer.
+function condChart({title, conds, tests, w=660, h=240}){
+  const P = {l:46, r:12, t:16, b:56}, iw = w-P.l-P.r, ih = h-P.t-P.b, Y = v => P.t + ih - ih*v/100;
+  const cols = RAMP.slice(RAMP.length - tests.length), gw = iw/conds.length, bw = Math.min(34, (gw-18)/tests.length - 2);
+  let g = [0,25,50,75,100].map(t => `<line x1="${P.l}" x2="${w-P.r}" y1="${Y(t)}" y2="${Y(t)}" stroke="${GRID}"/><text x="${P.l-6}" y="${Y(t)+4}" text-anchor="end" font-size="10.5" fill="${TXT}">${t}%</text>`).join('');
+  conds.forEach((c,ci) => {
+    const x0 = P.l + gw*ci + (gw - tests.length*(bw+2))/2;
+    tests.forEach((t,ti) => {
+      const v = t.vals[c]; if(v==null) return;
+      const x = x0 + ti*(bw+2), y = Y(v), hh = P.t+ih-y, r = Math.min(4, hh/2, bw/2);
+      g += `<path d="M${x},${P.t+ih}V${y+r}Q${x},${y} ${x+r},${y}H${x+bw-r}Q${x+bw},${y} ${x+bw},${y+r}V${P.t+ih}Z" fill="${cols[ti]}"/>`;
+    });
+    g += `<text x="${P.l + gw*ci + gw/2}" y="${h-P.b+16}" text-anchor="middle" font-size="10.5" fill="${TXT}">${svgEsc(c.length>22?c.slice(0,21)+'…':c)}</text>`;
+  });
+  g += `<line x1="${P.l}" x2="${w-P.r}" y1="${P.t+ih}" y2="${P.t+ih}" stroke="${AXIS}"/>`;
+  let lx = P.l; g += tests.map((t,ti) => { const s = `<rect x="${lx}" y="${h-20}" width="11" height="11" rx="2" fill="${cols[ti]}"/><text x="${lx+16}" y="${h-11}" font-size="10.5" fill="${TXT}">${svgEsc(t.name)}</text>`; lx += 30 + t.name.length*6; return s; }).join('');
+  const table = `<table class="mini"><tr><th>Condition</th>${tests.map(t=>`<th>${esc(t.name)}</th>`).join('')}</tr>${conds.map(c => `<tr><td>${esc(c)}</td>${tests.map(t=>`<td>${t.vals[c]==null?'–':Math.round(t.vals[c])+'%'}</td>`).join('')}</tr>`).join('')}</table>`;
+  return `<figure class="chart"><figcaption>${svgEsc(title)}</figcaption><svg viewBox="0 0 ${w} ${h}" width="100%" role="img" aria-label="${svgEsc(title)}">${g}</svg>${table}</figure>`;
+}
+function shortDate(d, all){ if(!d) return '–'; const [y,m,dd] = d.split('-'); const years = new Set(all.map(r => (r.date||'').slice(0,4))); return `${+m}/${+dd}${years.size>1 ? '/'+y.slice(2) : ''}`; }
+const testName = (rep, all) => { const same = all.filter(r => r.date===rep.date); return `${shortDate(rep.date, all)} L${rep.level}${same.length>1 ? ' #'+(same.indexOf(rep)+1) : ''}`; };
+function printSessionReport(){
+  const reps = libSorted().filter(x=>x.on).map(x=>x.rep); if(!reps.length) return;
+  const o = {graphs:$('#libGraphs').checked, conds:$('#libConds').checked, reps:$('#libReps').checked, notes:$('#libNotes').checked};
+  const who = $('#libPatient').value.trim(), clin = $('#libClin').value.trim(), sumNotes = $('#libSum').value.trim();
+  const dates = reps.map(r=>r.date).filter(Boolean), span = dates.length ? (dates[0]===dates[dates.length-1] ? dates[0] : `${dates[0]} to ${dates[dates.length-1]}`) : '';
+  let h = `<header class="band"><div><h1>${esc($('#libTitle').value.trim() || 'Chaos Cue Lab report')}</h1><p class="sub">${reps.length} test${reps.length>1?'s':''}${span?` · ${esc(span)}`:''}</p></div><div class="brand">Chaos Cue Lab</div></header>
+    <div class="meta"><div><b>Patient/athlete</b>${esc(who)}</div><div><b>Clinician</b>${esc(clin)}</div><div><b>Printed</b>${esc(todayISO())}</div></div>`;
+  if(sumNotes) h += `<h2>Summary</h2><div class="notes">${esc(sumNotes)}</div>`;
+  // Overview table
+  h += `<h2>Tests</h2><table><tr><th>Date</th><th>Test</th><th>Conditions</th><th>Main result</th><th>Errors</th><th>Hes.</th>${o.notes?'<th>Notes</th>':''}</tr>${reps.map(r => {
+    const sm = summarize(r).metrics, m = sm[0], er = sm.find(x=>x.k==='errors'), hs = sm.find(x=>x.k==='hes');
+    return `<tr><td>${esc(r.date||'')}</td><td>${esc(reportTitle(r))}${r.protocol?`<div class="small">${esc(r.protocol)}</div>`:''}</td><td class="small">${esc(settingsLine(r))}</td><td><b>${m.fmt(m.value)}</b><div class="small">${esc(m.label.replace(/ \(.*\)/,''))}</div></td><td>${er?er.fmt(er.value):'–'}</td><td>${hs?hs.fmt(hs.value):'–'}</td>${o.notes?`<td class="small">${esc(r.notes||'')}</td>`:''}</tr>`; }).join('')}</table>`;
+  // Change graphs, one group per station with at least two tests
+  if(o.graphs || o.conds){
+    const groups = [...new Set(reps.map(r=>r.task))].map(t => ({task:t, reps:reps.filter(r=>r.task===t)})).filter(g => g.reps.length>1);
+    if(groups.length) h += `<h2>Change over time</h2>`;
+    else if(o.graphs) h += `<p class="small">Change graphs appear when a station has two or more tests selected.</p>`;
+    groups.forEach(g => {
+      const lvls = [...new Set(g.reps.map(r=>r.level))];
+      h += `<section class="grp"><h3>${esc(TASKS[g.task].name)}</h3>${lvls.length>1?`<p class="small">Levels differ between tests (${lvls.map(l=>'L'+l).join(', ')}); the level is shown under each date.</p>`:''}`;
+      if(o.graphs){
+        const pts = r => { const same = g.reps.filter(x => x.date===r.date); return {x: shortDate(r.date, g.reps), x2: `L${r.level}${same.length>1 ? ' #'+(same.indexOf(r)+1) : ''}`}; };
+        if(g.task==='rules'){
+          h += lineChart({title:'Rule errors per set (lower is better)', pts: g.reps.map(r => ({...pts(r), y: summarize(r).metrics[0].value}))});
+        } else {
+          h += lineChart({title: g.task==='recall' ? 'Items recalled (%)' : 'Correct decisions, including hesitations (%)', pct:true, ref:90, pts: g.reps.map(r => ({...pts(r), y: summarize(r).metrics[0].value}))});
+          if(isCueTask(g.task)) h += lineChart({title:'Errors per set (lower is better)', pts: g.reps.map(r => ({...pts(r), y: summarize(r).metrics.find(x=>x.k==='errors').value})), h:190});
+          if(g.task==='recall'){ const d = g.reps.map(r => ({...pts(r), y: summarize(r).metrics.find(x=>x.k==='dist').value})); if(d.filter(p=>p.y!=null).length>1) h += lineChart({title:'Mean hop distance', pts:d, h:190, unit:''}); }
+        }
+      }
+      if(o.conds && isCueTask(g.task)){
+        const recent = g.reps.slice(-4), conds = [...new Set(recent.flatMap(r => (summarize(r).conds||[]).map(c=>c.cond)))];
+        if(conds.length>1) h += condChart({title: `Correct by condition${g.reps.length>4?' (4 most recent tests)':''}`, conds,
+          tests: recent.map(r => ({name: testName(r, recent), vals: Object.fromEntries((summarize(r).conds||[]).map(c => [c.cond, c.correct]))}))});
+      }
+      h += `</section>`;
+    });
+  }
+  // Per-test detail
+  if(o.reps || o.notes){
+    h += `<h2 class="${o.reps?'pb':''}">Test details</h2>`;
+    reps.forEach(r => {
+      const sm = summarize(r);
+      h += `<section class="test"><h3>${esc(reportTitle(r))} · ${esc(r.date||'')}${r.label?` · ${esc(r.label)}`:''}</h3><p class="small">${esc(settingsLine(r))}${r.protocol?` · ${esc(r.protocol)}`:''}</p>
+        <div class="stats">${sm.metrics.map(m => `<div><b>${m.fmt(m.value)}</b>${esc(m.label)}</div>`).join('')}</div>
+        ${progressAdvice(r)?`<p class="small">${esc(progressAdvice(r))}</p>`:''}${o.notes && r.notes?`<p><b>Notes:</b> ${esc(r.notes)}</p>`:''}
+        ${o.reps ? repTable(r) : ''}</section>`;
+    });
+  }
+  h += `<p class="foot">Correct decisions count hesitations as correct. The 90% progression line is a clinical rule of thumb, not a validated cutoff. Hits and reaction times for the Fitlight station come from the Fitlight app.</p>`;
+  printDoc($('#libTitle').value.trim() || 'Chaos Cue Lab report', h, true);
+}
+function repTable(rep){
+  const note = t => esc(t.note||'');
+  if(isCueTask(rep.task)) return `<table class="reps"><tr><th>#</th><th>Condition</th><th>Cue</th><th>Correct response</th><th>Score</th><th>Note</th></tr>${rep.rows.map(t => `<tr><td>${t.n}</td><td>${esc(t.cond)}</td><td>${esc(t.cue)}</td><td>${esc(t.answer)}</td><td>${esc((SCORE_OPTS.find(o=>o[0]===t.score)||['','Not scored'])[1])}</td><td>${note(t)}</td></tr>`).join('')}</table>`;
+  if(rep.task==='recall') return `<table class="reps"><tr><th>#</th><th>Condition</th><th>List</th><th>Items correct</th><th>Hop distance</th><th>Note</th></tr>${rep.rows.map(t => `<tr><td>${t.n}</td><td>${esc(t.cond)}</td><td>${esc(t.items)}</td><td>${t.recalled??'–'} / ${t.total}</td><td>${t.dist??''}</td><td>${note(t)}</td></tr>`).join('')}</table>`;
+  return `<table class="reps"><tr><th>#</th><th>Rule</th><th>Given by</th><th>Errors</th><th>Note</th></tr>${rep.rows.map(g => `<tr><td>${g.n}</td><td>${esc(g.rule)}</td><td>${esc(g.givenBy)}</td><td>${g.errors}</td><td>${note(g)}</td></tr>`).join('')}</table>`;
+}
+
+/* ---------------- Protocols: several tests, or several sets of one test, in a fixed order ---------------- */
+S.protocol = {name:'', rest:60, steps:[]};
+try { const p = JSON.parse(localStorage.getItem('chaosCueLab.protocol')||'null'); if(p && Array.isArray(p.steps)) S.protocol = {name:p.name||'', rest: p.rest ?? 60, steps:p.steps.filter(s => s && s.settings && TASKS[s.settings.task])}; } catch(e){}
+const saveProto = () => { try { localStorage.setItem('chaosCueLab.protocol', JSON.stringify(S.protocol)); } catch(e){} };
+const PROTO = {active:null};
+const stepSettings = () => { const s = runSettings(), keep = {}; REPORT_KEYS.forEach(k => { if(s[k]!==undefined) keep[k] = s[k]; }); return keep; };
+function stepSize(s){ return s.task==='rules' ? `${s.rcDuration} s` : s.task==='recall' ? `${s.trials} lists` : `${s.trials} cues`; }
+const protoSets = () => S.protocol.steps.reduce((a,s)=>a+(+s.sets||1),0);
+function renderProto(){
+  const P = S.protocol, list = $('#protoList'); if(!list) return;
+  $('#protoName').value = P.name; $('#protoRest').value = P.rest;
+  list.innerHTML = P.steps.length ? `<ol class="proto">${P.steps.map((st,i) => { const r = {task:st.settings.task, level:st.settings.level, settings:st.settings};
+    return `<li><div class="ptxt"><b>${esc(reportTitle(r))}</b> · ${esc(stepSize(st.settings))}<div class="hint" style="margin:0">${esc(settingsLine(r))}</div></div>
+      <label class="psets">Sets <input type="number" min="1" max="10" value="${st.sets||1}" data-psets="${i}"></label>
+      <span class="pbtns"><button class="btn small" data-pmove="${i}:-1" ${i?'':'disabled'} title="Move up">↑</button><button class="btn small" data-pmove="${i}:1" ${i<P.steps.length-1?'':'disabled'} title="Move down">↓</button><button class="btn small" data-pload="${i}" title="Load this step into the setup">Edit</button><button class="btn small" data-pdel="${i}" title="Remove">✕</button></span></li>`; }).join('')}</ol>`
+    : `<p class="hint">No steps yet. Choose a station, level and options, then click <b>Add current setup as a step</b>. Repeat for each test, in order.</p>`;
+  const n = protoSets();
+  $('#protoRun').hidden = !P.steps.length; $('#protoRun').textContent = `Run protocol (${n} set${n===1?'':'s'})`;
+  $('#protoSave').disabled = $('#protoClear').disabled = !P.steps.length;
+  $('#protoAdd').textContent = PROTO.editing!=null ? `Update step ${PROTO.editing+1}` : 'Add current setup as a step';
+  $('#protoCancelEdit').hidden = PROTO.editing==null;
+  $$('[data-psets]').forEach(inp => inp.onchange = () => { P.steps[+inp.dataset.psets].sets = Math.max(1, Math.min(10, Math.round(+inp.value)||1)); saveProto(); renderProto(); });
+  $$('[data-pmove]').forEach(b => b.onclick = () => { const [i,d] = b.dataset.pmove.split(':').map(Number); [P.steps[i], P.steps[i+d]] = [P.steps[i+d], P.steps[i]]; PROTO.editing = null; saveProto(); renderProto(); });
+  $$('[data-pdel]').forEach(b => b.onclick = () => { P.steps.splice(+b.dataset.pdel, 1); PROTO.editing = null; saveProto(); renderProto(); });
+  $$('[data-pload]').forEach(b => b.onclick = () => { const i = +b.dataset.pload; Object.assign(S.settings, P.steps[i].settings); PROTO.editing = i; refresh(); renderProto(); protoMsg(`Step ${i+1} is loaded into the setup. Change what you need, then click “Update step ${i+1}”.`); });
+}
+function protoMsg(t){ const el = $('#protoMsg'); el.textContent = t; clearTimeout(protoMsg._t); protoMsg._t = setTimeout(()=>{ el.textContent=''; }, 6000); }
+function bindProto(){
+  const P = S.protocol;
+  $('#protoName').oninput = e => { P.name = e.target.value; saveProto(); };
+  $('#protoRest').onchange = e => { P.rest = Math.max(0, Math.min(600, Math.round(+e.target.value)||0)); e.target.value = P.rest; saveProto(); };
+  $('#protoAdd').onclick = () => {
+    if(PROTO.editing!=null){ P.steps[PROTO.editing].settings = stepSettings(); protoMsg(`Step ${PROTO.editing+1} updated.`); PROTO.editing = null; }
+    else { P.steps.push({settings: stepSettings(), sets:1}); protoMsg(`Added step ${P.steps.length}.`); }
+    saveProto(); renderProto();
+  };
+  $('#protoCancelEdit').onclick = () => { PROTO.editing = null; renderProto(); };
+  $('#protoClear').onclick = () => { if(!confirm('Remove all steps from this protocol?')) return; P.steps = []; PROTO.editing = null; saveProto(); renderProto(); };
+  $('#protoSave').onclick = () => {
+    const data = JSON.stringify({type:'chaos-cue-protocol', v:1, name:P.name, rest:P.rest, steps:P.steps}, null, 2);
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], {type:'application/json'}));
+    a.download = `chaos-cue-protocol${P.name?'-'+P.name.replace(/[^\w-]+/g,'-'):''}.json`; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  };
+  $('#protoFile').onchange = async e => {
+    const f = e.target.files[0]; if(!f) return;
+    try {
+      const d = JSON.parse(await f.text()); if(d.type!=='chaos-cue-protocol' || !Array.isArray(d.steps)) throw 0;
+      const steps = d.steps.filter(s => s && s.settings && TASKS[s.settings.task]).map(s => ({settings:s.settings, sets: Math.max(1, Math.min(10, +s.sets||1))}));
+      if(!steps.length) throw 0;
+      Object.assign(P, {name:d.name||'', rest: d.rest ?? 60, steps}); PROTO.editing = null; saveProto(); renderProto(); protoMsg(`Loaded “${P.name||'protocol'}”: ${steps.length} steps.`);
+    } catch(err){ protoMsg('That file isn’t a Chaos Cue Lab protocol.'); }
+    e.target.value = '';
+  };
+  $('#protoRun').onclick = runProtocol;
+}
+async function runProtocol(){
+  const P = S.protocol; if(!P.steps.length || RUN || PROTO.active) return;
+  const queue = []; P.steps.forEach((st,si) => { const n = st.sets||1; for(let k=1;k<=n;k++) queue.push({si, k, n, settings:st.settings}); });
+  const keep = {...S.settings}, name = P.name.trim() || 'Protocol';
+  PROTO.active = {queue, i:0, stop:false, wait:null, name};
+  try { if(document.documentElement.requestFullscreen && !document.fullscreenElement) await document.documentElement.requestFullscreen(); } catch(e){}
+  for(let i=0;i<queue.length && !PROTO.active.stop;i++){
+    const q = queue[i]; PROTO.active.i = i;
+    Object.assign(S.settings, q.settings); refresh();
+    if(i>0 && !(await protoRest(q, i, queue.length, P.rest))) break;
+    const tag = `${name}: step ${q.si+1}${q.n>1?`, set ${q.k} of ${q.n}`:''}`;
+    await startRun({protocol: tag, progress: `Set ${i+1} of ${queue.length}`});
+  }
+  PROTO.active = null;
+  // Restore voice/display choices the steps don't carry, and the last step's test stays in the setup.
+  ['sound','voice','rate','volume','display','athlete','stripStart'].forEach(k => { if(keep[k]!==undefined) S.settings[k] = keep[k]; });
+  refresh(); closeRunScreen(); renderLibrary();
+  const lc = $('#libCard'); if(lc && !lc.hidden) lc.scrollIntoView({behavior:'smooth', block:'start'});
+}
+// Between sets: show what's next. Space starts now; Esc stops the protocol. With rest = 0, waits for Space.
+function protoRest(q, i, n, rest){
+  const s = q.settings, ov = $('#run');
+  ov.className = 'run ' + (S.settings.display==='light'?'light':''); ov.hidden = false; document.body.classList.add('running');
+  $('#strip').classList.add('hide'); $('#stripHandle').hidden = true; $('#pauseVeil').hidden = true; $('#timebar').style.width = '0';
+  $('#runTitle').textContent = `${PROTO.active.name} · set ${i+1} of ${n}`; setTop('');
+  const title = `${TASKS[s.task].name} · Level ${s.level}`;
+  show({kind:'text', text:'Next', sub: esc(title) + (q.n>1 ? ` · set ${q.k} of ${q.n}` : '')});
+  speak(`Next: ${TASKS[s.task].name.split(':')[0]}, level ${s.level}.`);
+  return new Promise(res => {
+    let left = rest, iv = null;
+    const done = ok => { clearInterval(iv); PROTO.active.wait = null; setRule(''); res(ok); };
+    PROTO.active.wait = done;
+    const tickRest = () => setRule(rest>0 ? `Rest ${Math.floor(left/60)}:${String(left%60).padStart(2,'0')} · <kbd>Space</kbd> start now · <kbd>Esc</kbd> stop protocol` : `<kbd>Space</kbd> start · <kbd>Esc</kbd> stop protocol`);
+    tickRest();
+    if(rest>0) iv = setInterval(() => { left--; if(left<=0) done(true); else { tickRest(); if(left===3) tick(); } }, 1000);
+  });
+}
+function closeRunScreen(){
+  $('#run').hidden = true; document.body.classList.remove('running');
+  try { if(document.fullscreenElement) document.exitFullscreen(); } catch(e){}
 }
 
 /* ---------------- Setup UI ---------------- */
@@ -1209,8 +1971,7 @@ function renderTaskPicker(){
   $$('#taskPicker .task').forEach(b => b.onclick = () => {
     const k = b.dataset.task; if(S.settings.task===k) return;
     S.settings.task = k; if(TASKS[k].trials) S.settings.trials = TASKS[k].trials;
-    if(isCueTask(k)) Object.assign(S.settings, TASKS[k].pace || BASE_PACE);
-    refresh();
+    if(isCueTask(k)) Object.assign(S.settings, TASKS[k].pace || BASE_PACE);    refresh();
   });
 }
 function renderLevels(){
@@ -1244,13 +2005,14 @@ function bindControls(){
   $('#testVoice').onclick = () => { ensureAudio(); FORCE_SOUND = true; speak('Left. Right. Go. Stop.'); FORCE_SOUND = false; };
   $('#testChime').onclick = () => { ensureAudio(); FORCE_SOUND = true; chime(); FORCE_SOUND = false; };
   $('#startBtn').onclick = () => { save(); startRun(); };
+  $('#sheetBtn').onclick = () => { save(); printSheet(); };
 }
 function syncControls(){
   const st = S.settings;
   $$('.seg[data-key]').forEach(seg => { const v = String(st[seg.dataset.key]); $$('button', seg).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v===v))); });
   $$('input[data-key]').forEach(inp => { const v = st[inp.dataset.key]; if(inp.type==='checkbox') inp.checked = !!v; else if(document.activeElement!==inp) inp.value = v; });
   $$('[data-show]').forEach(el => el.hidden = !el.dataset.show.split(',').includes(st.task));
-  $$('[data-show-if]').forEach(el => { const [k,v] = el.dataset.showIf.split('='); el.hidden = String(st[k])!==v; });
+  $$('[data-show-if]').forEach(el => { const neg = el.dataset.showIf.includes('!='), [k,v] = el.dataset.showIf.split(neg?'!=':'='); el.hidden = neg ? String(st[k])===v : String(st[k])!==v; });
 }
 function refreshHints(){
   const st = S.settings;
@@ -1267,15 +2029,26 @@ function refreshHints(){
     : st.modality==='both' ? ' The voice reads the number or problem; on color cues it reads the word, which can conflict with the ink.' : '';
   if(!soundOn() && st.modality!=='visual') extra += ' Sound is off, so spoken cues will be shown as text.';
   $('#modalityHint').textContent = mh + extra;
+  $('#lateHint').textContent = st.late==='off'
+    ? 'Off: a cue never changes after it appears. To keep a high level hard without late changes, shorten “Cue on screen” and the gap, add distractors, or put the cue anywhere on screen.'
+    : st.task==='gonogo' ? 'On: at Levels 2–4 some GO cues turn into HOLD just after they appear. These are hard during a jump; turn them off if needed.'
+    : 'On: at Level 4 some cues are followed by a late SWITCH. Turn them off if needed.';
+  $('#themeHint').textContent = {
+    shapes:'Soft shapes drifting slowly.',
+    balls:'Sports balls fly toward the athlete from the middle of the screen (a looming effect). Sound adds a thump as each ball arrives.',
+    sports:'A stadium backdrop with a swaying crowd and the odd ball. Sound adds crowd noise. Turn the volume up for a game-day feel.',
+    animals:'Friendly animals wander across the screen. Good for younger patients. Sound adds the odd squeak.',
+    surprise:'Mostly quiet, then something unexpected crosses the screen: a dinosaur, a doughnut, a rocket… Sound adds a boing.'
+  }[st.distractTheme] + ' Ask about motion sensitivity, migraine, and concussion history first.';
   $('#trialsLabel').textContent = st.task==='recall' ? 'Lists per set' : 'Cues per set';
   const k = st.task==='recall'
-    ? [['0–9','Items recalled correctly'],['R','Show the answer on the strip'],['Space','Next phase'],['P','Pause'],['M','Sound on/off'],['H','Hide the strip'],['Esc','End set']]
+    ? [['0–9','Items recalled correctly'],['R','Show or hide the answer'],['Space','Next phase'],['P','Pause'],['M','Sound on/off'],['H','Show or hide the strip'],['Esc','End set']]
     : st.task==='rules'
-    ? [['2','Mark a rule error'],['Space / P','Pause'],['M','Sound on/off'],['H','Hide the strip'],['Esc','End set']]
-    : [['1','Correct'],['2','Error'],['3','Hesitated'],['Space / P','Pause'],['M','Sound on/off'],['H','Hide the strip'],['Esc','End set']];
+    ? [['2','Mark a rule error'],['Space / P','Pause'],['M','Sound on/off'],['H','Show or hide the strip'],['Esc','End set']]
+    : [['1','Correct'],['2','Error'],['3','Hesitated'],['Space / P','Pause'],['M','Sound on/off'],['H','Show or hide the strip'],['Esc','End set']];
   $('#keyHelp').innerHTML = k.map(([a,b]) => `<span>${a.split(' / ').map(x=>`<kbd>${x}</kbd>`).join(' ')}</span><span>${b}</span>`).join('');
 }
-function refresh(){ renderTaskPicker(); renderLevels(); syncControls(); refreshHints(); save(); }
+function refresh(){ renderTaskPicker(); renderLevels(); syncControls(); refreshHints(); refreshPlanNote(); save(); }
 
 /* ---------------- Station cards ---------------- */
 const CARDS = {
@@ -1330,30 +2103,56 @@ function bindTabs(){
 
 /* ---------------- Keys in run mode ---------------- */
 document.addEventListener('keydown', e => {
-  if(!RUN) return;
+  if(!RUN){
+    const P = PROTO.active;
+    if(P && P.wait){ if(e.key===' '){ e.preventDefault(); P.wait(true); } else if(e.key==='Escape'){ e.preventDefault(); P.stop = true; P.wait(false); } }
+    return;
+  }
   const k = e.key;
   if(k==='Escape'){ e.preventDefault(); endRun(); return; }
   if(k===' '){ e.preventDefault(); if(RUN.s.task==='recall'){ if(RUN.paused) togglePause(); else RUN.advance = true; } else togglePause(); return; }
   if(k==='p'||k==='P'){ togglePause(); return; }
   if(k==='m'||k==='M'){ toggleSound(); return; }
-  if(k==='h'||k==='H'){ $('#strip').classList.toggle('hide'); return; }
+  if(k==='h'||k==='H'){ toggleStrip(); return; }
   if(k==='f'||k==='F'){ try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); } catch(err){} return; }
-  if((k==='r'||k==='R') && RUN.s.task==='recall'){ RUN.reveal = !RUN.reveal; updateStrip(); return; }
+  if((k==='r'||k==='R') && RUN.s.task==='recall'){ RUN.reveal = !RUN.reveal; if(RUN.reveal) setStrip(false); updateStrip(); return; }
+  // Presentation clicker / arrow keys: next = error, previous = hesitation; "black screen" key = pause.
+  const clicker = RUN.s.task!=='recall';
+  if(clicker && ['PageDown','ArrowRight','ArrowDown'].includes(k)){ e.preventDefault(); scoreKey('2'); return; }
+  if(clicker && ['PageUp','ArrowLeft','ArrowUp'].includes(k)){ e.preventDefault(); scoreKey('3'); return; }
+  if(k==='.'||k==='b'||k==='B'){ togglePause(); return; }
   if(/^[0-9]$/.test(k)){ if(RUN.s.task==='recall' || ['1','2','3'].includes(k)) scoreKey(k); }
 });
 $('#stripBtns').addEventListener('click', e => {
   const b = e.target.closest('button[data-k]'); if(!b || !RUN) return;
   const k = b.dataset.k;
   if(k==='Escape') endRun(); else if(k==='p') togglePause(); else if(k===' ') RUN.advance = true;
-  else if(k==='r'){ RUN.reveal = !RUN.reveal; updateStrip(); } else if(k==='m') toggleSound(); else scoreKey(k);
+  else if(k==='r'){ RUN.reveal = !RUN.reveal; if(RUN.reveal) setStrip(false); updateStrip(); } else if(k==='m') toggleSound(); else if(k==='h') toggleStrip(); else scoreKey(k);
   b.blur();
 });
+$('#stripHandle').addEventListener('click', e => { e.stopPropagation(); setStrip(false); e.currentTarget.blur(); });
+// Tap / click scoring on the cue screen (when turned on): tap or left-click = error; right-click or long press = hesitation.
+(() => {
+  const run = $('#run'); let pressT = null, longFired = false;
+  const onScreen = e => RUN && RUN.s.clickScore==='on' && RUN.s.task!=='recall' && !e.target.closest('.strip, .strip-handle');
+  run.addEventListener('pointerdown', e => {
+    if(!onScreen(e) || e.button===2) return;
+    longFired = false; clearTimeout(pressT);
+    pressT = setTimeout(() => { longFired = true; scoreKey('3'); }, 600);
+  });
+  run.addEventListener('pointerup', e => {
+    if(!onScreen(e) || e.button===2) return;
+    clearTimeout(pressT); if(!longFired) scoreKey('2');
+  });
+  run.addEventListener('pointercancel', () => clearTimeout(pressT));
+  run.addEventListener('contextmenu', e => { if(!onScreen(e)) return; e.preventDefault(); clearTimeout(pressT); scoreKey('3'); });
+})();
 let cursorT;
 $('#run').addEventListener('mousemove', () => { const r=$('#run'); r.classList.remove('nocursor'); clearTimeout(cursorT); cursorT = setTimeout(()=>r.classList.add('nocursor'), 2500); });
 document.addEventListener('fullscreenchange', () => {});
 
 /* ---------------- Init ---------------- */
-bindTabs(); bindControls(); renderFitColors(); renderCards(); refresh();
+bindTabs(); bindControls(); bindPrev(); bindLibrary(); bindProto(); renderFitColors(); renderCards(); refresh(); renderProto(); renderLibrary();
 if('speechSynthesis' in window){ loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
 else { $('#voiceSel').innerHTML = '<option>Speech not supported in this browser</option>'; }
 if(/^https?:/.test(location.protocol)){ $('#saveCopy').href = location.href.split('#')[0]; $('#saveCopyWrap').hidden = false; }
