@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Chaos Cue Lab</title>
-<meta name="description" content="Visual and auditory decision cues for rehabilitation after ACL reconstruction: go/no-go, direction, recall under load, and a Fitlight rule caller.">
+<meta name="description" content="Visual and auditory decision cues for rehabilitation after ACL reconstruction: go/no-go, direction, recall under load, a color rule caller, and a Stroop exercise picker.">
 <style>
 :root{
   --navy:#232D4B; --navy-2:#1A2238; --orange:#E57200; --orange-ink:#B35900;
@@ -312,10 +312,15 @@ details.adv[hidden]{display:none}
           </details>
         </div>
         <div data-show="rules">
-          <div class="row"><label class="lbl">Fitlight colors in use</label><div class="colors" id="fitColors"></div></div>
+          <div class="row"><label class="lbl">Targets</label>
+            <div class="seg" data-key="rcTarget"><button data-v="cones">Colored cones</button><button data-v="lights">Reaction lights</button></div></div>
+          <div class="row"><label class="lbl">Colors in use</label><div class="colors" id="fitColors"></div></div>
+          <div class="row" id="rcAddRow"><label class="lbl" for="rcAddName">Add a color</label>
+            <input type="text" id="rcAddName" maxlength="20" placeholder="e.g. Pink" style="max-width:140px"><input type="color" id="rcAddHex" value="#9e9e9e" aria-label="Swatch color" style="width:42px;height:32px;padding:2px">
+            <button class="btn" id="rcAddBtn" type="button">Add</button></div>
           <div class="row"><label class="lbl">Bout length</label>
             <div class="seg" data-key="rcDuration" data-num><button data-v="45">45 s</button><button data-v="60">60 s</button><button data-v="90">90 s</button><button data-v="120">120 s</button></div></div>
-          <p class="hint">Run the Fitlights in their own app (random colors, your usual timing). This screen calls the rule; the moderator marks rule violations.</p>
+          <p class="hint">Spread colored cones around the athlete and tick the colors you put out (add any color that isn’t listed). This screen calls the rule; the moderator marks rule violations. Reaction lights also work: run them in their own app.</p>
         </div>
         <div data-show="stroop">
           <div class="row"><div class="field"><span>Odd / blue ink exercise</span><input type="text" data-key="exA" maxlength="24" style="width:180px"></div>
@@ -480,7 +485,7 @@ details.adv[hidden]{display:none}
       <tr><td>Go / No-Go</td><td>Response inhibition, stopping a planned movement</td><td>Swanik 2007; Grooms 2023</td></tr>
       <tr><td>Direction: Hop or Cut</td><td>Choice reaction, conflicting cues, late changes</td><td>Heidarnia 2026 (cutting); Chaput 2024; Wohl 2021</td></tr>
       <tr><td>Recall Under Load</td><td>Working memory during hopping (dual task)</td><td>Ricupito 2025; Valot 2026; Lövgren 2026; Chaaban 2022</td></tr>
-      <tr><td>Rule Caller (Fitlight)</td><td>Visuomotor reaction with changing rules and questions</td><td>J Athl Train 2023; Chmielewski 2024; Grooms 2017</td></tr>
+      <tr><td>Rule Caller</td><td>Visuomotor reaction with changing rules and questions</td><td>Reiche 2024; Chmielewski 2024; Grooms 2017</td></tr>
       <tr><td>Stroop: Quad Set or SLR</td><td>Interference control and rule switching during early-phase exercise</td><td>Knurr 2026; Emami 2024; Chaaban 2022</td></tr>
       <tr><td>Chaos options (distractors, cue position)</td><td>Visual disruption</td><td>Grooms 2018; Knurr 2026; Wohl 2021</td></tr>
     </tbody>
@@ -498,13 +503,22 @@ details.adv[hidden]{display:none}
     <li>Heidarnia E, et al. Neurocognitive training with visual perturbation improves dual-task hop performance in male athletes after anterior cruciate ligament reconstruction: a randomized controlled trial. <i>BMC Sports Sci Med Rehabil</i>. 2026. <a href="https://doi.org/10.1186/s13102-026-01932-1">doi:10.1186/s13102-026-01932-1</a></li>
     <li>Heidarnia E, et al. Eight weeks of visual perturbation training effects on unanticipated cutting lower-limb biomechanics and errors in male athletes following anterior cruciate ligament reconstruction: a randomized controlled clinical trial. <i>BMC Musculoskelet Disord</i>. 2026. <a href="https://doi.org/10.1186/s12891-026-10163-x">doi:10.1186/s12891-026-10163-x</a></li>
     <li>Knurr KA, et al. The influence of visual disruption and dual-task conditions on single-leg vertical hop performance 1 to 5 years after anterior cruciate ligament reconstruction. <i>Sports Health</i>. 2026. <a href="https://doi.org/10.1177/19417381261471425">doi:10.1177/19417381261471425</a></li>
-    <li>Lower extremity reaction time in individuals with contact versus noncontact anterior cruciate ligament injuries after reconstruction. <i>J Athl Train</i>. 2023. <a href="https://doi.org/10.4085/1062-6050-0428.22">doi:10.4085/1062-6050-0428.22</a></li>
-    <li>Lövgren, et al. A novel dual-task paradigm for return-to-sport screening after ACL injury: a pilot study. <i>Transl Sports Med</i>. 2026. <a href="https://doi.org/10.1155/tsm2/1073180">doi:10.1155/tsm2/1073180</a></li>
+    <li>Reiche E, Collins K, Genoese F, Walaszek M, Triplett A, Kuenze C, Harkey M, Baez S. Lower extremity reaction time in individuals with contact versus noncontact anterior cruciate ligament injuries after reconstruction. <i>J Athl Train</i>. 2024;59(1):66-72. <a href="https://doi.org/10.4085/1062-6050-0428.22">doi:10.4085/1062-6050-0428.22</a></li>
+    <li>Lövgren A, Strong A, Boraxbekk CJ, Markström JL. A novel dual-task paradigm for return-to-sport screening after ACL injury: a pilot study. <i>Transl Sports Med</i>. 2026. <a href="https://doi.org/10.1155/tsm2/1073180">doi:10.1155/tsm2/1073180</a></li>
     <li>Ricupito R, et al. The influence of cognitive dual tasking on the outcomes of the triple hop test following anterior cruciate ligament reconstruction. <i>Int J Sports Phys Ther</i>. 2025. <a href="https://doi.org/10.26603/001c.127511">doi:10.26603/001c.127511</a></li>
     <li>Swanik CB, Covassin T, Stearne DJ, Schatz P. The relationship between neurocognitive function and noncontact anterior cruciate ligament injuries. <i>Am J Sports Med</i>. 2007;35(6):943-948. <a href="https://doi.org/10.1177/0363546507299532">doi:10.1177/0363546507299532</a></li>
-    <li>Valot, et al. Dual-task single-leg hop performance exposes persistent asymmetry and movement deficits after anterior cruciate ligament reconstruction: a randomised crossover experimental study. <i>Transl Sports Med</i>. 2026. <a href="https://doi.org/10.1155/tsm2/5079279">doi:10.1155/tsm2/5079279</a></li>
+    <li>Valot S, Moiroux-Sahraoui A, Cerrito A, Forelli F. Dual-task single-leg hop performance exposes persistent asymmetry and movement deficits after anterior cruciate ligament reconstruction: a randomised crossover experimental study. <i>Transl Sports Med</i>. 2026. <a href="https://doi.org/10.1155/tsm2/5079279">doi:10.1155/tsm2/5079279</a></li>
     <li>Wohl TR, et al. Visual perturbation to enhance return to sport rehabilitation after anterior cruciate ligament injury: a clinical commentary. <i>Int J Sports Phys Ther</i>. 2021. <a href="https://doi.org/10.26603/001c.21251">doi:10.26603/001c.21251</a></li>
   </ol>
+  <h2>Credits and licenses</h2>
+  <ul class="refs-list">
+    <li><b>Author:</b> Christopher Kuenze, PhD, ATC, FNATA, University of Virginia. Station designs draw on the research listed above; the cited authors did not develop or endorse this tool.</li>
+    <li><b>Built with AI assistance:</b> the code and on-screen text were drafted with Claude (Anthropic) under the author’s direction; the author designed the stations, chose the evidence, and reviewed and tested the tool.</li>
+    <li><b>Color-blind friendly colors:</b> based on the Okabe-Ito palette. Okabe M, Ito K. <i>Color Universal Design (CUD): how to make figures and presentations that are friendly to colorblind people</i>. J*Fly; 2008. <a href="https://jfly.uni-koeln.de/color/">jfly.uni-koeln.de/color</a></li>
+    <li><b>Standard colors:</b> University of Virginia brand colors (orange and blue).</li>
+    <li><b>Spoken cues:</b> your browser's built-in speech voices (Web Speech API); no outside service is used.</li>
+  </ul>
+
 </section>
 
 <!-- ================= GUIDE ================= -->
@@ -528,7 +542,7 @@ details.adv[hidden]{display:none}
   <table>
     <tbody>
       <tr><td><kbd>1</kbd></td><td>Correct (Go/No-Go, Direction, and Stroop)</td></tr>
-      <tr><td><kbd>2</kbd></td><td>Error (wrong move, moved on HOLD, missed a GO, or broke the Fitlight rule)</td></tr>
+      <tr><td><kbd>2</kbd></td><td>Error (wrong move, moved on HOLD, missed a GO, or broke the rule)</td></tr>
       <tr><td><kbd>3</kbd></td><td>Hesitated (right answer, but a visible delay or a false start)</td></tr>
       <tr><td><kbd>0</kbd>–<kbd>9</kbd></td><td>Recall: number of items the athlete got right</td></tr>
       <tr><td><kbd>R</kbd></td><td>Recall: show or hide the answer on the moderator strip</td></tr>
@@ -555,7 +569,7 @@ details.adv[hidden]{display:none}
 
   <h2>Good to know</h2>
   <ul>
-    <li><b>Spoken cues have a small, variable delay</b> (usually a fraction of a second, depending on the computer). Use them for decisions, not for timing reaction speed. If you time reactions, use the Fitlights.</li>
+    <li><b>Spoken cues have a small, variable delay</b> (usually a fraction of a second, depending on the computer). Use them for decisions, not for timing reaction speed. If you time reactions, use reaction lights or the video review.</li>
     <li><b>No flashing.</b> The tool does not flash the screen. Distractors (shapes, balls coming toward the athlete, a stadium, animals, or surprises) move smoothly and can be turned off. Ask about photosensitivity, migraine, or motion sensitivity before using distractors, and remember concussion history.</li>
     <li><b>Colors.</b> Under <b>Voice and display</b>, <b>Colors</b> switches every station to color-blind friendly colors or a high-contrast black screen. Where color carries meaning, there is also a non-color cue: on Direction Level 2 the “opposite” arrow is hollow. Stroop color levels still depend on telling blue ink from green ink; for athletes who can’t, use Stroop Levels 1–2.</li>
     <li><b>Strobe glasses</b> work well with any station if you have them.</li>
@@ -623,8 +637,8 @@ const TASKS = {
             ['Ignore the voice','4 items, with spoken numbers to ignore during the hop.'],
             ['Count and reverse','5 items, count backward out loud during the hop, then recall in reverse.']],
     trials:5},
-  rules: {name:'Rule Caller (Fitlight)', blurb:'Changes the Fitlight rule while the athlete works.',
-    levels:[['Color rules','“Tap RED only.” The rule changes every 20 s.'],
+  rules: {name:'Rule Caller', blurb:'Calls a changing rule while the athlete touches colored cones.',
+    levels:[['Color rules','“Touch RED only.” The rule changes every 20 s.'],
             ['More rule types','Adds “all except” and foot rules. Changes every 12 s.'],
             ['Two-part rules + questions','Color-and-foot rules plus spoken questions. Every 8 s.'],
             ['Fast and spoken-only','Changes every 4 to 8 s, some rules by voice only, frequent questions.']],
@@ -664,7 +678,7 @@ const LEVEL_CHAOS = {1:{distract:'off',position:'center'}, 2:{distract:'off',pos
 const DEFAULTS = {task:'gonogo', level:1, modality:'both', distract:'off', position:'center',
   trials:16, isiMin:2, isiMax:4, cueSecs:1.5, assumeCorrect:true, choices:2, moveDir:'Hop', goPct:65, goMove:'hopF', goMoveLabel:'',
   recallType:'digits', moveLabel:'Triple hop', recallPacing:'manual', taskSecs:8,
-  rcDuration:60, rcColors:['Red','Green','Blue'], exA:'Quad set', exB:'SLR', stripStart:'hide', randomize:'half', late:'on', clickScore:'off',
+  rcDuration:60, rcColors:['Red','Green','Blue'], rcTarget:'cones', rcCustom:[], exA:'Quad set', exB:'SLR', stripStart:'hide', randomize:'half', late:'on', clickScore:'off',
   distractTheme:'shapes', distractSound:'off', video:'off', camId:'', access:'standard', sound:'on', voiceURI:'', rate:1, volume:1, display:'navy', athlete:''};
 
 /* ---------------- Utilities ---------------- */
@@ -1128,19 +1142,21 @@ function buildRecall(s){
   return out;
 }
 
-function rulePool(L, colors){
-  const P = [], up = c => c.toUpperCase();
-  colors.forEach(c => P.push({text:`Tap ${up(c)} only`, say:`${c} only`, chip:FIT[c]}));
-  if(!colors.length) P.push({text:'Tap every light', say:'Tap every light'});
+// Color swatch for a cone color: built-in colors, then colors the clinician added.
+function colorHex(c){ return FIT[c] || ((S.settings.rcCustom||[]).find(x => x.name===c)||{}).hex || null; }
+function rulePool(L, colors, target){
+  const P = [], up = c => c.toUpperCase(), lights = target==='lights', V = lights ? 'Tap' : 'Touch', N = lights ? 'light' : 'cone';
+  colors.forEach(c => P.push({text:`${V} ${up(c)} only`, say:`${c} only`, chip:colorHex(c)}));
+  if(!colors.length) P.push({text:`${V} every ${N}`, say:`${V} every ${N}`});
   if(L>=2){
-    if(colors.length>1) colors.forEach(c => P.push({text:`Tap every light EXCEPT ${up(c)}`, say:`Everything except ${c}`, chip:FIT[c], not:true}));
+    if(colors.length>1) colors.forEach(c => P.push({text:`${V} every ${N} EXCEPT ${up(c)}`, say:`Everything except ${c}`, chip:colorHex(c), not:true}));
     P.push({text:'LEFT foot only', say:'Left foot only'}, {text:'RIGHT foot only', say:'Right foot only'});
   }
   if(L>=3){
-    colors.forEach(c => P.push({text:`${up(c)}: left foot<br>Others: right foot`, say:`${c}, left foot. Others, right foot.`, chip:FIT[c]}));
-    P.push({text:'Say the color<br>as you tap', say:'Say the color as you tap'});
+    colors.forEach(c => P.push({text:`${up(c)}: left foot<br>Others: right foot`, say:`${c}, left foot. Others, right foot.`, chip:colorHex(c)}));
+    P.push({text:`Say the color<br>as you ${V.toLowerCase()}`, say:`Say the color as you ${V.toLowerCase()}`});
   }
-  if(L>=4){ P.push({text:'Hands only', say:'Hands only'}, {text:'Opposite foot<br>to the light’s side', say:'Opposite foot to the side of the light'}); }
+  if(L>=4){ P.push({text:'Hands only', say:'Hands only'}, {text:`Opposite foot<br>to the ${N}’s side`, say:`Opposite foot to the side of the ${N}`}); }
   return P;
 }
 function cogPrompt(){
@@ -1268,7 +1284,7 @@ const scoreName = k => ({correct:'correct', error:'error', hes:'hesitated', assu
 function runSettings(){
   const s = {...S.settings};
   if(s.task==='gonogo' && s.level===4) s.modality = 'both';
-  if(s.task==='rules') s.rcColors = s.rcColors.filter(c=>FIT[c]);
+  if(s.task==='rules') s.rcColors = s.rcColors.filter(c=>colorHex(c));
   if(s.task==='stroop'){
     s.exA = (s.exA||'').trim() || 'Quad set'; s.exB = (s.exB||'').trim() || 'SLR';
     if(s.level>=3 && s.modality==='spoken') s.modality = 'both'; // ink color has to be seen
@@ -1426,7 +1442,7 @@ async function runRecall(s){
 }
 
 async function runRules(s){
-  const L = s.level, pool = rulePool(L, s.rcColors), total = s.rcDuration*1000;
+  const L = s.level, pool = rulePool(L, s.rcColors, s.rcTarget), total = s.rcDuration*1000;
   let elapsed = 0, prev = null, n = 0;
   const intervalMs = () => L===1 ? 20000 : L===2 ? 12000 : L===3 ? 8000 : rint(4000,8000);
   const promptEvery = L===3 ? [6000,9000] : L===4 ? [3500,6000] : null;
@@ -1611,7 +1627,7 @@ function renderResults(rep){
       rep.rows.map((t,i) => `<tr><td>${t.n}</td><td>${esc(t.cond)}</td><td>${esc(t.items)}</td><td>${esc(t.answer)}</td><td><input type="number" class="rep-in" data-recalled="${i}" min="0" max="${t.total}" style="width:64px" value="${t.recalled??''}"> / ${t.total}</td><td><input type="number" class="rep-in" step="0.1" min="0" data-dist="${i}" style="width:84px" value="${t.dist??''}"></td><td>${noteIn(i)}</td></tr>`).join('')
     }</tbody></table></div>`;
   } else {
-    html += `<p class="hint">Hits and reaction times come from the Fitlight app. Pair them with these rule errors.</p><div class="tablewrap"><table><thead><tr><th>#</th><th>Started (s)</th><th>Rule</th><th>Given by</th><th>Errors</th><th>Note</th></tr></thead><tbody>${
+    html += `<p class="hint">Rule errors marked by the moderator. If you used reaction lights, pair these with the hits and reaction times from the lights’ app.</p><div class="tablewrap"><table><thead><tr><th>#</th><th>Started (s)</th><th>Rule</th><th>Given by</th><th>Errors</th><th>Note</th></tr></thead><tbody>${
       rep.rows.map((g,i) => `<tr><td>${g.n}</td><td>${g.at}</td><td>${esc(g.rule)}</td><td>${esc(g.givenBy)}</td><td><input type="number" class="rep-in" data-errors="${i}" min="0" style="width:64px" value="${g.errors}"></td><td>${noteIn(i)}</td></tr>`).join('')
     }</tbody></table></div>`;
   }
@@ -1704,7 +1720,7 @@ function describeCue(t, s){
 function csvCell(x){ x = x==null ? '' : String(x); return /[",\r\n]/.test(x) ? `"${x.replace(/"/g,'""')}"` : x; }
 // Settings worth keeping with a report (so a later visit can repeat the same test). Voice, volume and display are left out.
 const REPORT_KEYS = ['task','level','modality','distract','distractTheme','distractSound','position','trials','isiMin','isiMax','cueSecs','assumeCorrect',
-  'choices','moveDir','goPct','goMove','goMoveLabel','recallType','moveLabel','recallPacing','taskSecs','rcDuration','rcColors','exA','exB','randomize','late'];
+  'choices','moveDir','goPct','goMove','goMoveLabel','recallType','moveLabel','recallPacing','taskSecs','rcDuration','rcColors','rcTarget','rcCustom','exA','exB','randomize','late'];
 function downloadCsv(rep){
   const s = rep.settings, rows = [];
   const keep = {}; REPORT_KEYS.forEach(k => { if(s[k]!==undefined) keep[k] = s[k]; });
@@ -2203,7 +2219,7 @@ function printSessionReport(){
         ${o.reps ? repTable(r) : ''}</section>`;
     });
   }
-  h += `<p class="foot">Correct decisions count hesitations as correct. The 90% progression line is a clinical rule of thumb, not a validated cutoff. Hits and reaction times for the Fitlight station come from the Fitlight app.</p>`;
+  h += `<p class="foot">Correct decisions count hesitations as correct. The 90% progression line is a clinical rule of thumb, not a validated cutoff. For the Rule Caller, hits and reaction times (if reaction lights were used) come from the lights’ own app.</p>`;
   printDoc($('#libTitle').value.trim() || 'Chaos Cue Lab report', h, true);
 }
 function repTable(rep){
@@ -2325,8 +2341,31 @@ function renderLevels(){
   $$('#levelPicker .level').forEach(b => b.onclick = () => { const L = +b.dataset.level; S.settings.level = L; Object.assign(S.settings, LEVEL_CHAOS[L]); refresh(); });
 }
 function renderFitColors(){
-  $('#fitColors').innerHTML = Object.keys(FIT).map(c => `<label><input type="checkbox" value="${c}" ${S.settings.rcColors.includes(c)?'checked':''}><span class="sw" style="background:${FIT[c]}"></span>${c}</label>`).join('');
+  const st = S.settings; st.rcCustom = Array.isArray(st.rcCustom) ? st.rcCustom : [];
+  const all = Object.keys(FIT).concat(st.rcCustom.map(x=>x.name).filter(n=>!FIT[n]));
+  $('#fitColors').innerHTML = all.map(c => { const custom = !FIT[c];
+    return `<label><input type="checkbox" value="${esc(c)}" ${st.rcColors.includes(c)?'checked':''}><span class="sw" style="background:${esc(colorHex(c)||'#9e9e9e')}"></span>${esc(c)}${custom?`<button type="button" class="linkbtn" data-rm="${esc(c)}" aria-label="Remove ${esc(c)}" title="Remove" style="margin-left:4px;border:0;background:none;cursor:pointer;font-size:15px;line-height:1">×</button>`:''}</label>`; }).join('');
   $$('#fitColors input').forEach(cb => cb.onchange = () => { S.settings.rcColors = $$('#fitColors input:checked').map(x=>x.value); save(); });
+  $$('#fitColors [data-rm]').forEach(b => b.onclick = e => { e.preventDefault(); const n = b.dataset.rm;
+    st.rcCustom = st.rcCustom.filter(x=>x.name!==n); st.rcColors = st.rcColors.filter(x=>x!==n); save(); renderFitColors(); });
+}
+function bindColorAdd(){
+  const nameEl = $('#rcAddName'), hexEl = $('#rcAddHex'); if(!nameEl) return;
+  // If the typed name is a color the browser knows (pink, navy, lime…), preview it in the swatch picker.
+  const guess = name => { const d = document.createElement('div'); d.style.color = ''; d.style.color = name; if(!d.style.color) return null;
+    document.body.appendChild(d); const m = getComputedStyle(d).color.match(/\d+/g); d.remove(); return m ? '#'+m.slice(0,3).map(v=>(+v).toString(16).padStart(2,'0')).join('') : null; };
+  nameEl.oninput = () => { const g = guess(nameEl.value.trim().replace(/\s+/g,'')); if(g) hexEl.value = g; };
+  const add = () => {
+    let n = nameEl.value.trim().replace(/\s+/g,' '); if(!n) { nameEl.focus(); return; }
+    n = n.charAt(0).toUpperCase() + n.slice(1);
+    const st = S.settings; st.rcCustom = Array.isArray(st.rcCustom) ? st.rcCustom : [];
+    const known = Object.keys(FIT).find(k => k.toLowerCase()===n.toLowerCase());
+    if(known) n = known; else if(!st.rcCustom.some(x=>x.name.toLowerCase()===n.toLowerCase())) st.rcCustom.push({name:n, hex:hexEl.value});
+    else n = st.rcCustom.find(x=>x.name.toLowerCase()===n.toLowerCase()).name;
+    if(!st.rcColors.includes(n)) st.rcColors.push(n);
+    nameEl.value = ''; hexEl.value = '#9e9e9e'; save(); renderFitColors();
+  };
+  $('#rcAddBtn').onclick = add; nameEl.onkeydown = e => { if(e.key==='Enter'){ e.preventDefault(); add(); } };
 }
 function bindControls(){
   $$('.seg[data-key]').forEach(seg => {
@@ -2398,7 +2437,7 @@ function refreshHints(){
     : [['1','Correct'],['2','Error'],['3','Hesitated'],['Space / P','Pause'],['M','Sound on/off'],['H','Show or hide the strip'],['Esc','End set']];
   $('#keyHelp').innerHTML = k.map(([a,b]) => `<span>${a.split(' / ').map(x=>`<kbd>${x}</kbd>`).join(' ')}</span><span>${b}</span>`).join('');
 }
-function refresh(){ renderTaskPicker(); renderLevels(); syncControls(); refreshHints(); refreshPlanNote(); vidSync(); save(); }
+function refresh(){ if($('#fitColors') && !$('#fitColors').contains(document.activeElement)) renderFitColors(); renderTaskPicker(); renderLevels(); syncControls(); refreshHints(); refreshPlanNote(); vidSync(); save(); }
 
 /* ---------------- Station cards ---------------- */
 const CARDS = {
@@ -2417,11 +2456,11 @@ const CARDS = {
     score:['Press 0–9 for the number of items recalled in the correct position.','Enter hop distance in the results table, then use the dual-task cost calculator.'],
     tips:['Hop sequence mode: the athlete hops a remembered direction sequence. Score the number of correct hops.','Try words for verbal load and colors for visual load.'],
     refs:'Ricupito 2025; Valot 2026; Lövgren 2026; Chaaban 2022'},
-  rules: {purpose:'Add decisions and rule switching to a Fitlight reaction drill. The athlete has to keep updating which lights to hit and how.',
-    setup:['Run the Fitlights in their own app: random colors, your usual layout and timeout.','Tick the light colors in use so rules only name colors on the floor.','Start the Fitlight drill and this station together.'],
-    score:['Press 2 for each rule violation (wrong color, wrong foot, missed question).','Pair the rule errors with the Fitlight hits and reaction times.'],
+  rules: {purpose:'Add decisions and rule switching to a reaction drill. The athlete has to keep updating which targets to touch and how.',
+    setup:['Spread 4–8 colored cones in an arc 2–4 m around the athlete. A partner points to or calls out cones, or the athlete works through them.','Tick the cone colors in use (add any color that isn’t listed) so rules only name colors on the floor.','Reaction lights work too: run them in their own app and choose “Reaction lights” under Targets.'],
+    score:['Press 2 for each rule violation (wrong color, wrong foot, missed question).','With reaction lights, pair the rule errors with the lights’ hits and reaction times.'],
     tips:['Level 3 and up asks spoken questions mid-drill. The athlete answers out loud while moving.','Level 4 gives some rules by voice only. Watch for athletes who glance at the screen and miss them.'],
-    refs:'Lower extremity reaction time after ACLR (J Athl Train 2023); Chmielewski 2024; Grooms 2017'},
+    refs:'Reiche 2024 (lower extremity reaction time after ACLR); Chmielewski 2024; Grooms 2017'},
   stroop: {purpose:'Pair early-phase exercises with a decision. A number, a math problem, or a color word decides which exercise to do, so attention is split between the task and the knee.',
     setup:['Seated or supine with the leg out straight, facing the screen. Works for one patient or a whole room during a lecture.','Odd number or blue ink: quad set. Even number or green ink: straight leg raise (SLR). Rename the exercises in Station options to use another pair.','Level 2: say the answer out loud, then do the exercise.'],
     score:['Error: wrong exercise, or a quad set lost during the SLR (lag).','Hesitated: right exercise after a visible pause or a switch partway.'],
@@ -2502,7 +2541,7 @@ $('#run').addEventListener('mousemove', () => { const r=$('#run'); r.classList.r
 document.addEventListener('fullscreenchange', () => {});
 
 /* ---------------- Init ---------------- */
-bindTabs(); bindControls(); bindPrev(); bindLibrary(); bindProto(); bindVideo(); renderFitColors(); renderCards(); refresh(); renderProto(); renderLibrary();
+bindTabs(); bindControls(); bindPrev(); bindLibrary(); bindProto(); bindVideo(); renderFitColors(); bindColorAdd(); renderCards(); refresh(); renderProto(); renderLibrary();
 if('speechSynthesis' in window){ loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
 else { $('#voiceSel').innerHTML = '<option>Speech not supported in this browser</option>'; }
 if(/^https?:/.test(location.protocol)){ $('#saveCopy').href = location.href.split('#')[0]; $('#saveCopyWrap').hidden = false; }
