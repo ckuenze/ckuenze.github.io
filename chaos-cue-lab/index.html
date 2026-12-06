@@ -137,6 +137,8 @@ footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .run{position:fixed;inset:0;z-index:50;overflow:hidden;font-family:var(--display);
   --bg:#232D4B; --fg:#FFFFFF; --dim:rgba(255,255,255,.55); --strip:rgba(10,15,30,.78);
   background:var(--bg);color:var(--fg)}
+.run.hc{--bg:#000000; --fg:#FFFFFF; --dim:rgba(255,255,255,.8); --strip:rgba(0,0,0,.94)}
+.run.hc .cue-text,.run.hc .rulecard .l{font-weight:700}
 .run.light{--bg:#FFFFFF; --fg:#232D4B; --dim:rgba(35,45,75,.5); --strip:rgba(35,45,75,.92)}
 .run[hidden]{display:none}
 body.running{overflow:hidden}
@@ -188,6 +190,23 @@ body.running{overflow:hidden}
 #pauseVeil[hidden]{display:none}
 .strip{position:absolute;left:0;right:0;bottom:0;z-index:5;background:var(--strip);color:#fff;font-family:var(--font);font-size:max(13px,1.55vmin);display:flex;align-items:center;gap:1.2vw;padding:.9vh 1.6vw;flex-wrap:wrap}
 .strip.hide{display:none}
+.vid-h{font-size:15px;margin:14px 0 6px}
+.vid-wrap{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:14px;align-items:start}
+@media (max-width:800px){.vid-wrap{grid-template-columns:1fr}}
+.vid-main video{width:100%;border-radius:8px;background:#000;display:block}
+.mini-wrap{position:relative;overflow:hidden;border-radius:8px;border:1px solid var(--line)}
+.run.mini-screen{position:absolute;inset:auto;left:0;top:0;width:100vw;height:100vh;transform-origin:0 0;z-index:0;pointer-events:none}
+.mini-inner{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.vid-say,.vid-now{font-size:13.5px;margin-top:6px;min-height:20px}
+.vid-tl{position:relative;height:26px;background:var(--soft);border-radius:6px;margin:10px 0 6px;cursor:pointer}
+.vid-tl .tk{position:absolute;top:5px;bottom:5px;width:3px;margin-left:-1px;border-radius:2px;background:#AEB3C2}
+.vid-tl .tk.err{background:#C62839}.vid-tl .tk.hes{background:#D99A00}.vid-tl .tk.ok{background:#62BB46}
+.vid-tl .ph{position:absolute;top:0;bottom:0;width:2px;background:var(--navy);left:0;pointer-events:none}
+.vid-cues{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.vid-cues .pill{border:0;cursor:pointer;font-size:12.5px;padding:3px 9px}
+#camPreview{width:100%;max-width:360px;border-radius:8px;background:#000;margin-top:8px;display:block}
+#camPreview[hidden]{display:none}
+.rec-dot{position:absolute;left:2.4vw;top:5.5vh;font-size:1.8vmin;color:#FF5A5A;opacity:.75;z-index:3;letter-spacing:.06em}
+.rec-dot[hidden]{display:none}
 ol.proto{margin:8px 0;padding-left:22px} ol.proto li{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line)}
 ol.proto .ptxt{flex:1 1 220px;font-size:14px} .psets{font-size:13px;color:var(--muted)} .psets input{width:52px;padding:4px 6px;border:1px solid var(--line);border-radius:6px}
 .pbtns{display:flex;gap:4px} .pbtns .btn{padding:3px 8px}
@@ -356,6 +375,9 @@ details.adv[hidden]{display:none}
         <div class="row"><button class="btn small" id="testVoice">Test voice</button><button class="btn small" id="testChime">Test chime</button></div>
         <div class="row"><label class="lbl">TV display</label>
           <div class="seg" data-key="display"><button data-v="navy">Navy</button><button data-v="light">White</button></div></div>
+        <div class="row"><label class="lbl">Colors</label>
+          <div class="seg" data-key="access"><button data-v="standard">Standard</button><button data-v="cvd">Color-blind friendly</button><button data-v="contrast">High contrast</button></div></div>
+        <p class="hint" id="accessHint" style="margin-top:-4px"></p>
         <div class="row"><div class="field"><span>Athlete label (optional, e.g., initials)</span><input type="text" data-key="athlete" maxlength="16" style="width:180px"></div></div>
         <details class="adv"><summary>Advanced settings</summary>
           <div class="row"><div class="field" style="flex:1;min-width:200px"><span>Voice</span><select id="voiceSel"></select></div>
@@ -365,6 +387,19 @@ details.adv[hidden]{display:none}
             <div class="seg" data-key="stripStart"><button data-v="hide">Hidden</button><button data-v="show">Shown</button></div></div>
           <p class="hint" style="margin-top:-4px">The strip at the bottom shows the correct response, so it starts hidden. Scoring keys, taps and clickers still work. Press <kbd>H</kbd> or click the faint “Show strip” button in the corner to see it.</p>
         </details>
+      </div>
+
+      <div class="card" id="vidCard">
+        <h2>Video <span class="hint" style="font-weight:400">(optional)</span></h2>
+        <p class="hint" style="margin-top:0">Record the athlete during each set with this computer’s or tablet’s camera, then review the video next to what was on the screen.</p>
+        <div class="row"><label class="lbl">Record video</label><div class="seg" data-key="video"><button data-v="off">Off</button><button data-v="on">On</button></div></div>
+        <div data-show-if="video=on">
+          <div class="row"><label class="lbl">Camera</label><select id="camSel" style="max-width:240px"><option value="">Default camera</option></select>
+            <button class="btn small primary" id="camOn">Turn on camera</button><button class="btn small" id="camOff" hidden>Turn off camera</button></div>
+          <video id="camPreview" muted playsinline autoplay hidden></video>
+          <p class="hint" id="camMsg"></p>
+          <p class="hint">Point the camera at the athlete, not the TV: a tablet on a stand or a USB webcam works best. Video stays on this device and is gone when you close the page unless you save it. Get the patient’s consent and store files under your clinic’s rules.</p>
+        </div>
       </div>
 
       <div class="card" id="protoCard">
@@ -480,6 +515,7 @@ details.adv[hidden]{display:none}
     <li><b>After the set</b>, the report appears below the setup. Add a label (initials or a code), the date, and notes for the whole set or for any rep, and fix any score you marked by mistake. Download the report as a CSV or print it. Nothing is saved or sent anywhere unless you download it.</li>
     <li><b>Next visit</b>, load that CSV under <b>Compare with a previous test</b>. One click sets up the same test or the next level, and the new report shows the change from last time.</li>
     <li><b>Printable report.</b> Every set run on the page, plus any saved CSVs you load, is listed under <b>Printable report</b>. Tick the tests to include and click <b>Print or save as PDF</b> (choose “Save as PDF” as the printer). The report has a summary table, change-over-time graphs for any station tested two or more times, correct by condition, and, if you want, every rep.</li>
+    <li><b>Video.</b> Turn on <b>Record video</b> and the camera, and point the camera at the athlete (a tablet on a stand or a USB webcam works best). Each set is recorded. After the set, <b>Video review</b> plays it next to what was on the screen at that moment, with the correct response and the score. Click a cue to jump to just before it appeared, slow it to ½ or ¼ speed, or step frame by frame. <b>Save video with cues</b> makes one file with the screen in the corner, to review with the patient or keep. Video never leaves the device unless you save it; get consent and follow your clinic’s rules for storing it.</li>
     <li><b>Protocols.</b> To run a set battery (for example, Go/No-Go Level 2, then two sets of Direction Level 3), set up each test and click <b>Add current setup as a step</b>. Set how many sets each step gets and the rest between sets, then click <b>Run protocol</b>. Between sets the screen shows what’s next; <kbd>Space</kbd> starts early and <kbd>Esc</kbd> stops the protocol. Save the protocol as a file to reuse it or share it with another clinic.</li>
   </ol>
 
@@ -516,9 +552,10 @@ details.adv[hidden]{display:none}
   <ul>
     <li><b>Spoken cues have a small, variable delay</b> (usually a fraction of a second, depending on the computer). Use them for decisions, not for timing reaction speed. If you time reactions, use the Fitlights.</li>
     <li><b>No flashing.</b> The tool does not flash the screen. Distractors (shapes, balls coming toward the athlete, a stadium, animals, or surprises) move smoothly and can be turned off. Ask about photosensitivity, migraine, or motion sensitivity before using distractors, and remember concussion history.</li>
+    <li><b>Colors.</b> Under <b>Voice and display</b>, <b>Colors</b> switches every station to color-blind friendly colors or a high-contrast black screen. Where color carries meaning, there is also a non-color cue: on Direction Level 2 the “opposite” arrow is hollow. Stroop color levels still depend on telling blue ink from green ink; for athletes who can’t, use Stroop Levels 1–2.</li>
     <li><b>Strobe glasses</b> work well with any station if you have them.</li>
     <li><b>Works offline.</b> The whole tool is one file. Save it to your computer and it runs without internet. Voices come from your computer's operating system, so the voice list differs between computers.</li>
-    <li><b>Privacy.</b> Nothing leaves the browser. Use initials or a code, not names, for the athlete label.</li>
+    <li><b>Privacy.</b> Nothing leaves the browser. Use initials or a code, not names, for the athlete label. Recorded video stays in the page until you save it and is discarded when the page closes.</li>
   </ul>
   <p class="noprint" id="saveCopyWrap" hidden><a class="btn primary" id="saveCopy" download="chaos-cue-lab.html" href="#">Download this tool to use offline</a></p>
 </section>
@@ -537,6 +574,7 @@ details.adv[hidden]{display:none}
 <div class="run" id="run" hidden aria-live="off">
   <canvas id="distract"></canvas>
   <div class="run-top"><span id="runTitle"></span><span id="runRule"></span><span id="runProg"></span></div>
+  <span id="recDot" class="rec-dot" hidden>● REC</span>
   <div class="stage"><div id="stageInner"></div></div>
   <div class="timebar" id="timebar" style="width:0"></div>
   <div id="pauseVeil" hidden>PAUSED</div>
@@ -599,6 +637,21 @@ const BASE_PACE = {cueSecs:1.5, isiMin:2, isiMax:4};
 // Stroop colors: dark inks that stay readable on every (light) card background.
 const INK = {Blue:'#1565C0', Green:'#1B8A3A'};
 const INK_LIGHT = {Blue:'#5AA8FF', Green:'#5CD07A'}; // same colors, readable on the navy rule card
+/* Accessible colors. Color-blind friendly uses the Okabe-Ito palette (safe for red-green color blindness); high contrast
+   uses a black screen with bright, saturated cue colors. Cues whose color carries meaning also get a non-color cue
+   (the "opposite" arrow is drawn hollow). */
+const ACCESS = {
+  cvd: {map:{'#E57200':'#E69F00','#009FDF':'#56B4E9','#FDDA24':'#F0E442','#62BB46':'#009E73','#EF3F6B':'#CC79A7','#25CAD3':'#56B4E9'},
+        ink:{Blue:'#0062A8', Green:'#007A5A'}, inkLight:{Blue:'#56B4E9', Green:'#2FD3A0'}},
+  contrast: {map:{'#E57200':'#FF9F1C','#009FDF':'#3FD0FF','#FDDA24':'#FFE600','#62BB46':'#3DDC84','#EF3F6B':'#FF5CA8','#25CAD3':'#3FD0FF','#232D4B':'#FFFFFF'},
+        ink:{Blue:'#0033CC', Green:'#006B35'}, inkLight:{Blue:'#7FC0FF', Green:'#5CFF9D'}, stroopBg:'#FFFFFF'}
+};
+const acc = () => ACCESS[S.settings.access] || null;
+const accCol = c => { const a = acc(); return (a && a.map[String(c).toUpperCase()]) || c; };
+const inkCol = k => { const a = acc(); return (a && a.ink[k]) || INK[k]; };
+const inkLight = k => { const a = acc(); return (a && a.inkLight[k]) || INK_LIGHT[k]; };
+const stroopBg = v => { const a = acc(); return (a && a.stroopBg) || v.bg.c; };
+const runClass = s => 'run ' + (s.access==='contrast' ? 'hc' : s.display==='light' ? 'light' : '');
 const STROOP_BG = [{name:'yellow', c:'#FDDA24'}, {name:'white', c:'#F4F4F4'}, {name:'pink', c:'#F7B3C2'}, {name:'peach', c:'#FFC58A'}];
 const LEVEL_CHAOS = {1:{distract:'off',position:'center'}, 2:{distract:'off',position:'center'},
                      3:{distract:'low',position:'random'}, 4:{distract:'high',position:'random'}};
@@ -607,7 +660,7 @@ const DEFAULTS = {task:'gonogo', level:1, modality:'both', distract:'off', posit
   trials:16, isiMin:2, isiMax:4, cueSecs:1.5, assumeCorrect:true, choices:2, moveDir:'Hop', goPct:65,
   recallType:'digits', moveLabel:'Triple hop', recallPacing:'manual', taskSecs:8,
   rcDuration:60, rcColors:['Red','Green','Blue'], exA:'Quad set', exB:'SLR', stripStart:'hide', randomize:'half', late:'on', clickScore:'off',
-  distractTheme:'shapes', distractSound:'off', sound:'on', voiceURI:'', rate:1, volume:1, display:'navy', athlete:''};
+  distractTheme:'shapes', distractSound:'off', video:'off', camId:'', access:'standard', sound:'on', voiceURI:'', rate:1, volume:1, display:'navy', athlete:''};
 
 /* ---------------- Utilities ---------------- */
 const $ = (q, el=document) => el.querySelector(q);
@@ -686,6 +739,7 @@ function loadVoices(){
   else { const pref = VOICES.find(v=>/en-US/i.test(v.lang) && /natural|online|aria|jenny|guy|google/i.test(v.name)) || VOICES.find(v=>/en-US/i.test(v.lang)) || VOICES[0]; if(pref){ sel.value = pref.voiceURI; S.settings.voiceURI = pref.voiceURI; } }
 }
 function speak(text, rateMul=1){
+  if(text && String(text).trim()) recLog({k:'say', text:String(text).trim()});
   if(!text || !('speechSynthesis' in window) || (!soundOn() && !FORCE_SOUND)) return;
   try {
     speechSynthesis.cancel();
@@ -699,16 +753,17 @@ function hush(){ try { speechSynthesis.cancel(); } catch(e){} }
 
 /* ---------------- Visual rendering ---------------- */
 const ARROW = c => `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M8 37 H56 V15 L94 50 L56 85 V63 H8 Z" fill="${c}"/></svg>`;
-function arrowEl(dir, color, size){ return `<div class="cue-arrow" style="transform:rotate(${DIR_DEG[dir]}deg)${size?`;width:${size};height:${size}`:''}">${ARROW(color)}</div>`; }
+const ARROW_HOLLOW = c => `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M8 37 H56 V15 L94 50 L56 85 V63 H8 Z" fill="none" stroke="${c}" stroke-width="6" stroke-linejoin="round"/></svg>`;
+function arrowEl(dir, color, size, hollow){ const c = accCol(color); return `<div class="cue-arrow" style="transform:rotate(${DIR_DEG[dir]}deg)${size?`;width:${size};height:${size}`:''}">${hollow ? ARROW_HOLLOW(c) : ARROW(c)}</div>`; }
 function renderCue(v){
   if(!v) return '';
   switch(v.kind){
     case 'shape': {
       const labeled = !!v.label;
-      return `<div class="cue-shape ${v.shape} ${labeled&&v.shape==='square'?'labeled':''}" style="--c:${v.color}">${v.shape==='square'&&labeled?'<span class="x">✕</span>':''}${labeled?`<span class="lbl">${v.label}</span>`:''}</div>`;
+      return `<div class="cue-shape ${v.shape} ${labeled&&v.shape==='square'?'labeled':''}" style="--c:${accCol(v.color)}">${v.shape==='square'&&labeled?'<span class="x">✕</span>':''}${labeled?`<span class="lbl">${v.label}</span>`:''}</div>`;
     }
-    case 'arrow': return `${arrowEl(v.dir, v.color)}${v.label?`<div class="cue-label">${esc(v.label)}</div>`:''}`;
-    case 'word': return `<div class="cue-word"><div style="position:absolute;inset:0;transform:rotate(${DIR_DEG[v.dir]}deg)">${ARROW(v.color)}</div><span>${esc(v.word)}</span></div>`;
+    case 'arrow': return `${arrowEl(v.dir, v.color, null, v.opp && !!acc())}${v.label?`<div class="cue-label">${esc(v.label)}</div>`:''}`;
+    case 'word': return `<div class="cue-word"><div style="position:absolute;inset:0;transform:rotate(${DIR_DEG[v.dir]}deg)">${ARROW(accCol(v.color))}</div><span>${esc(v.word)}</span></div>`;
     case 'text': return `<div class="cue-text">${v.html||esc(v.text)}</div>${v.sub?`<div class="cue-sub">${v.sub}</div>`:''}`;
     case 'rule': return `<div class="rulecard"><div class="t">${esc(v.title)}</div>${v.chip?`<div class="chip ${v.not?'not':''}" style="background:${v.chip}"></div>`:''}${v.lines.map(l=>`<div class="l">${l}</div>`).join('')}${v.prompt?`<div class="prompt">${esc(v.prompt)}</div>`:''}</div>`;
     case 'items': {
@@ -719,7 +774,7 @@ function renderCue(v){
     case 'listen': return `<div class="listen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>Listen</div>`;
     case 'count': return `<div class="count">${v.n}</div>`;
     case 'math': return `<div class="cue-math">${esc(v.text)}</div>`;
-    case 'stroop': return `<div class="cue-stroop" style="background:${v.bg.c};color:${INK[v.ink]}">${esc(v.word)}</div>`;
+    case 'stroop': return `<div class="cue-stroop" style="background:${stroopBg(v)};color:${inkCol(v.ink)}">${esc(v.word)}</div>`;
     case 'fix': default: return `<div class="fix">+</div>`;
   }
 }
@@ -730,6 +785,7 @@ function show(v, place, caption){
   if(place === 'random'){ tx = rnum(-24,24); ty = rnum(-18,14); }
   else if(place && place.side){ const s = place.side; tx = s==='L'?-20:s==='R'?20:0; ty = s==='F'?-14:s==='B'?14:0; }
   el.style.transform = (tx||ty) ? `translate(${tx}vw, ${ty}vh)` : '';
+  recLog({k:'show', v, caption, html: el.innerHTML, tf: el.style.transform, idx: RUN ? RUN.idx : -1});
 }
 const showFix = () => show(RUN && RUN.s.modality==='spoken' && soundOn() && RUN.s.task!=='recall' ? {kind:'listen'} : {kind:'fix'});
 
@@ -764,7 +820,7 @@ function startDistract(level){
   // Shapes: the original slow drift.
   if(theme==='shapes'){
     const n = hi ? 24 : 10, sp = (hi ? 1.25 : 0.55) * dpr, m = M();
-    const cols = [C.orange, C.cyan, C.yellow, C.teal, C.magenta, '#FFFFFF'];
+    const cols = [C.orange, C.cyan, C.yellow, C.teal, C.magenta, '#FFFFFF'].map(accCol);
     items = Array.from({length:n}, () => ({x:Math.random()*W(), y:Math.random()*H(), r:(0.025+Math.random()*0.06)*m,
       vx:(Math.random()-.5)*2*sp, vy:(Math.random()-.5)*2*sp, c:pick(cols), k:pick(['c','s','b']), a:Math.random()*6, va:(Math.random()-.5)*0.02}));
   }
@@ -972,7 +1028,7 @@ function buildDirection(s){
       t.visual = {kind:'arrow', dir:d, color:C.orange, label:DIR_NAME[d].toUpperCase()}; t.say = DIR_NAME[d]; t.expected = d; t.cond='Follow';
     } else if(L===2){
       const f = followSeq[i];
-      t.visual = {kind:'arrow', dir:d, color: f?C.orange:C.cyan};
+      t.visual = {kind:'arrow', dir:d, color: f?C.orange:C.cyan, opp:!f};
       t.say = f ? DIR_NAME[d] : 'Opposite, '+DIR_NAME[d].toLowerCase();
       t.expected = f ? d : OPP[d]; t.cond = f?'Follow':'Opposite';
     } else {
@@ -1097,7 +1153,7 @@ function introRule(s){
   if(s.task==='direction'){
     const mv = s.moveDir.toLowerCase();
     if(L===1) return {title:`${s.moveDir} the way it says`, lines:[sp?'Listen for the direction':'Follow the arrow'], say:`${cap(mv)} the way the cue says.`, short:'Follow the cue'};
-    if(L===2) return {title:`${s.moveDir}: follow or opposite`, lines: sp?['“Left” = go left','“Opposite, left” = go right']:['<span style="color:#E57200">Orange</span> arrow: follow it','<span style="color:#009FDF">Blue</span> arrow: go the opposite way'], say: sp?'Left means go left. Opposite left means go right.':'Orange arrow, follow it. Blue arrow, go the opposite way.', short: sp?'“Opposite” = go the other way':'Orange = follow · Blue = opposite'};
+    if(L===2) return {title:`${s.moveDir}: follow or opposite`, lines: sp?['“Left” = go left','“Opposite, left” = go right']:(acc() ? [`Solid <span style="color:${accCol(C.orange)}">orange</span> arrow: follow it`,`Hollow <span style="color:${accCol(C.cyan)}">blue</span> arrow: go the opposite way`] : ['<span style="color:#E57200">Orange</span> arrow: follow it','<span style="color:#009FDF">Blue</span> arrow: go the opposite way']), say: sp?'Left means go left. Opposite left means go right.':(acc() ? 'Solid orange arrow, follow it. Hollow blue arrow, go the opposite way.' : 'Orange arrow, follow it. Blue arrow, go the opposite way.'), short: sp?'“Opposite” = go the other way':(acc() ? 'Solid orange = follow · Hollow blue = opposite' : 'Orange = follow · Blue = opposite')};
     if(both) return {title:`${s.moveDir}: listen`, lines:['Follow the VOICE','Ignore the arrow', L===4&&s.late!=='off'?'A SWITCH cue overrides':''].filter(Boolean), say:'Follow the voice. Ignore the arrow.'+(L===4&&s.late!=='off'?' If you hear switch, change direction.':''), short:'Follow the VOICE · ignore the arrow'};
     if(sp) return {title:`${s.moveDir}: last word`, lines:['You will hear two words','Follow the LAST word', L===4&&s.late!=='off'?'A SWITCH cue overrides':''].filter(Boolean), say:'You will hear two words. Follow the last word.', short:'Follow the LAST word'};
     return {title:`${s.moveDir}: read it`, lines:['Follow the WORD','Ignore the arrow', L===4&&s.late!=='off'?'A SWITCH cue overrides':''].filter(Boolean), say:'Follow the word. Ignore the arrow.', short:'Follow the WORD · ignore the arrow'};
@@ -1108,7 +1164,7 @@ function introRule(s){
   }
   if(s.task==='stroop'){
     const A = esc(s.exA), B = esc(s.exB);
-    const ink = c => `<span style="color:${INK_LIGHT[c]};font-weight:700">${c} ink</span>`;
+    const ink = c => `<span style="color:${inkLight(c)};font-weight:700">${c} ink</span>`;
     const num = [`Odd: <b>${A}</b>`, `Even: <b>${B}</b>`];
     const col = [`${ink('Blue')}: <b>${A}</b>`, `${ink('Green')}: <b>${B}</b>`];
     if(L===1) return {title:'Odd or even', lines:num, say:`Odd number, ${s.exA}. Even number, ${s.exB}.`, short:`Odd = ${A} · Even = ${B}`};
@@ -1250,10 +1306,11 @@ async function startRun(opts){
   const planned = takePlan(s);
   ensureAudio(); speak(' ');
   RUN = {s, planned, paused:false, cancel:false, idx:-1, trials:[], segs:[], started:new Date(), advance:false, reveal:false, done:false, protocol:opts.protocol||''};
-  const ov = $('#run'); ov.className = 'run ' + (s.display==='light'?'light':''); ov.hidden = false; document.body.classList.add('running');
+  const ov = $('#run'); ov.className = runClass(s); ov.hidden = false; document.body.classList.add('running');
   $('#runTitle').textContent = TASKS[s.task].name + ' · Level ' + s.level + (opts.progress ? ' · ' + opts.progress : '');
   setRule(''); setTop(''); $('#timebar').style.width='0'; $('#pauseVeil').hidden = true; setStrip(s.stripStart==='hide');
   try { if(document.documentElement.requestFullscreen && !document.fullscreenElement) await document.documentElement.requestFullscreen(); } catch(e){}
+  RUN.rec = await startRecording();
   startDistract(s.task==='recall' ? 'off' : s.distract);
   updateStrip(); showFix();
   try {
@@ -1391,7 +1448,7 @@ function scoreKey(k){
   if(!RUN) return;
   const s = RUN.s;
   if(s.task==='rules'){
-    if((k==='2'||k==='3') && RUN.seg){ RUN.seg.errors++; flash('Error marked'); updateStrip(); }
+    if((k==='2'||k==='3') && RUN.seg){ RUN.seg.errors++; flash('Error marked'); updateStrip(); recLog({k:'mark', idx:-1, score:'error'}); }
     return;
   }
   if(s.task==='recall'){
@@ -1402,7 +1459,7 @@ function scoreKey(k){
   }
   const t = RUN.trials[RUN.idx]; if(!t) return;
   t.score = k==='1' ? 'correct' : k==='2' ? 'error' : k==='3' ? 'hes' : t.score;
-  flash(`Cue ${t.n}: ${scoreName(t.score)}`); updateStrip();
+  flash(`Cue ${t.n}: ${scoreName(t.score)}`); updateStrip(); recLog({k:'mark', idx:RUN.idx, score:t.score});
 }
 
 function toggleSound(){
@@ -1425,8 +1482,10 @@ function finishRun(){
   }
   R.ended = new Date();
   R.presented = R.s.task==='rules' ? R.segs.length : Math.max(0, R.idx+1);
+  const recP = R.rec ? stopRecording(R.rec) : null;
   if(!PROTO.active) closeRunScreen();
   RUN = null; S.last = makeReport(R); if(R.protocol) S.last.protocol = R.protocol;
+  if(recP){ const rep = S.last; rep.video = {pending:true}; recP.then(v => { if(v) rep.video = v; else delete rep.video; if(S.shown===rep) renderVideo(rep); renderLibrary(); }); }
   addReport(S.last, 'session'); renderResults(S.last); renderLibrary();
 }
 
@@ -1528,7 +1587,7 @@ function renderResults(rep){
       <div class="field"><span>Test date</span><input type="date" id="repDate" value="${esc(rep.date)}"></div>
     </div>
     <div class="field" style="margin:6px 0 12px"><span>Notes for this test</span><textarea id="repNotes" rows="2" class="rep-in" style="width:100%" placeholder="e.g., weeks since surgery, brace, pain, movement quality, fatigue">${esc(rep.notes)}</textarea></div>
-    <div id="repStats"></div>`;
+    <div id="repStats"></div><div id="vidBox"></div>`;
   const noteIn = i => `<input type="text" class="rep-in rep-note" data-note="${i}" value="${esc(rep.rows[i].note||'')}" placeholder="Note">`;
   if(isCueTask(rep.task)){
     html += `<div class="tablewrap"><table><thead><tr><th>#</th><th>Condition</th><th>Cue</th><th>Correct response</th><th>Score</th><th>Note</th></tr></thead><tbody>${
@@ -1565,6 +1624,7 @@ function renderResults(rep){
   $('#runAgain').onclick = () => startRun();
   const calc = () => { const a=parseFloat($('#dtSingle').value), b=parseFloat($('#dtDual').value); $('#dtOut').textContent = (a>0 && !isNaN(b)) ? (((a-b)/a)*100).toFixed(1)+'%' : '–'; };
   $('#dtSingle').oninput = calc; $('#dtDual').oninput = calc;
+  S.shown = rep; renderVideo(rep);
   box.scrollIntoView({behavior:'smooth', block:'start'}); box.focus({preventScroll:true});
 }
 
@@ -1725,6 +1785,277 @@ function bindPrev(){
   };
 }
 
+/* ---------------- Video: record the athlete, then review it next to what was on the screen ----------------
+   Nothing is uploaded. Videos live in this page's memory until downloaded; closing the page discards them. */
+const VID = {stream:null};
+const pickMime = () => ['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm']
+  .find(m => window.MediaRecorder && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) || '';
+const vidExt = mime => /mp4/.test(mime) ? 'mp4' : 'webm';
+const canVideo = () => !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
+function camMsg(t){ const el = $('#camMsg'); if(el) el.textContent = t; }
+async function startCamera(){
+  if(!canVideo()){ camMsg('This browser can’t record video. Try Chrome, Edge, or Safari on a recent tablet.'); return null; }
+  if(VID.stream && VID.stream.active) return VID.stream;
+  const id = S.settings.camId;
+  try {
+    VID.stream = await navigator.mediaDevices.getUserMedia({audio:false, video:{...(id?{deviceId:{exact:id}}:{}), width:{ideal:1280}, height:{ideal:720}, frameRate:{ideal:30}}});
+  } catch(e){
+    try { VID.stream = id ? await navigator.mediaDevices.getUserMedia({audio:false, video:true}) : null; } catch(e2){}
+    if(!VID.stream){ camMsg(e && e.name==='NotAllowedError' ? 'Camera permission was blocked. Allow the camera for this page in the browser’s address bar, then try again.' : 'No camera found, or another app is using it.'); return null; }
+  }
+  const pv = $('#camPreview'); if(pv){ pv.srcObject = VID.stream; pv.hidden = false; try { await pv.play(); } catch(e){} }
+  await listCameras(); camMsg('Camera on. Frame the athlete’s whole body, including the landing area.'); syncCamButtons();
+  return VID.stream;
+}
+function stopCamera(){
+  if(VID.stream){ VID.stream.getTracks().forEach(t => t.stop()); VID.stream = null; }
+  const pv = $('#camPreview'); if(pv){ pv.srcObject = null; pv.hidden = true; }
+  syncCamButtons();
+}
+async function listCameras(){
+  const sel = $('#camSel'); if(!sel || !navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+  const cams = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind==='videoinput');
+  const cur = VID.stream && VID.stream.getVideoTracks()[0] && VID.stream.getVideoTracks()[0].getSettings().deviceId;
+  sel.innerHTML = cams.map((c,i) => `<option value="${esc(c.deviceId)}">${esc(c.label || 'Camera '+(i+1))}</option>`).join('') || '<option value="">Default camera</option>';
+  sel.value = cur || S.settings.camId || (cams[0] && cams[0].deviceId) || '';
+}
+function syncCamButtons(){
+  const on = !!(VID.stream && VID.stream.active);
+  if($('#camOn')) $('#camOn').hidden = on; if($('#camOff')) $('#camOff').hidden = !on;
+}
+function bindVideo(){
+  $('#camOn').onclick = startCamera;
+  $('#camOff').onclick = () => { stopCamera(); camMsg('Camera off.'); };
+  $('#camSel').onchange = async e => { S.settings.camId = e.target.value; save(); if(VID.stream){ stopCamera(); await startCamera(); } };
+  if(!canVideo()) camMsg('This browser can’t record video. Try Chrome, Edge, or Safari on a recent tablet.');
+  syncCamButtons();
+  addEventListener('beforeunload', e => { if(S.reports.some(x => x.rep.video && x.rep.video.url && !x.rep.video.saved)){ e.preventDefault(); e.returnValue = ''; } });
+}
+function vidSync(){ if(S.settings.video!=='on' && VID.stream) stopCamera(); }
+
+// During a set
+const recNow = () => RUN && RUN.rec ? Math.round(performance.now() - RUN.rec.t0) : 0;
+function recLog(e){ if(RUN && RUN.rec) RUN.rec.log.push({t:recNow(), ...e}); }
+async function startRecording(){
+  if(S.settings.video!=='on') return null;
+  const stream = await startCamera(); if(!stream){ flash('Camera not available: recording is off for this set'); return null; }
+  const mime = pickMime();
+  let mr; try { mr = new MediaRecorder(stream, mime ? {mimeType:mime, videoBitsPerSecond:4e6} : {}); } catch(e){ try { mr = new MediaRecorder(stream); } catch(e2){ return null; } }
+  const rec = {mr, chunks:[], log:[], mime: mr.mimeType || mime || 'video/webm', screen:[innerWidth, innerHeight], display:S.settings.display, access:S.settings.access, t0:performance.now()};
+  mr.ondataavailable = e => { if(e.data && e.data.size) rec.chunks.push(e.data); };
+  mr.start(1000); rec.t0 = performance.now();
+  $('#recDot').hidden = false;
+  return rec;
+}
+function stopRecording(rec){
+  $('#recDot').hidden = true;
+  return new Promise(res => {
+    const dur = performance.now() - rec.t0;
+    rec.mr.onstop = () => {
+      const blob = new Blob(rec.chunks, {type: rec.mime.split(';')[0]});
+      res({blob, url:URL.createObjectURL(blob), mime:rec.mime, log:rec.log, dur, screen:rec.screen, display:rec.display, access:rec.access, saved:false});
+    };
+    try { rec.mr.stop(); } catch(e){ res(null); }
+  });
+}
+
+// Review
+const SCORE_CLS = {correct:'ok', assumed:'ok', error:'err', hes:'hes', '':'na'};
+const fmtT = ms => { const s = Math.max(0, ms/1000); return `${Math.floor(s/60)}:${(s%60).toFixed(1).padStart(4,'0')}`; };
+function cueOnsets(v){ const on = {}; v.log.forEach(e => { if(e.k==='show' && e.idx>=0 && on[e.idx]==null && !['fix','listen','count','rule'].includes(e.v && e.v.kind)) on[e.idx] = e.t; }); return on; }
+function vidState(v, ms){
+  let show = null, say = null, mark = null;
+  for(const e of v.log){ if(e.t > ms) break; if(e.k==='show') show = e; else if(e.k==='say') say = e; else if(e.k==='mark') mark = e; }
+  return {show, say: say && ms - say.t < 2500 ? say : null, mark: mark && ms - mark.t < 1200 ? mark : null};
+}
+function cueInfo(rep, idx){
+  const r = rep.rows[idx]; if(!r || idx<0) return '';
+  if(isCueTask(rep.task)) return `Cue ${r.n} of ${rep.rows.length} · Correct: <b>${esc(r.answer)}</b> · Scored: <span class="pill ${SCORE_CLS[r.score]||'na'}">${esc(scoreName(r.score)||'not scored')}</span>`;
+  if(rep.task==='recall') return `List ${r.n} of ${rep.rows.length} · Answer: <b>${esc(r.answer)}</b> · Recalled: ${r.recalled??'–'} / ${r.total}`;
+  return '';
+}
+function renderVideo(rep){
+  const box = $('#vidBox'); if(!box) return;
+  const v = rep.video;
+  if(!v){ box.innerHTML = ''; return; }
+  if(v.pending){ box.innerHTML = `<h3 class="vid-h">Video review</h3><p class="hint">Preparing the video…</p>`; return; }
+  const on = cueOnsets(v), cues = Object.keys(on).map(Number).sort((a,b)=>a-b);
+  const dur = v.dur;
+  box.innerHTML = `<h3 class="vid-h">Video review</h3>
+    <div class="vid-wrap">
+      <div class="vid-main"><video id="vidPlayer" playsinline controls preload="auto" src="${v.url}"></video></div>
+      <div class="vid-side">
+        <div class="hint" style="margin:0 0 4px">On the screen at this moment</div>
+        <div class="mini-wrap" id="miniWrap"><div class="${runClass(v)} mini-screen" id="miniScreen" aria-hidden="true"><div class="stage"><div class="mini-inner" id="miniInner"></div></div></div></div>
+        <div id="vidSay" class="vid-say"></div>
+        <div id="vidNow" class="vid-now"></div>
+      </div>
+    </div>
+    <div class="vid-tl" id="vidTl" title="Click to jump">${cues.map(i => { const r = rep.rows[i]; return `<i class="tk ${SCORE_CLS[r ? r.score : '']||'na'}" style="left:${(100*on[i]/dur).toFixed(2)}%"></i>`; }).join('')}<b class="ph" id="vidPh"></b></div>
+    <div class="row vid-ctl">
+      <span class="seg"><button data-rate="1" aria-pressed="true">1×</button><button data-rate="0.5">½×</button><button data-rate="0.25">¼×</button></span>
+      <button class="btn small" id="vidPrevCue" title="Previous cue">⏮ Cue</button><button class="btn small" id="vidBack" title="Back one frame">◀ Frame</button><button class="btn small" id="vidFwd" title="Forward one frame">Frame ▶</button><button class="btn small" id="vidNextCue" title="Next cue">Cue ⏭</button>
+      <span id="vidClock" class="hint" style="margin:0"></span>
+    </div>
+    ${cues.length ? `<div class="vid-cues">${cues.map(i => { const r = rep.rows[i]; return `<button class="pill ${SCORE_CLS[r ? r.score : '']||'na'}" data-cue="${i}" title="${esc(r ? (r.cue||r.items||'') : '')}">${r ? r.n : i+1} · ${fmtT(on[i])}</button>`; }).join('')}</div>
+      <p class="hint" style="margin-top:4px">Click a cue to jump to just before it appeared. Colors follow the scores above (red error, amber hesitation), so corrections show here too.</p>` : ''}
+    <div class="row" style="margin-top:10px"><button class="btn primary" id="vidExport">Save video with cues</button><button class="btn" id="vidRaw">Download camera video only</button><button class="btn" id="vidDel">Delete video</button><span class="hint" id="vidMsg" style="margin:0"></span></div>
+    <p class="hint">“Save video with cues” plays the set through once (it takes as long as the set) and saves one ${vidExt(v.mime).toUpperCase()} file with the screen in the corner. Video stays on this device: it is gone when you close the page unless you save it. Store patient video under your clinic’s rules.</p>`;
+  const P = $('#vidPlayer'), inner = $('#miniInner'), wrap = $('#miniWrap'), ms = $('#miniScreen');
+  let lastShow = null;
+  const fitMini = () => { const k = wrap.clientWidth / innerWidth; wrap.style.height = (innerHeight*k) + 'px'; ms.style.transform = `scale(${k})`; };
+  fitMini(); addEventListener('resize', fitMini);
+  const update = () => {
+    const t = P.currentTime*1000 + (v.off||0), st = vidState(v, t);
+    if(st.show !== lastShow){ lastShow = st.show; inner.innerHTML = st.show ? st.show.html : ''; inner.style.transform = st.show ? (st.show.tf||'') : ''; }
+    $('#vidSay').innerHTML = st.say ? `Spoken: “${esc(st.say.text)}”` : '&nbsp;';
+    const idx = st.show ? st.show.idx : -1;
+    $('#vidNow').innerHTML = (cueInfo(rep, idx) || '&nbsp;') + (st.mark ? ` <span class="pill ${SCORE_CLS[st.mark.score]||'na'}">Marked: ${esc(scoreName(st.mark.score)||st.mark.score)}</span>` : '');
+    $('#vidPh').style.left = Math.min(100, 100*t/dur) + '%';
+    $('#vidClock').textContent = `${fmtT(t)} / ${fmtT(dur)}`;
+  };
+  let raf = 0; const loop = () => { update(); if(!P.paused && !P.ended) raf = requestAnimationFrame(loop); };
+  P.onplay = () => { cancelAnimationFrame(raf); loop(); };
+  P.onseeked = P.ontimeupdate = update; P.onpause = update;
+  fixDuration(P).then(() => { v.off = vidOffset(v, P); update(); });
+  const seek = ms => { P.currentTime = Math.max(0, Math.min(dur, ms) - (v.off||0))/1000; update(); };
+  $('#vidTl').onclick = e => { const r = $('#vidTl').getBoundingClientRect(); seek(dur * (e.clientX - r.left) / r.width); };
+  $$('[data-cue]', box).forEach(b => b.onclick = () => seek(on[+b.dataset.cue] - 500));
+  $$('[data-rate]', box).forEach(b => b.onclick = () => { P.playbackRate = +b.dataset.rate; $$('[data-rate]', box).forEach(x => x.setAttribute('aria-pressed', x===b)); });
+  const step = d => { P.pause(); seek(P.currentTime*1000 + (v.off||0) + d*1000/30); };
+  $('#vidBack').onclick = () => step(-1); $('#vidFwd').onclick = () => step(1);
+  const jump = dir => { const t = P.currentTime*1000 + (v.off||0); const list = cues.map(i => on[i]-500); const n = dir>0 ? list.find(x => x > t+50) : [...list].reverse().find(x => x < t-300); if(n!=null) seek(n); };
+  $('#vidPrevCue').onclick = () => jump(-1); $('#vidNextCue').onclick = () => jump(1);
+  $('#vidRaw').onclick = () => { downloadBlob(v.blob, `${vidBase(rep)}-camera.${vidExt(v.mime)}`); v.saved = true; };
+  $('#vidExport').onclick = () => exportComposite(rep);
+  $('#vidDel').onclick = () => { if(!confirm('Delete this video? This can’t be undone unless you saved a copy.')) return; URL.revokeObjectURL(v.url); delete rep.video; renderVideo(rep); renderLibrary(); };
+}
+// How far the log clock runs ahead of the video (recording starts on the camera's first frame).
+function vidOffset(v, P){ const d = P.duration; if(!isFinite(d) || !d) return 0; const off = v.dur - d*1000; return off > 0 && off < 2000 ? off : 0; }
+// Chrome's recorded WebM files often report no duration until the end has been read; this makes seeking work.
+function fixDuration(P){
+  return new Promise(res => {
+    const go = () => {
+      if(P.duration !== Infinity && !isNaN(P.duration)) return res();
+      const back = () => { P.removeEventListener('timeupdate', back); P.currentTime = 0; res(); };
+      P.addEventListener('timeupdate', back); P.currentTime = 1e7;
+    };
+    if(P.readyState >= 1) go(); else P.addEventListener('loadedmetadata', go, {once:true});
+    setTimeout(res, 4000);
+  });
+}
+const vidBase = rep => { const tag = (rep.label||'').replace(/[^\w-]/g,''); return `chaos-cue-${rep.task}-L${rep.level}${tag?'-'+tag:''}-${rep.date||todayISO()}`; };
+function downloadBlob(blob, name){
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+}
+
+// "Save video with cues": replays the recording once into a canvas with the screen drawn in the corner, and records that.
+async function exportComposite(rep){
+  const v = rep.video, btn = $('#vidExport'), msg = $('#vidMsg');
+  if(VID.exporting){ VID.exporting.cancel = true; return; }
+  const mime = pickMime();
+  const src = document.createElement('video'); src.src = v.url; src.muted = true; src.playsInline = true;
+  src.style.cssText = 'position:fixed;left:-10px;top:-10px;width:2px;height:2px;opacity:0;pointer-events:none';
+  document.body.appendChild(src);
+  await new Promise(r => { if(src.readyState>=1) r(); else src.addEventListener('loadedmetadata', r, {once:true}); });
+  await fixDuration(src); if(v.off==null) v.off = vidOffset(v, src);
+  const W = src.videoWidth || 1280, H = src.videoHeight || 720;
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const ctx = cv.getContext('2d');
+  if(!cv.captureStream){ msg.textContent = 'This browser can’t save a combined video. Use “Download camera video only”.'; src.remove(); return; }
+  const out = cv.captureStream(30); let mr;
+  try { mr = new MediaRecorder(out, mime ? {mimeType:mime, videoBitsPerSecond:6e6} : {}); } catch(e){ mr = new MediaRecorder(out); }
+  const chunks = []; mr.ondataavailable = e => { if(e.data && e.data.size) chunks.push(e.data); };
+  const job = VID.exporting = {cancel:false};
+  btn.textContent = 'Cancel saving';
+  const draw = () => {
+    ctx.drawImage(src, 0, 0, W, H);
+    drawOverlay(ctx, W, H, rep, src.currentTime*1000 + (v.off||0));
+    msg.textContent = `Saving… ${Math.min(99, Math.round(100*src.currentTime/src.duration))}%`;
+  };
+  const useVfc = 'requestVideoFrameCallback' in HTMLVideoElement.prototype;
+  const tickF = () => { if(job.cancel || src.ended) return; draw(); useVfc ? src.requestVideoFrameCallback(tickF) : requestAnimationFrame(tickF); };
+  const finished = new Promise(r => { src.onended = r; const iv = setInterval(() => { if(job.cancel){ clearInterval(iv); r(); } else if(src.ended) clearInterval(iv); }, 200); });
+  mr.start(1000); src.currentTime = 0;
+  try { await src.play(); } catch(e){ msg.textContent = 'Could not play the video to save it.'; }
+  tickF();
+  await finished; draw();
+  await new Promise(r => { mr.onstop = r; mr.stop(); });
+  src.remove(); out.getTracks().forEach(t => t.stop()); VID.exporting = null; btn.textContent = 'Save video with cues';
+  if(job.cancel){ msg.textContent = 'Saving cancelled.'; return; }
+  const type = (mr.mimeType || mime || 'video/webm').split(';')[0];
+  downloadBlob(new Blob(chunks, {type}), `${vidBase(rep)}-with-cues.${vidExt(type)}`); v.saved = true;
+  msg.textContent = 'Saved to your Downloads folder.';
+}
+// Draws the screen panel, cue info, time, and score marks onto one video frame.
+function drawOverlay(ctx, W, H, rep, ms){
+  const v = rep.video, st = vidState(v, ms), light = v.display==='light';
+  const [sw, sh] = v.screen, pw = Math.round(W*0.34), ph = Math.round(pw*sh/sw), x0 = W - pw - Math.round(W*0.02), y0 = Math.round(H*0.03);
+  const hc = v.access==='contrast', bg = hc ? '#000000' : light ? '#FFFFFF' : '#232D4B', fg = light && !hc ? '#232D4B' : '#FFFFFF', U = Math.min(pw, ph)/100;
+  ctx.save();
+  ctx.fillStyle = bg; ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = Math.max(2, W/400);
+  rr(ctx, x0, y0, pw, ph, U*3); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.rect(x0, y0, pw, ph); ctx.clip();
+  ctx.translate(x0 + pw/2, y0 + ph/2);
+  if(st.show && st.show.v) drawCue(ctx, st.show.v, U, fg, bg, pw*0.92, st.show.caption);
+  ctx.restore();
+  // Labels under the panel
+  const fs = Math.round(H/34), lines = [];
+  const r = st.show && st.show.idx>=0 ? rep.rows[st.show.idx] : null;
+  if(r && isCueTask(rep.task)) lines.push([`Cue ${r.n}/${rep.rows.length} · Correct: ${r.answer}`, '#fff'], [`Scored: ${scoreName(r.score)||'not scored'}`, r.score==='error' ? '#FF6B6B' : r.score==='hes' ? '#FFC94D' : '#9BE58A']);
+  else if(r && rep.task==='recall') lines.push([`List ${r.n} · Answer: ${r.answer}`, '#fff']);
+  if(st.say) lines.push([`Spoken: “${st.say.text}”`, '#fff']);
+  ctx.save(); ctx.font = `600 ${fs}px "Segoe UI",system-ui,Arial,sans-serif`; ctx.textBaseline = 'top';
+  let y = y0 + ph + fs*0.5;
+  lines.forEach(([t, c]) => { const tw = Math.min(pw, ctx.measureText(t).width); ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(x0 + pw - tw - fs*0.6, y - fs*0.15, tw + fs*0.6, fs*1.3); ctx.fillStyle = c; ctx.textAlign = 'right'; ctx.fillText(t, x0 + pw - fs*0.3, y, pw); y += fs*1.4; });
+  // Title and time, top left
+  ctx.textAlign = 'left'; const title = `${reportTitle(rep)}${rep.label?' · '+rep.label:''} · ${fmtT(ms)}`;
+  ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(W*0.02 - fs*0.3, H*0.03 - fs*0.15, ctx.measureText(title).width + fs*0.6, fs*1.3);
+  ctx.fillStyle = '#fff'; ctx.fillText(title, W*0.02, H*0.03);
+  // A moderator mark flashes bottom left for a moment
+  if(st.mark){
+    const lab = (scoreName(st.mark.score)||'Marked').toUpperCase(), big = Math.round(H/14); ctx.font = `800 ${big}px "Segoe UI",system-ui,Arial,sans-serif`;
+    ctx.fillStyle = st.mark.score==='hes' ? 'rgba(230,160,0,.9)' : st.mark.score==='error' ? 'rgba(200,30,50,.9)' : 'rgba(40,140,60,.9)';
+    const tw = ctx.measureText(lab).width; rr(ctx, W*0.02, H - big*2, tw + big*0.8, big*1.4, big*0.25); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.fillText(lab, W*0.02 + big*0.4, H - big*1.8);
+  }
+  ctx.restore();
+}
+function rr(ctx, x, y, w, h, r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+const ARROW_PATH = 'M8 37 H56 V15 L94 50 L56 85 V63 H8 Z';
+function drawArrow(ctx, dir, color, size, hollow){ ctx.save(); ctx.rotate((DIR_DEG[dir]||0)*Math.PI/180); ctx.scale(size/100, size/100); ctx.translate(-50,-50); if(hollow){ ctx.strokeStyle = color; ctx.lineWidth = 6; ctx.lineJoin = 'round'; ctx.stroke(new Path2D(ARROW_PATH)); } else { ctx.fillStyle = color; ctx.fill(new Path2D(ARROW_PATH)); } ctx.restore(); }
+const accFor = () => acc();
+const accColFor = (c, fg) => c==='var(--fg)' ? fg : accCol(c);
+const stripTags = h => String(h||'').replace(/<[^>]+>/g,'').replace(/&nbsp;/g,' ').replace(/&amp;/g,'&');
+function fitText(ctx, text, size, maxW, weight){ let s = size; do { ctx.font = `${weight||600} ${s}px "Segoe UI",system-ui,Arial,sans-serif`; s *= 0.92; } while(ctx.measureText(text).width > maxW && s > 6); }
+function drawCue(ctx, v, U, fg, bg, maxW, caption){
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const text = (t, size, y, color, weight) => { fitText(ctx, t, size, maxW, weight); ctx.fillStyle = color || fg; ctx.fillText(t, 0, y||0); };
+  const capY = caption ? -6*U : 0; if(caption){ ctx.save(); ctx.translate(0, capY); }
+  switch(v.kind){
+    case 'shape': {
+      const s = 44*U, col = accCol(v.color); ctx.fillStyle = col; ctx.strokeStyle = col;
+      if(v.shape==='circle'){ ctx.beginPath(); ctx.arc(0,0,s/2,0,Math.PI*2); ctx.fill(); }
+      else if(v.label){ ctx.lineWidth = 2.2*U; ctx.setLineDash([4*U, 3*U]); rr(ctx, -s/2, -s/2, s, s, 3*U); ctx.stroke(); ctx.setLineDash([]); }
+      else { rr(ctx, -s/2, -s/2, s, s, 3*U); ctx.fill(); }
+      if(v.label) text(stripTags(v.label), 11*U, 0, v.shape==='circle' ? '#13213D' : col);
+      break;
+    }
+    case 'arrow': drawArrow(ctx, v.dir, accColFor(v.color, fg), 50*U, v.opp && !!accFor()); if(v.label) text(v.label, 8*U, 30*U); break;
+    case 'word': drawArrow(ctx, v.dir, accColFor(v.color, fg), 56*U); ctx.lineWidth = 2.4*U; ctx.strokeStyle = bg; fitText(ctx, v.word, 10.5*U, maxW); ctx.strokeText(v.word, 0, 0); ctx.fillStyle = fg; ctx.fillText(v.word, 0, 0); break;
+    case 'stroop': { fitText(ctx, v.word, 19*U, maxW*0.8, 800); const tw = ctx.measureText(v.word).width; const w = Math.max(64*U, tw + 22*U), h = 19*U + 18*U; ctx.fillStyle = stroopBg(v); rr(ctx, -w/2, -h/2, w, h, 3*U); ctx.fill(); ctx.fillStyle = inkCol(v.ink); ctx.fillText(v.word, 0, 0); break; }
+    case 'math': text(v.text, 30*U); break;
+    case 'count': text(String(v.n), 34*U); break;
+    case 'listen': text('Listen', 10*U); break;
+    case 'text': text(stripTags(v.html||v.text), 11*U, v.sub ? -4*U : 0); if(v.sub) text(stripTags(v.sub), 4.6*U, 9*U); break;
+    case 'rule': { const L = [v.title, ...(v.lines||[]).map(stripTags)]; L.forEach((t,i) => text(t, i ? 7.6*U : 4.2*U, (i - (L.length-1)/2)*9*U, i ? fg : '#E57200')); break; }
+    case 'items': text(v.type==='sequence' ? v.items.map(d => DIR_NAME[d]).join(' · ') : v.items.join('  '), 13*U); break;
+    case 'fix': default: text('+', 7*U, 0, light2dim(fg)); break;
+  }
+  if(caption){ ctx.restore(); text(`“${caption}”`, 7*U, 30*U); }
+}
+const light2dim = fg => fg==='#FFFFFF' ? 'rgba(255,255,255,.55)' : 'rgba(35,45,75,.5)';
+
 /* ---------------- Session library: every set run today plus every report loaded from a file ---------------- */
 S.reports = [];   // {id, rep, src:'session'|'file', on}
 let REP_ID = 0;
@@ -1743,11 +2074,12 @@ function renderLibrary(){
   const L = libSorted();
   $('#libList').innerHTML = `<div class="tablewrap" style="max-height:340px"><table><thead><tr><th><input type="checkbox" id="libAll" aria-label="Select all" ${L.every(x=>x.on)?'checked':''}></th><th>Date</th><th>Label</th><th>Test</th><th>Result</th><th>From</th><th></th></tr></thead><tbody>${
     L.map(x => `<tr><td><input type="checkbox" data-lib="${x.id}" ${x.on?'checked':''} aria-label="Include in report"></td><td>${esc(x.rep.date||'')}</td><td>${esc(x.rep.label||'')}</td>
-      <td>${esc(reportTitle(x.rep))}${x.rep.protocol?`<br><span class="hint" style="margin:0">${esc(x.rep.protocol)}</span>`:''}</td><td>${esc(shortResult(x.rep))}</td>
+      <td>${esc(reportTitle(x.rep))}${x.rep.protocol?`<br><span class="hint" style="margin:0">${esc(x.rep.protocol)}</span>`:''}</td><td>${esc(shortResult(x.rep))}${x.rep.video && x.rep.video.url ? '<br><span class="hint" style="margin:0">Video</span>' : ''}</td>
       <td><span class="pill ${x.src==='session'?'ok':'na'}">${x.src==='session'?'This session':'Loaded file'}</span></td>
-      <td><button class="btn small" data-libdel="${x.id}" title="Remove from this list">✕</button></td></tr>`).join('')}</tbody></table></div>`;
+      <td style="white-space:nowrap"><button class="btn small" data-libopen="${x.id}" title="Show this test's results${x.rep.video?' and video':''} above">Open</button> <button class="btn small" data-libdel="${x.id}" title="Remove from this list">✕</button></td></tr>`).join('')}</tbody></table></div>`;
   if(!$('#libPatient').value){ const labels = L.map(x=>x.rep.label).filter(Boolean); if(labels.length) $('#libPatient').value = labels[labels.length-1]; }
   $$('[data-lib]').forEach(cb => cb.onchange = () => { S.reports.find(x=>x.id===+cb.dataset.lib).on = cb.checked; renderLibrary(); });
+  $$('[data-libopen]').forEach(b => b.onclick = () => { const x = S.reports.find(y=>y.id===+b.dataset.libopen); S.last = x.rep; renderResults(x.rep); });
   $$('[data-libdel]').forEach(b => b.onclick = () => { S.reports = S.reports.filter(x=>x.id!==+b.dataset.libdel); renderLibrary(); });
   $('#libAll').onchange = e => { S.reports.forEach(x => x.on = e.target.checked); renderLibrary(); };
   const n = L.filter(x=>x.on).length; $('#libPrint').disabled = !n; $('#libPrint').textContent = `Print or save as PDF (${n} test${n===1?'':'s'})`;
@@ -1945,7 +2277,7 @@ async function runProtocol(){
 // Between sets: show what's next. Space starts now; Esc stops the protocol. With rest = 0, waits for Space.
 function protoRest(q, i, n, rest){
   const s = q.settings, ov = $('#run');
-  ov.className = 'run ' + (S.settings.display==='light'?'light':''); ov.hidden = false; document.body.classList.add('running');
+  ov.className = runClass(S.settings); ov.hidden = false; document.body.classList.add('running');
   $('#strip').classList.add('hide'); $('#stripHandle').hidden = true; $('#pauseVeil').hidden = true; $('#timebar').style.width = '0';
   $('#runTitle').textContent = `${PROTO.active.name} · set ${i+1} of ${n}`; setTop('');
   const title = `${TASKS[s.task].name} · Level ${s.level}`;
@@ -2016,6 +2348,11 @@ function syncControls(){
 }
 function refreshHints(){
   const st = S.settings;
+  if($('#accessHint')) $('#accessHint').textContent = ({
+    standard:'UVA colors.',
+    cvd:'Colors chosen to stay distinct for red-green color blindness. On Direction Level 2 the “opposite” arrow is also drawn hollow. Stroop color levels still ask the athlete to tell blue ink from green ink; if they can’t, use Stroop Levels 1–2 (numbers).',
+    contrast:'Black screen, white text, and bright cue colors for low vision or a washed-out TV. On Direction Level 2 the “opposite” arrow is also drawn hollow.'
+  })[st.access] || '';
   const mh = {
     visual:'Screen only. No speech (chimes still play).',
     spoken:'Voice only. The screen shows a “Listen” mark, so the athlete can keep their eyes up.',
@@ -2048,7 +2385,7 @@ function refreshHints(){
     : [['1','Correct'],['2','Error'],['3','Hesitated'],['Space / P','Pause'],['M','Sound on/off'],['H','Show or hide the strip'],['Esc','End set']];
   $('#keyHelp').innerHTML = k.map(([a,b]) => `<span>${a.split(' / ').map(x=>`<kbd>${x}</kbd>`).join(' ')}</span><span>${b}</span>`).join('');
 }
-function refresh(){ renderTaskPicker(); renderLevels(); syncControls(); refreshHints(); refreshPlanNote(); save(); }
+function refresh(){ renderTaskPicker(); renderLevels(); syncControls(); refreshHints(); refreshPlanNote(); vidSync(); save(); }
 
 /* ---------------- Station cards ---------------- */
 const CARDS = {
@@ -2152,7 +2489,7 @@ $('#run').addEventListener('mousemove', () => { const r=$('#run'); r.classList.r
 document.addEventListener('fullscreenchange', () => {});
 
 /* ---------------- Init ---------------- */
-bindTabs(); bindControls(); bindPrev(); bindLibrary(); bindProto(); renderFitColors(); renderCards(); refresh(); renderProto(); renderLibrary();
+bindTabs(); bindControls(); bindPrev(); bindLibrary(); bindProto(); bindVideo(); renderFitColors(); renderCards(); refresh(); renderProto(); renderLibrary();
 if('speechSynthesis' in window){ loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
 else { $('#voiceSel').innerHTML = '<option>Speech not supported in this browser</option>'; }
 if(/^https?:/.test(location.protocol)){ $('#saveCopy').href = location.href.split('#')[0]; $('#saveCopyWrap').hidden = false; }
