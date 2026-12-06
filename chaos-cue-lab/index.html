@@ -75,6 +75,7 @@ input[type=checkbox]{accent-color:var(--navy);width:16px;height:16px}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
 .seg button{border:0;background:#fff;padding:7px 12px;cursor:pointer;font-size:13.5px;border-right:1px solid var(--line)}
 .seg button:last-child{border-right:0}
+.seg.wrap{flex-wrap:wrap;max-width:100%} .seg.wrap button{border-bottom:1px solid var(--line);margin-bottom:-1px}
 .seg button[aria-pressed="true"]{background:var(--navy);color:#fff}
 .seg button:focus-visible,.task:focus-visible,.level:focus-visible,.btn:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
 
@@ -290,6 +291,10 @@ details.adv[hidden]{display:none}
             <div class="seg" data-key="moveDir"><button data-v="Hop">Hop</button><button data-v="Cut">Cut</button><button data-v="Shuffle">Shuffle</button></div></div>
         </div>
         <div data-show="gonogo">
+          <div class="row"><label class="lbl">On GO</label>
+            <div class="seg wrap" data-key="goMove"><button data-v="hopF">Hop forward</button><button data-v="hopB">Hop back</button><button data-v="hopL">Hop left</button><button data-v="hopR">Hop right</button><button data-v="vjump">Vertical jump</button><button data-v="sprint">Sprint to target</button><button data-v="custom">Other</button></div></div>
+          <div class="row" data-show-if="goMove=custom"><label class="lbl">Movement name</label><div class="field"><input type="text" data-key="goMoveLabel" maxlength="24" style="width:200px" placeholder="e.g., Lateral bound"></div></div>
+          <p class="hint" style="margin-top:-2px">What the athlete does on GO. On HOLD they stay still. The rule card and spoken intro use this movement.</p>
           <div class="row"><label class="lbl">GO cues</label>
             <div class="seg" data-key="goPct" data-num><button data-v="50">50%</button><button data-v="65">65%</button><button data-v="80">80%</button></div></div>
           <p class="hint">More GO cues build a stronger habit to move, so HOLD cues get harder to obey.</p>
@@ -472,7 +477,7 @@ details.adv[hidden]{display:none}
   <table>
     <thead><tr><th>Station</th><th>Demand</th><th>Supporting work</th></tr></thead>
     <tbody>
-      <tr><td>Go / No-Go Hop</td><td>Response inhibition, stopping a planned movement</td><td>Swanik 2007; Grooms 2023</td></tr>
+      <tr><td>Go / No-Go</td><td>Response inhibition, stopping a planned movement</td><td>Swanik 2007; Grooms 2023</td></tr>
       <tr><td>Direction: Hop or Cut</td><td>Choice reaction, conflicting cues, late changes</td><td>Heidarnia 2026 (cutting); Chaput 2024; Wohl 2021</td></tr>
       <tr><td>Recall Under Load</td><td>Working memory during hopping (dual task)</td><td>Ricupito 2025; Valot 2026; Lövgren 2026; Chaaban 2022</td></tr>
       <tr><td>Rule Caller (Fitlight)</td><td>Visuomotor reaction with changing rules and questions</td><td>J Athl Train 2023; Chmielewski 2024; Grooms 2017</td></tr>
@@ -600,7 +605,7 @@ const RECALL_COLORS = ['Red','Blue','Green','Yellow','Purple','Orange'];
 const WORDS = ['Lamp','Horse','Bread','Cloud','Chair','Train','River','Apple','Glove','Stone','Shirt','Clock','Plant','Beach','Truck','Mouse','Grape','Bell','Coin','Desk','Boat','Tiger','Spoon','Candle'];
 
 const TASKS = {
-  gonogo: {name:'Go / No-Go Hop', blurb:'Hop on GO, hold on HOLD. Trains stopping a planned movement.',
+  gonogo: {name:'Go / No-Go', blurb:'Hop, jump or sprint on GO; hold on HOLD. Trains stopping a planned movement.',
     levels:[['Labeled cues','GO circle, HOLD square, with words.'],
             ['Shape rule','Circle = GO, square = HOLD; colors are random. Some GO cues turn to STOP late (if Late changes is on).'],
             ['Rule reversals','The rule flips every 6 cues. More late stops (if Late changes is on).'],
@@ -657,7 +662,7 @@ const LEVEL_CHAOS = {1:{distract:'off',position:'center'}, 2:{distract:'off',pos
                      3:{distract:'low',position:'random'}, 4:{distract:'high',position:'random'}};
 
 const DEFAULTS = {task:'gonogo', level:1, modality:'both', distract:'off', position:'center',
-  trials:16, isiMin:2, isiMax:4, cueSecs:1.5, assumeCorrect:true, choices:2, moveDir:'Hop', goPct:65,
+  trials:16, isiMin:2, isiMax:4, cueSecs:1.5, assumeCorrect:true, choices:2, moveDir:'Hop', goPct:65, goMove:'hopF', goMoveLabel:'',
   recallType:'digits', moveLabel:'Triple hop', recallPacing:'manual', taskSecs:8,
   rcDuration:60, rcColors:['Red','Green','Blue'], exA:'Quad set', exB:'SLR', stripStart:'hide', randomize:'half', late:'on', clickScore:'off',
   distractTheme:'shapes', distractSound:'off', video:'off', camId:'', access:'standard', sound:'on', voiceURI:'', rate:1, volume:1, display:'navy', athlete:''};
@@ -699,6 +704,12 @@ function balancedSeq(opts, n, s, weights, maxRun){
 }
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const cap = s => s.charAt(0).toUpperCase()+s.slice(1);
+// What the athlete does on GO (Go/No-Go). verb is used in the rule cards and spoken intro.
+const GO_MOVES = {hopF:{label:'Hop forward', verb:'hop forward'}, hopB:{label:'Hop back', verb:'hop back'}, hopL:{label:'Hop left', verb:'hop left'},
+  hopR:{label:'Hop right', verb:'hop right'}, vjump:{label:'Vertical jump', verb:'jump up'}, sprint:{label:'Sprint to target', verb:'sprint to the target'}, custom:{label:'Other', verb:'move'}};
+function goMove(s){ const k = GO_MOVES[s.goMove] ? s.goMove : 'hopF';
+  if(k==='custom'){ const l = (s.goMoveLabel||'').trim() || 'Move'; return {key:k, label:l, verb:l.toLowerCase()}; }
+  return {key:k, ...GO_MOVES[k]}; }
 
 /* ---------------- Settings ---------------- */
 const S = {settings: {...DEFAULTS}, last: null};
@@ -1145,10 +1156,11 @@ function cogPrompt(){
 function introRule(s){
   const L = s.level, sp = s.modality==='spoken', both = s.modality==='both';
   if(s.task==='gonogo'){
-    if(L===1) return {title:'Go or hold', lines:['GO: hop','HOLD: stay still'], say:'Hop on go. Hold still on stop.', short:'GO = hop · HOLD = stay still'};
-    if(L===4) return {title:'Go or hold', lines:['Circle = GO · Square = HOLD','Follow the VOICE','Ignore the screen'], say:'Follow the voice. Ignore the screen.', short:'Follow the VOICE · ignore the screen'};
-    if(sp) return {title:'Go or hold', lines:['“Go” = hop','“Stop” = hold still', L===3?'Watch for rule changes':''].filter(Boolean), say:'Go means hop. Stop means hold still.'+(L===3?' Listen for rule changes.':''), short:'“Go” = hop · “Stop” = hold'};
-    return {title:'Go or hold', lines:['Circle = GO','Square = HOLD','Color does not matter', L===3?'Watch for rule changes':''].filter(Boolean), say:'Circle means go. Square means hold. Color does not matter.'+(L===3?' Watch for rule changes.':''), short:'Circle = GO · Square = HOLD'};
+    const gm = goMove(s), v = esc(gm.verb), V = esc(cap(gm.verb));
+    if(L===1) return {title:'Go or hold', lines:[`GO: ${v}`,'HOLD: stay still'], say:`${cap(gm.verb)} on go. Hold still on stop.`, short:`GO = ${v} · HOLD = stay still`};
+    if(L===4) return {title:'Go or hold', lines:['Circle = GO · Square = HOLD',`GO: ${v}`,'Follow the VOICE','Ignore the screen'], say:`On go, ${gm.verb}. Follow the voice. Ignore the screen.`, short:'Follow the VOICE · ignore the screen'};
+    if(sp) return {title:'Go or hold', lines:[`“Go” = ${v}`,'“Stop” = hold still', L===3?'Watch for rule changes':''].filter(Boolean), say:`Go means ${gm.verb}. Stop means hold still.`+(L===3?' Listen for rule changes.':''), short:`“Go” = ${v} · “Stop” = hold`};
+    return {title:'Go or hold', lines:['Circle = GO','Square = HOLD',`GO: ${v}`,'Color does not matter', L===3?'Watch for rule changes':''].filter(Boolean), say:`Circle means go: ${gm.verb}. Square means hold. Color does not matter.`+(L===3?' Watch for rule changes.':''), short:'Circle = GO · Square = HOLD'};
   }
   if(s.task==='direction'){
     const mv = s.moveDir.toLowerCase();
@@ -1264,7 +1276,7 @@ function runSettings(){
   return s;
 }
 /* Paper score sheets. Printing a sheet fixes the cue sequence; the next set run with the same settings uses it. */
-const PLAN_IGNORE = ['assumeCorrect','distract','distractTheme','distractSound','position','cueSecs','isiMin','isiMax','taskSecs','recallPacing'];  // display and timing only: the cue order still matches
+const PLAN_IGNORE = ['goMove','goMoveLabel','assumeCorrect','distract','distractTheme','distractSound','position','cueSecs','isiMin','isiMax','taskSecs','recallPacing'];  // display and timing only: the cue order still matches
 const planSig = s => JSON.stringify(REPORT_KEYS.filter(k=>!PLAN_IGNORE.includes(k)).map(k => s[k]));
 const buildTrials = s => s.task==='gonogo' ? buildGoNoGo(s) : s.task==='stroop' ? buildStroop(s) : s.task==='direction' ? buildDirection(s) : s.task==='recall' ? buildRecall(s) : null;
 function takePlan(s){
@@ -1549,6 +1561,7 @@ function settingsLine(rep){
   if(isCueTask(rep.task) && s.cueSecs) bits.push(`cue ${s.cueSecs} s, gap ${s.isiMin}–${s.isiMax} s`);
   if((rep.task==='gonogo'||rep.task==='direction') && s.late==='off') bits.push('no late changes');
   if(rep.task==='direction' && s.moveDir) bits.push(`${s.moveDir}, ${s.choices===4?'4':'2'} directions`);
+  if(rep.task==='gonogo') bits.push(`GO: ${goMove(s).label.toLowerCase()}`);
   if(rep.task==='stroop' && s.exA) bits.push(`${s.exA} / ${s.exB}`);
   if(rep.task==='recall' && s.recallType) bits.push(s.recallType);
   return bits.filter(Boolean).join(' · ');
@@ -1691,7 +1704,7 @@ function describeCue(t, s){
 function csvCell(x){ x = x==null ? '' : String(x); return /[",\r\n]/.test(x) ? `"${x.replace(/"/g,'""')}"` : x; }
 // Settings worth keeping with a report (so a later visit can repeat the same test). Voice, volume and display are left out.
 const REPORT_KEYS = ['task','level','modality','distract','distractTheme','distractSound','position','trials','isiMin','isiMax','cueSecs','assumeCorrect',
-  'choices','moveDir','goPct','recallType','moveLabel','recallPacing','taskSecs','rcDuration','rcColors','exA','exB','randomize','late'];
+  'choices','moveDir','goPct','goMove','goMoveLabel','recallType','moveLabel','recallPacing','taskSecs','rcDuration','rcColors','exA','exB','randomize','late'];
 function downloadCsv(rep){
   const s = rep.settings, rows = [];
   const keep = {}; REPORT_KEYS.forEach(k => { if(s[k]!==undefined) keep[k] = s[k]; });
@@ -2390,7 +2403,7 @@ function refresh(){ renderTaskPicker(); renderLevels(); syncControls(); refreshH
 /* ---------------- Station cards ---------------- */
 const CARDS = {
   gonogo: {purpose:'Stop a planned movement. The athlete loads to hop on every cue, so HOLD cues test inhibition while the limb is ready to go.',
-    setup:['Tape a start line and a landing target 50–100 cm in front.','Athlete starts in single-leg stance (or double-leg early on), facing the screen.','GO: hop to the target and stick the landing. HOLD: stay still in stance.'],
+    setup:['Choose the GO movement in Station options: a hop forward, back, left or right, a vertical jump, a sprint to a target, or your own.','Hops: tape a start line and a landing target 50–100 cm away. Sprint: a cone or line 5–10 m away; walk back to the start between cues.','Athlete starts in single-leg stance (or double-leg early on), facing the screen.','GO: do the movement and stick the landing. HOLD: stay still in stance.'],
     score:['Error: moves on HOLD, or misses a GO.','Hesitated: right answer with a visible pause, or a twitch or false start on HOLD.'],
     tips:['Raise GO cues to 80% to make HOLD cues harder.','Progress the movement too: double-leg, then single-leg, then lateral or rotational hops.'],
     refs:'Swanik 2007; Grooms 2023'},
