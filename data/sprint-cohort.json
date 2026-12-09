@@ -1,0 +1,5 @@
+{
+  "_comment": "Next SPRINT cohort. The banner on sprint.html shows until the start date passes, then hides itself. Update start (YYYY-MM-DD) for each new cohort.",
+  "start": "2027-01-20",
+  "note": "Request information to save your spot."
+}
