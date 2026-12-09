@@ -28,6 +28,7 @@
     if (p.pmid) chips.push(`<a class="chip" href="https://pubmed.ncbi.nlm.nih.gov/${esc(p.pmid)}/" rel="noopener">PubMed</a>`);
     if (p.pmcid) chips.push(`<a class="chip" href="https://www.ncbi.nlm.nih.gov/pmc/articles/${esc(p.pmcid)}/" rel="noopener">Free full text</a>`);
     if (p.traineeFirst) chips.push('<span class="chip" title="First author was a trainee">Trainee-led</span>');
+    if (opts.copy) chips.push(`<button type="button" class="chip copy-cite" data-n="${p.n}" title="Copy this citation">Copy citation</button>`);
     return `<article class="pub"><div class="num">${opts.noNum ? '' : p.n}</div><div><h3>${title}</h3></div>`
       + `<div class="au">${authorsHtml(p.authors)}</div>`
       + `<div class="src"><em>${esc(p.journal)}</em> ${esc(p.year || '')}</div><div class="meta">${chips.join('')}</div></article>`;
@@ -60,7 +61,9 @@
       const statHtml = it.stat ? `<div class="rc-stat"><b>${esc(it.stat.value)}</b><small>${esc(it.stat.caption)}</small></div>`
         : `<div class="rc-stat"><small>${esc(it.trendCaption || 'Trend over time')}</small></div>`;
       return `<article class="recent-card"><div class="rc-top"><span class="tag">${esc(it.label)}</span><span class="rc-src">${esc(p.journal)} ${esc(p.year)}</span></div>`
-        + `<div class="rc-data">${statHtml}<div class="rc-vis">${vis}</div></div><h3>${link ? `<a href="${esc(link)}" rel="noopener">${esc(p.title)}</a>` : esc(p.title)}</h3><p>${esc(it.summary)}</p></article>`;
+        + `<div class="rc-data">${statHtml}<div class="rc-vis">${vis}</div></div><h3>${link ? `<a href="${esc(link)}" rel="noopener">${esc(p.title)}</a>` : esc(p.title)}</h3><p>${esc(it.summary)}</p>`
+        + `<div class="rc-links">${link ? `<a class="rc-read" href="${esc(link)}" rel="noopener">Read the paper <span aria-hidden="true">&rarr;</span></a>` : ''}`
+        + `${p.pmcid ? `<a class="chip" href="https://www.ncbi.nlm.nih.gov/pmc/articles/${esc(p.pmcid)}/" rel="noopener">Free full text</a>` : ''}</div></article>`;
     }).join('');
   }).catch(() => { recent.closest('section')?.setAttribute('hidden', ''); });
 
@@ -70,25 +73,67 @@
   const list = $('#publist');
   if (list) getPubs().then(d => {
     const q = $('#q'), sort = $('#sort'), cnt = $('#count'), tg = $('#topics');
-    let topic = null;
+    const fT = $('#fTrainee'), fS = $('#fSenior'), fO = $('#fOpen');
+    const byN = new Map(d.pubs.map(p => [p.n, p]));
+    // the view can be shared as a link: ?q=...&topic=...&sort=cites&f=trainee,senior,open
+    const params = new URLSearchParams(location.search);
+    let topic = d.meta.topics.some(([k]) => k === params.get('topic')) ? params.get('topic') : null;
+    if (params.get('q')) q.value = params.get('q');
+    if (params.get('sort') === 'cites') sort.value = 'cites';
+    const fl = (params.get('f') || '').split(',');
+    if (fT) fT.checked = fl.includes('trainee'); if (fS) fS.checked = fl.includes('senior'); if (fO) fO.checked = fl.includes('open');
     d.meta.topics.forEach(([k, label]) => {
-      const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.setAttribute('aria-pressed', 'false');
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.setAttribute('aria-pressed', String(topic === k));
       b.addEventListener('click', () => { topic = topic === k ? null : k; tg.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b && topic === k))); render(); });
       tg.appendChild(b);
     });
+    let shown = [];
+    const plainAuthors = a => String(a).replace(/[†*‡]/g, '');
+    const citeText = p => `${plainAuthors(p.authors)}. ${p.title.replace(/\.$/, '')}. ${p.cite}`.replace(/\s+/g, ' ').trim();
+    function viewUrl() {
+      const u = new URLSearchParams();
+      if (q.value.trim()) u.set('q', q.value.trim()); if (topic) u.set('topic', topic); if (sort.value === 'cites') u.set('sort', 'cites');
+      const f = [fT?.checked && 'trainee', fS?.checked && 'senior', fO?.checked && 'open'].filter(Boolean); if (f.length) u.set('f', f.join(','));
+      return location.pathname + (u.toString() ? '?' + u : '');
+    }
     function render() {
       const terms = q.value.toLowerCase().split(/\s+/).filter(Boolean);
       let ps = d.pubs.filter(p => (!topic || p.topics.includes(topic)) &&
+        (!fT?.checked || p.traineeFirst) && (!fS?.checked || p.senior) && (!fO?.checked || p.pmcid) &&
         terms.every(t => (p.title + ' ' + p.authors + ' ' + p.journal + ' ' + p.year).toLowerCase().includes(t)));
       if (sort.value === 'cites') ps = ps.slice().sort((a, b) => b.cites - a.cites);
+      shown = ps;
+      history.replaceState(null, '', viewUrl());
       cnt.textContent = `${ps.length} of ${d.pubs.length} papers`;
-      if (!ps.length) { list.innerHTML = '<p class="muted" style="padding:24px 0">No papers match. Try a different word or clear the topic filter.</p>'; return; }
+      if (!ps.length) { list.innerHTML = '<p class="muted" style="padding:24px 0">No papers match. Try a different word or clear the filters.</p>'; return; }
       if (sort.value === 'year') {
         let html = '', yr = null;
-        for (const p of ps) { if (p.year !== yr) { yr = p.year; html += `<h2 class="yearhead">${esc(yr)}</h2>`; } html += pubHtml(p); }
+        for (const p of ps) { if (p.year !== yr) { yr = p.year; html += `<h2 class="yearhead">${esc(yr)}</h2>`; } html += pubHtml(p, { copy: true }); }
         list.innerHTML = html;
-      } else list.innerHTML = ps.map(p => pubHtml(p)).join('');
+      } else list.innerHTML = ps.map(p => pubHtml(p, { copy: true })).join('');
     }
+    const flash = (btn, msg) => { const t = btn.textContent; btn.textContent = msg; setTimeout(() => { btn.textContent = t; }, 1600); };
+    const copy = (text, btn) => (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(() => flash(btn, 'Copied'), () => flash(btn, 'Copy failed'));
+    list.addEventListener('click', e => {
+      const b = e.target.closest('.copy-cite'); if (!b) return;
+      const p = byN.get(Number(b.dataset.n)); if (p) copy(citeText(p), b);
+    });
+    $('#copyLink')?.addEventListener('click', e => copy(location.origin + viewUrl(), e.currentTarget));
+    $('#exportRis')?.addEventListener('click', () => {
+      const ris = shown.map(p => {
+        const L = ['TY  - JOUR'];
+        plainAuthors(p.authors).split(/,\s*|;\s*/).filter(Boolean).forEach(a => L.push('AU  - ' + a.trim()));
+        L.push('TI  - ' + p.title, 'JO  - ' + p.journal, 'PY  - ' + p.year);
+        if (p.doi) L.push('DO  - ' + p.doi); if (p.pmid) L.push('AN  - PMID:' + p.pmid);
+        L.push('N1  - ' + p.cite, 'ER  - ');
+        return L.join('\r\n');
+      }).join('\r\n\r\n');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([ris], { type: 'application/x-research-info-systems' }));
+      a.download = 'kuenze-publications.ris'; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    });
+    [fT, fS, fO].forEach(x => x?.addEventListener('change', render));
     q.addEventListener('input', render); sort.addEventListener('change', render); render();
   });
 
@@ -239,4 +284,14 @@
 
   // footer year
   document.querySelectorAll('[data-year]').forEach(el => el.textContent = new Date().getFullYear());
+})();
+
+// phone menu toggle
+(() => {
+  const b = document.querySelector('.menu-btn'), n = document.getElementById('mainNav');
+  if (!b || !n) return;
+  const set = open => { n.classList.toggle('open', open); b.setAttribute('aria-expanded', String(open)); };
+  b.addEventListener('click', () => set(!n.classList.contains('open')));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && n.classList.contains('open')) { set(false); b.focus(); } });
+  n.addEventListener('click', e => { if (e.target.closest('a')) set(false); });
 })();
