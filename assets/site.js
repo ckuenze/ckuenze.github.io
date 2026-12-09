@@ -28,7 +28,7 @@
     if (p.pmid) chips.push(`<a class="chip" href="https://pubmed.ncbi.nlm.nih.gov/${esc(p.pmid)}/" rel="noopener">PubMed</a>`);
     if (p.pmcid) chips.push(`<a class="chip" href="https://www.ncbi.nlm.nih.gov/pmc/articles/${esc(p.pmcid)}/" rel="noopener">Free full text</a>`);
     if (p.traineeFirst) chips.push('<span class="chip" title="First author was a trainee">Trainee-led</span>');
-    if (opts.copy) chips.push(`<button type="button" class="chip copy-cite" data-n="${p.n}" title="Copy this citation">Copy citation</button>`);
+    if (opts.copy) chips.push(`<button type="button" class="chip copy-cite" data-n="${p.n}" title="Copy this citation">Copy citation</button>`, `<button type="button" class="chip dl-cite" data-n="${p.n}" title="Download this citation for Zotero, EndNote, or Mendeley">Download .ris</button>`);
     return `<article class="pub"><div class="num">${opts.noNum ? '' : p.n}</div><div><h3>${title}</h3></div>`
       + `<div class="au">${authorsHtml(p.authors)}</div>`
       + `<div class="src"><em>${esc(p.journal)}</em> ${esc(p.year || '')}</div><div class="meta">${chips.join('')}</div></article>`;
@@ -119,21 +119,44 @@
       const p = byN.get(Number(b.dataset.n)); if (p) copy(citeText(p), b);
     });
     $('#copyLink')?.addEventListener('click', e => copy(location.origin + viewUrl(), e.currentTarget));
-    $('#exportRis')?.addEventListener('click', () => {
-      const ris = shown.map(p => {
-        const L = ['TY  - JOUR'];
-        plainAuthors(p.authors).split(/,\s*|;\s*/).filter(Boolean).forEach(a => L.push('AU  - ' + a.trim()));
-        L.push('TI  - ' + p.title, 'JO  - ' + p.journal, 'PY  - ' + p.year);
-        if (p.doi) L.push('DO  - ' + p.doi); if (p.pmid) L.push('AN  - PMID:' + p.pmid);
-        L.push('N1  - ' + p.cite, 'ER  - ');
-        return L.join('\r\n');
-      }).join('\r\n\r\n');
+    // citation export: RIS (Zotero, EndNote, Mendeley) and BibTeX, with volume/issue/pages parsed from the CV citation
+    const parts = p => {
+      const m = String(p.cite).match(/\d{4}[^;:]*;([^(:;.]+)(?:\(([^)]+)\))?:([^.\s]+)/) || String(p.cite).match(/\d{4}[^:;]*:([^.\s]+)/);
+      if (!m) return {};
+      const pg = (m.length > 3 ? m[3] : m[1]) || ''; const [sp, ep] = pg.split('-');
+      return m.length > 3 ? { vol: m[1].trim(), iss: m[2], sp, ep } : { sp, ep };
+    };
+    const authorList = p => plainAuthors(p.authors).split(/,\s*|;\s*/).map(s => s.trim()).filter(Boolean);
+    const risOf = p => {
+      const x = parts(p), L = ['TY  - JOUR'];
+      authorList(p).forEach(a => L.push('AU  - ' + a));
+      L.push('TI  - ' + p.title, 'T2  - ' + p.journal, 'JO  - ' + p.journal, 'PY  - ' + p.year);
+      if (x.vol) L.push('VL  - ' + x.vol); if (x.iss) L.push('IS  - ' + x.iss); if (x.sp) L.push('SP  - ' + x.sp); if (x.ep) L.push('EP  - ' + x.ep);
+      if (p.doi) L.push('DO  - ' + p.doi, 'UR  - https://doi.org/' + p.doi); else if (p.pmid) L.push('UR  - https://pubmed.ncbi.nlm.nih.gov/' + p.pmid + '/');
+      if (p.pmid) L.push('AN  - PMID:' + p.pmid); if (p.pmcid) L.push('C2  - ' + p.pmcid);
+      L.push('ER  - ');
+      return L.join('\r\n');
+    };
+    const bibEsc = s => String(s).replace(/([&%$#_{}])/g, '\\$1');
+    const bibOf = p => {
+      const x = parts(p), au = authorList(p);
+      const key = (au[0] || 'kuenze').split(/\s+/)[0].replace(/[^A-Za-z]/g, '').toLowerCase() + p.year + '_' + p.n;
+      const F = [['author', au.map(a => { const w = a.split(/\s+/); return w.length > 1 && /^[A-Z]{1,3}$/.test(w[w.length - 1]) ? `${w.slice(0, -1).join(' ')}, ${w[w.length - 1].split('').join('. ')}.` : `{${a}}`; }).join(' and ')],
+        ['title', `{${p.title.replace(/\.$/, '')}}`], ['journal', p.journal], ['year', p.year], ['volume', x.vol], ['number', x.iss],
+        ['pages', x.sp ? (x.ep ? `${x.sp}--${x.ep}` : x.sp) : ''], ['doi', p.doi], ['pmid', p.pmid]].filter(([, v]) => v);
+      return `@article{${key},\n` + F.map(([k, v]) => `  ${k} = {${k === 'author' || k === 'title' ? v : bibEsc(v)}}`).join(',\n') + '\n}';
+    };
+    const save = (name, text, type) => {
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([ris], { type: 'application/x-research-info-systems' }));
-      a.download = 'kuenze-publications.ris'; document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-    });
-    [fT, fS, fO].forEach(x => x?.addEventListener('change', render));
+      a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name;
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    };
+    $('#exportRis')?.addEventListener('click', () => save('kuenze-publications.ris', shown.map(risOf).join('\r\n\r\n') + '\r\n', 'application/x-research-info-systems'));
+    $('#exportBib')?.addEventListener('click', () => save('kuenze-publications.bib', shown.map(bibOf).join('\n\n') + '\n', 'application/x-bibtex'));
+    list.addEventListener('click', e => {
+      const b = e.target.closest('.dl-cite'); if (!b) return;
+      const p = byN.get(Number(b.dataset.n)); if (p) save(`kuenze-${p.year}-${p.n}.ris`, risOf(p) + '\r\n', 'application/x-research-info-systems');
+    });    [fT, fS, fO].forEach(x => x?.addEventListener('change', render));
     q.addEventListener('input', render); sort.addEventListener('change', render); render();
   });
 

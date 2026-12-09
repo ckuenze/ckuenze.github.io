@@ -410,7 +410,7 @@ button.chip:hover{color:var(--accent)}
 /* keep the force plates in frame for the tall landing clips */
 .clip-grid video[src*="drop"],.sf-clips video[src*="drop"]{object-position:50% 100%}
 
-.clip-grid.eight.six{grid-template-columns:repeat(6,1fr);gap:12px}.clip-grid.eight.six figcaption{font-size:.8rem}@media(max-width:1000px){.clip-grid.eight.six{grid-template-columns:repeat(3,1fr)}}@media(max-width:600px){.clip-grid.eight.six{grid-template-columns:repeat(2,1fr)}}
+.clip-grid.eight.six{grid-template-columns:repeat(var(--n,6),1fr);gap:12px}.clip-grid.eight.six figcaption{font-size:.8rem}@media(max-width:1000px){.clip-grid.eight.six{grid-template-columns:repeat(3,1fr)}}@media(max-width:600px){.clip-grid.eight.six{grid-template-columns:repeat(2,1fr)}}
 
 /* teaching featured tools */
 .featured-tools { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px }
@@ -439,3 +439,5 @@ button.chip:hover{color:var(--accent)}
 .arrow-logo.lg{width:min(320px,100%);margin:10px 0 14px}.sprint-feature .tag{display:inline-block;font:600 0.7rem var(--mono);letter-spacing:0.08em;text-transform:uppercase;color:var(--ink);background:var(--band);padding:4px 8px;border-radius:6px}
 
 .sprint-feature .sf-text > p{margin:0 0 12px}.sprint-feature .btns{margin-top:18px}
+
+.plain-list{margin:12px 0 0;padding-left:1.2em;display:grid;gap:10px}.plain-list li{line-height:1.55}.plain-list li::marker{color:var(--accent)}.plain-list b{color:var(--ink)}
