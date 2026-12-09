@@ -10,23 +10,25 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://chriskuenze.com/contact.html">
 <meta property="og:site_name" content="Christopher Kuenze">
-<meta property="og:image" content="https://chriskuenze.com/assets/og-image.png">
+<meta property="og:image" content="https://chriskuenze.com/assets/og/contact.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Christopher Kuenze, PhD, ATC, FNATA. Recovery after ACL reconstruction.">
+<meta property="og:image:alt" content="Contact · Christopher Kuenze">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://chriskuenze.com/contact.html">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap">
-<link rel="stylesheet" href="assets/site.css">
+<script>document.documentElement.classList.add('js')</script>
+<link rel="stylesheet" href="assets/site.css?v=20261224">
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "7c189cdaad5f4b2d9b883b14133355eb"}'></script>
 </head>
 <body data-root="">
 <header class="top">
   <div class="wrap">
     <a class="brand" href="./"><i>CK</i>Chris Kuenze</a>
-    <nav class="nav" aria-label="Main">
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mainNav"><span class="bars" aria-hidden="true"></span>Menu</button>
+    <nav class="nav" id="mainNav" aria-label="Main">
       <a href="research.html">Research</a>
       <a href="studies.html">Studies</a>
       <a href="sprint.html">SPRINT</a>
@@ -84,6 +86,18 @@
     </div>
   </div>
 </section>
+<section class="band alt" id="consulting">
+  <div class="wrap">
+    <div class="sec-head"><div class="eyebrow">Consulting</div><h2>Consulting</h2></div>
+    <p style="max-width:46em">I consult with clinics, sports medicine programs, and research teams that want to measure and improve recovery after knee injury. Common projects include:</p>
+    <div class="grid three">
+      <div class="project"><h3>Research infrastructure in sports medicine clinics</h3><p>Setting up the people, processes, and data systems that let a clinical sports medicine practice run research alongside patient care, as I've done with Inova Sports Medicine since 2022.</p></div>
+      <div class="project"><h3>Return-to-sport testing</h3><p>Designing and running strength, hop, and movement testing so clinicians have objective data for return-to-sport decisions.</p></div>
+      <div class="project"><h3>Study design and data analysis</h3><p>Planning studies and analyzing clinical data on recovery after ACL injury and other knee injuries, from strength and movement testing to patient-reported outcomes.</p></div>
+    </div>
+    <p style="margin-top:20px"><a class="btn" href="contact.html?topic=consulting#contactForm">Ask about consulting</a></p>
+  </div>
+</section>
 <script>
 (function () {
   const f = document.getElementById('contactForm'), s = document.getElementById('formStatus');
@@ -125,6 +139,6 @@
     <p class="fine">© <span data-year>2026</span> Christopher Kuenze. This is a personal website. Views expressed here are my own and do not represent the University of Virginia. Last updated <span data-updated>November 2026</span>. <a class="ynwa" href="https://www.youtube.com/watch?v=YhqiSO_UFxg" rel="noopener">You'll Never Walk Alone</a></p>
   </div>
 </footer>
-<script src="assets/site.js"></script>
+<script src="assets/site.js?v=20261224"></script>
 </body>
 </html>

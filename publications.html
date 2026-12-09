@@ -10,23 +10,25 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://chriskuenze.com/publications.html">
 <meta property="og:site_name" content="Christopher Kuenze">
-<meta property="og:image" content="https://chriskuenze.com/assets/og-image.png">
+<meta property="og:image" content="https://chriskuenze.com/assets/og/publications.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Christopher Kuenze, PhD, ATC, FNATA. Recovery after ACL reconstruction.">
+<meta property="og:image:alt" content="Publications · Christopher Kuenze">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://chriskuenze.com/publications.html">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap">
-<link rel="stylesheet" href="assets/site.css">
+<script>document.documentElement.classList.add('js')</script>
+<link rel="stylesheet" href="assets/site.css?v=20261224">
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "7c189cdaad5f4b2d9b883b14133355eb"}'></script>
 </head>
 <body data-root="">
 <header class="top">
   <div class="wrap">
     <a class="brand" href="./"><i>CK</i>Chris Kuenze</a>
-    <nav class="nav" aria-label="Main">
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mainNav"><span class="bars" aria-hidden="true"></span>Menu</button>
+    <nav class="nav" id="mainNav" aria-label="Main">
       <a href="research.html">Research</a>
       <a href="studies.html">Studies</a>
       <a href="sprint.html">SPRINT</a>
@@ -63,6 +65,13 @@
     <select id="sort" aria-label="Sort"><option value="year">Newest first</option><option value="cites">Most cited</option></select>
     <span class="count" id="count"></span>
     <div class="toggle" id="topics" role="group" aria-label="Topics"></div>
+    <div class="pub-tools" role="group" aria-label="More filters">
+      <label><input type="checkbox" id="fTrainee"> Trainee-led</label>
+      <label><input type="checkbox" id="fSenior"> Senior author</label>
+      <label><input type="checkbox" id="fOpen"> Free full text</label>
+      <button type="button" class="linkish" id="exportRis" title="Download the papers shown as a citation file for EndNote, Zotero, or Mendeley">Download shown (.ris)</button>
+      <button type="button" class="linkish" id="copyLink" title="Copy a link to this search">Copy link to this view</button>
+    </div>
   </div>
   <div id="publist" style="padding-bottom:56px"></div>
 </div>
@@ -86,6 +95,6 @@
     <p class="fine">© <span data-year>2026</span> Christopher Kuenze. This is a personal website. Views expressed here are my own and do not represent the University of Virginia. Last updated <span data-updated>November 2026</span>. <a class="ynwa" href="https://www.youtube.com/watch?v=YhqiSO_UFxg" rel="noopener">You'll Never Walk Alone</a></p>
   </div>
 </footer>
-<script src="assets/site.js"></script>
+<script src="assets/site.js?v=20261224"></script>
 </body>
 </html>

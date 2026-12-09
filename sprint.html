@@ -10,23 +10,25 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://chriskuenze.com/sprint.html">
 <meta property="og:site_name" content="Christopher Kuenze">
-<meta property="og:image" content="https://chriskuenze.com/assets/og-image.png">
+<meta property="og:image" content="https://chriskuenze.com/assets/og/sprint.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Christopher Kuenze, PhD, ATC, FNATA. Recovery after ACL reconstruction.">
+<meta property="og:image:alt" content="SPRINT ACL Rehabilitation Program · Christopher Kuenze">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://chriskuenze.com/sprint.html">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap">
-<link rel="stylesheet" href="assets/site.css">
+<script>document.documentElement.classList.add('js')</script>
+<link rel="stylesheet" href="assets/site.css?v=20261224">
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "7c189cdaad5f4b2d9b883b14133355eb"}'></script>
 </head>
 <body data-root="">
 <header class="top">
   <div class="wrap">
     <a class="brand" href="./"><i>CK</i>Chris Kuenze</a>
-    <nav class="nav" aria-label="Main">
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mainNav"><span class="bars" aria-hidden="true"></span>Menu</button>
+    <nav class="nav" id="mainNav" aria-label="Main">
       <a href="research.html">Research</a>
       <a href="studies.html">Studies</a>
       <a href="sprint.html" aria-current="page">SPRINT</a>
@@ -46,6 +48,7 @@
       <div class="eyebrow">Clinical program · UVA Department of Kinesiology</div>
       <h1 style="font-size:clamp(2rem,4.4vw,3rem)">SPRINT ACL Rehabilitation Program</h1>
       <p class="lede">SPRINT helps you return to sport safely after ACL surgery. Our goal is to improve your muscle strength and movement quality, lower your risk of re-injury, and get you back on the field or court.</p>
+      <p class="cohort" id="cohort" data-src="data/sprint-cohort.json" hidden></p>
       <div class="btns">
         <a class="btn primary" href="https://virginiahsd.co1.qualtrics.com/jfe/form/SV_bdyzgckcOewXaqa" rel="noopener">Request more information</a>
         <a class="btn" href="mailto:SPRINT@virginia.edu">Email SPRINT@virginia.edu</a>
@@ -87,6 +90,20 @@
     </div>
   </div>
 </section>
+<script>
+// Next-cohort banner: reads data/sprint-cohort.json and hides itself once the start date has passed
+(function () {
+  var el = document.getElementById('cohort');
+  fetch(el.getAttribute('data-src')).then(function (r) { return r.json(); }).then(function (d) {
+    if (!d.start) return;
+    var start = new Date(d.start + 'T23:59:59');
+    if (isNaN(start) || start < new Date()) return;
+    var when = new Date(d.start + 'T12:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+    el.innerHTML = '<b>Next cohort starts ' + when + '.</b> ' + (d.note || '');
+    el.hidden = false;
+  }).catch(function () {});
+})();
+</script>
 
 <section class="band alt">
   <div class="wrap">
@@ -98,15 +115,37 @@
   </div>
 </section>
 
-<section class="band">
+<section class="band" id="testing">
+  <div class="wrap">
+    <div class="sec-head"><div class="eyebrow">Measure, don't guess</div><h2>Pre- and post-program testing</h2></div>
+    <p style="max-width:46em">You'll complete the same battery of tests before and after the program, so you and your physical therapist can see where you started and how much you improved. A licensed physical therapist reviews your results with you. Testing includes:</p>
+    <ul class="test-list">
+      <li><b>Thigh muscle strength</b> of the quadriceps and hamstrings</li>
+      <li><b>Force plate testing</b> (VALD) of jumping, landing, and squatting</li>
+      <li><b>Single-leg hop tests</b></li>
+      <li><b>Running mechanics</b> measured with wearable sensors</li>
+      <li><b>Agility testing</b> in sport-related movements</li>
+    </ul>
+    <div class="clip-grid eight six">
+      <figure><video src="assets/sprint/test-strength-peak.mp4" poster="assets/sprint/test-strength-peak.jpg" muted loop playsinline preload="none" aria-label="Quadriceps and hamstrings strength testing on an isokinetic dynamometer"></video><figcaption>Strength: quadriceps and hamstrings peak force</figcaption></figure>
+      <figure><video src="assets/sprint/test-strength-braking.mp4" poster="assets/sprint/test-strength-braking.jpg" muted loop playsinline preload="none" aria-label="Quadriceps braking strength testing on an isokinetic dynamometer"></video><figcaption>Strength: quadriceps "braking" strength</figcaption></figure>
+      <figure><video src="assets/sprint/test-squat.mp4" poster="assets/sprint/test-squat.jpg" muted loop playsinline preload="none" aria-label="Squat testing on force plates with live results on a tablet"></video><figcaption>Force plates: squatting</figcaption></figure>
+      <figure><video src="assets/sprint/test-single-leg-drop.mp4" poster="assets/sprint/test-single-leg-drop.jpg" muted loop playsinline preload="none" aria-label="Single-leg drop jump testing on force plates"></video><figcaption>Single leg: drop jump</figcaption></figure>
+      <figure><video src="assets/sprint/test-running.mp4" poster="assets/sprint/test-running.jpg" muted loop playsinline preload="none" aria-label="Treadmill running analysis with wearable sensors"></video><figcaption>Running analysis</figcaption></figure>
+      <figure><video src="assets/sprint/test-agility.mp4" poster="assets/sprint/test-agility.jpg" muted loop playsinline preload="none" aria-label="Agility testing with reactive change-of-direction drills"></video><figcaption>Agility testing</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
   <div class="wrap">
     <div class="sec-head"><div class="eyebrow">Between sessions</div><h2>Your personalized home exercise program</h2></div>
     <p class="prose" style="max-width:46em">Twice a week you'll complete about 30 minutes of strength training at home to reinforce our group work. Your physical therapists choose the exercises for you, update them as you progress, and send each one with a video so you can see exactly how it's done. A few examples from our library:</p>
     <div class="clip-grid">
-      <figure><video src="assets/sprint/bulgarian-split-squat.mp4" poster="assets/sprint/bulgarian-split-squat.jpg" muted loop playsinline autoplay preload="none" aria-label="Bulgarian split squat demonstration"></video><figcaption>Bulgarian split squat</figcaption></figure>
-      <figure><video src="assets/sprint/copenhagen.mp4" poster="assets/sprint/copenhagen.jpg" muted loop playsinline autoplay preload="none" aria-label="Copenhagen plank demonstration"></video><figcaption>Copenhagen plank</figcaption></figure>
-      <figure><video src="assets/sprint/lateral-skater-hops.mp4" poster="assets/sprint/lateral-skater-hops.jpg" muted loop playsinline autoplay preload="none" aria-label="Lateral skater hops demonstration"></video><figcaption>Lateral skater hops</figcaption></figure>
-      <figure><video src="assets/sprint/step-down-hop.mp4" poster="assets/sprint/step-down-hop.jpg" muted loop playsinline autoplay preload="none" aria-label="Single-leg step down with hop demonstration"></video><figcaption>Single-leg step down with hop</figcaption></figure>
+      <figure><video src="assets/sprint/bulgarian-split-squat.mp4" poster="assets/sprint/bulgarian-split-squat.jpg" muted loop playsinline preload="none" aria-label="Bulgarian split squat demonstration"></video><figcaption>Bulgarian split squat</figcaption></figure>
+      <figure><video src="assets/sprint/copenhagen.mp4" poster="assets/sprint/copenhagen.jpg" muted loop playsinline preload="none" aria-label="Copenhagen plank demonstration"></video><figcaption>Copenhagen plank</figcaption></figure>
+      <figure><video src="assets/sprint/lateral-skater-hops.mp4" poster="assets/sprint/lateral-skater-hops.jpg" muted loop playsinline preload="none" aria-label="Lateral skater hops demonstration"></video><figcaption>Lateral skater hops</figcaption></figure>
+      <figure><video src="assets/sprint/step-down-hop.mp4" poster="assets/sprint/step-down-hop.jpg" muted loop playsinline preload="none" aria-label="Single-leg step down with hop demonstration"></video><figcaption>Single-leg step down with hop</figcaption></figure>
     </div>
     <div class="grid two" style="margin-top:28px">
       <div class="theme"><h3>Post-session survey</h3><p>About 24 hours after each session, a short survey asks how your body responded. We use it to adjust the challenge level and personalize your end-of-program assessment.</p></div>
@@ -115,11 +154,76 @@
   </div>
 </section>
 
-<section class="band alt">
+<script>
+// Exercise clips play only while on screen, and never on their own for visitors who ask for reduced motion
+(function () {
+  var vids = document.querySelectorAll('.clip-grid video'), mq = matchMedia('(prefers-reduced-motion: reduce)');
+  function apply() {
+    vids.forEach(function (v) { if (mq.matches) { v.pause(); v.controls = true; } else { v.controls = false; } });
+  }
+  apply(); if (mq.addEventListener) mq.addEventListener('change', apply);
+  if (!('IntersectionObserver' in window)) { if (!mq.matches) vids.forEach(function (v) { v.play().catch(function () {}); }); return; }
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) { if (mq.matches) return; if (e.isIntersecting) e.target.play().catch(function () {}); else e.target.pause(); });
+  }, { threshold: 0.25 });
+  vids.forEach(function (v) { io.observe(v); });
+})();
+</script>
+<section class="band" id="fit">
+  <div class="wrap">
+    <div class="sec-head"><div class="eyebrow">Check your fit</div><h2>Is SPRINT right for me?</h2></div>
+    <p style="max-width:46em">Not sure? Answer five quick yes-or-no questions to see whether SPRINT fits where you are in your recovery. Nothing you choose here is saved or sent anywhere, and it isn't medical advice. Your surgeon and physical therapist know your knee best.</p>
+    <details class="fit-toggle">
+    <summary class="btn primary">Check my fit</summary>
+    <form class="fit-check" id="fitCheck">
+      <fieldset><legend>Have you had ACL reconstruction surgery or another knee injury?</legend><label><input type="radio" name="q1" value="y"> ACL reconstruction</label><label><input type="radio" name="q1" value="k"> Another knee injury</label><label><input type="radio" name="q1" value="n"> Neither</label></fieldset>
+      <fieldset><legend>Are you finishing physical therapy, or have you finished it or used up your visits?</legend><label><input type="radio" name="q2" value="y"> Yes</label><label><input type="radio" name="q2" value="n"> Not yet</label></fieldset>
+      <fieldset><legend>Has your surgeon or physical therapist cleared you to start running and jumping?</legend><label><input type="radio" name="q3" value="y"> Yes</label><label><input type="radio" name="q3" value="n"> No</label><label><input type="radio" name="q3" value="u"> Not sure</label></fieldset>
+      <fieldset><legend>Are you hoping to return to a sport?</legend><label><input type="radio" name="q4" value="y"> Yes</label><label><input type="radio" name="q4" value="n"> No</label></fieldset>
+      <fieldset><legend>Can you get to Charlottesville on Wednesday evenings, 6:00 to 7:15 PM?</legend><label><input type="radio" name="q5" value="y"> Yes</label><label><input type="radio" name="q5" value="n"> No</label></fieldset>
+      <div class="fit-result" id="fitResult" aria-live="polite"></div>
+    </form>
+    </details>
+  </div>
+</section>
+<script>
+(function () {
+  var f = document.getElementById('fitCheck'), out = document.getElementById('fitResult');
+  var form = '<a class="btn primary" href="https://virginiahsd.co1.qualtrics.com/jfe/form/SV_bdyzgckcOewXaqa" rel="noopener">Request more information</a>';
+  var mail = '<a href="mailto:SPRINT@virginia.edu">SPRINT@virginia.edu</a>';
+  f.addEventListener('change', function () {
+    var a = {}; ['q1', 'q2', 'q3', 'q4', 'q5'].forEach(function (k) { var c = f.querySelector('input[name="' + k + '"]:checked'); a[k] = c && c.value; });
+    if (!a.q1 || !a.q2 || !a.q3 || !a.q4 || !a.q5) { out.innerHTML = ''; return; }
+    var msg;
+    if (a.q1 === 'n') msg = '<p><b>SPRINT is built for people recovering from a knee injury.</b> If you have questions about whether it could help you, email ' + mail + '.</p>';
+    else if (a.q1 === 'k' && a.q3 === 'y' && a.q5 === 'y') msg = '<p><b>SPRINT may be a good fit.</b> The program was designed around recovery from ACL reconstruction. Request information and a program representative will contact you within two business days to talk about whether it fits your injury.</p>' + form;
+    else if (a.q3 === 'n') msg = '<p><b>Not yet, but soon.</b> SPRINT includes running, jumping, and cutting, so wait until your surgeon or physical therapist clears you. Feel free to request information now so we can reach out when you\'re ready.</p>' + form;
+    else if (a.q3 === 'u') msg = '<p><b>Check with your care team first.</b> Ask your surgeon or physical therapist whether you\'re cleared for running and jumping. If you are, SPRINT may be a good next step.</p>' + form;
+    else if (a.q2 === 'n') msg = '<p><b>SPRINT may be a good next step.</b> SPRINT picks up where physical therapy leaves off, so most people join near the end of PT or after it. Request information now to plan ahead.</p>' + form;
+    else if (a.q5 === 'n') msg = '<p><b>You sound like a good fit, but the schedule is a hurdle.</b> All group sessions are in person in Charlottesville on Wednesday evenings. Email ' + mail + ' if you\'d like to hear about future options.</p>';
+    else if (a.q4 === 'n') msg = '<p><b>Let\'s talk it through.</b> SPRINT is designed around a return to sport. Email ' + mail + ' and we can talk about whether it fits your goals.</p>';
+    else msg = '<p><b>SPRINT sounds like a good fit.</b> Request information and a program representative will contact you within two business days.</p>' + form;
+    out.innerHTML = msg;
+  });
+})();
+</script>
+
+<section class="band alt" id="team">
+  <div class="wrap">
+    <div class="sec-head"><div class="eyebrow">Who you'll work with</div><h2>The SPRINT team</h2></div>
+    <div class="grid three">
+      <div class="person has-photo"><div class="avatar" data-photo="assets/people/casey-moler.jpg">CM</div><div><span class="yr">Physical therapist</span><b>Casey Moler, PT, DPT, OCS, ATC</b><span>Physical therapist and a PhD student in Kinesiology in Chris's lab at UVA. Casey earned her DPT at Virginia Commonwealth University and completed an orthopaedic residency at UVA Health. That's Casey in SPRINT's home exercise videos.</span><span class="links"><a href="mentoring.html">Lab profile</a></span></div></div>
+      <div class="person has-photo"><div class="avatar" data-photo="assets/people/ian-whitney.jpg">IW</div><div><span class="yr">Physical therapist</span><b>Ian Whitney, PT, DPT, OCS</b><span>Physical therapist at UVA Health. Ian earned his DPT at Shenandoah University and completed an orthopaedic residency at UVA Health.</span><span class="links"><a href="https://www.linkedin.com/in/ian-whitney-pt-dpt-ocs-875524154/" rel="noopener">LinkedIn</a></span></div></div>
+      <div class="person has-photo"><div class="avatar" data-photo="assets/headshot.jpg">CK</div><div><span class="yr">Program director</span><b>Chris Kuenze, PhD, ATC, FNATA</b><span>Associate Professor of Kinesiology at UVA. Chris studies recovery after ACL reconstruction and built SPRINT to bring that work into care.</span></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
   <div class="wrap">
     <div class="sec-head"><div class="eyebrow">Questions</div><h2>Frequently asked questions</h2></div>
     <div class="faq">
-      <details><summary>How do I sign up?</summary><p>Complete the <a href="https://virginiahsd.co1.qualtrics.com/jfe/form/SV_bdyzgckcOewXaqa" rel="noopener">interest form</a>. A program representative will contact you within two business days to talk about joining. Clinicians with a good candidate can email <a href="mailto:SPRINT@virginia.edu">SPRINT@virginia.edu</a>.</p></details>
+      <details><summary>How do I sign up?</summary><p>Complete the <a href="https://virginiahsd.co1.qualtrics.com/jfe/form/SV_bdyzgckcOewXaqa" rel="noopener">interest form</a>. A program representative will contact you within two business days to talk about joining. Clinicians with a good candidate can email <a href="mailto:SPRINT@virginia.edu">SPRINT@virginia.edu</a> or see the <a href="sprint-referral.html">referral toolkit</a>.</p></details>
       <details><summary>Why does SPRINT cost money?</summary><p>The program fee helps cover personnel, equipment, and facility costs that keep SPRINT running. Financial assistance is available for participants with demonstrated financial need. Email <a href="mailto:SPRINT@virginia.edu">SPRINT@virginia.edu</a> with questions.</p></details>
       <details><summary>Can I use my HSA or FSA?</summary><p>We can provide documentation that you can submit to your health savings account (HSA) or flexible spending account (FSA) for reimbursement. Check with your plan about what it covers.</p></details>
       <details><summary>Can you help me plan my return to practice and games?</summary><p>Yes. Beyond the core program, we offer added services to help you plan your return to practice and competition. Email <a href="mailto:SPRINT@virginia.edu">SPRINT@virginia.edu</a> to ask about them.</p></details>
@@ -132,7 +236,7 @@
   </div>
 </section>
 
-<section class="band" id="instagram">
+<section class="band alt" id="instagram">
   <div class="wrap">
     <div class="sec-head"><div class="eyebrow">Follow along</div><h2>SPRINT on Instagram</h2></div>
     <div class="insta-grid" id="instaGrid" data-feed="https://feeds.behold.so/eifJKlOf7CvHv5jXhKsS" hidden></div>
@@ -159,13 +263,14 @@
 })();
 </script>
 
-<section class="band alt">
+<section class="band">
   <div class="wrap grid two">
     <div class="project">
       <span class="tag">Contact</span>
       <h3>Questions about SPRINT</h3>
       <p><a href="mailto:SPRINT@virginia.edu">SPRINT@virginia.edu</a> · (434) 924-1451</p>
       <p>Program director: Chris Kuenze, PhD, ATC, FNATA</p>
+      <p>Clinicians: <a href="sprint-referral.html">referral toolkit and printable handout</a></p>
       <p>Instagram: <a href="https://www.instagram.com/sprint_uva/" rel="noopener">@sprint_uva</a></p>
     </div>
     <div class="project">
@@ -197,6 +302,6 @@
     <p class="fine">© <span data-year>2026</span> Christopher Kuenze. This is a personal website. Views expressed here are my own and do not represent the University of Virginia. Last updated <span data-updated>November 2026</span>. <a class="ynwa" href="https://www.youtube.com/watch?v=YhqiSO_UFxg" rel="noopener">You'll Never Walk Alone</a></p>
   </div>
 </footer>
-<script src="assets/site.js"></script>
+<script src="assets/site.js?v=20261224"></script>
 </body>
 </html>
