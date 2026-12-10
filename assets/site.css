@@ -441,3 +441,8 @@ button.chip:hover{color:var(--accent)}
 .sprint-feature .sf-text > p{margin:0 0 12px}.sprint-feature .btns{margin-top:18px}
 
 .plain-list{margin:12px 0 0;padding-left:1.2em;display:grid;gap:10px}.plain-list li{line-height:1.55}.plain-list li::marker{color:var(--accent)}.plain-list b{color:var(--ink)}
+
+.person .creds{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:2px;font-size:.84rem;color:var(--muted)}
+.person .creds li{padding-left:12px;position:relative}
+.person .creds li::before{content:"";position:absolute;left:0;top:.6em;width:5px;height:5px;border-radius:50%;background:var(--accent)}
+.person .bio{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--line);font-size:.9rem;color:var(--ink);line-height:1.5}
