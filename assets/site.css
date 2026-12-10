@@ -451,3 +451,5 @@ button.chip:hover{color:var(--accent)}
 .pub .am{grid-column:3;grid-row:1 / span 4;align-self:start;padding:4px}
 .pub .am:has(.altmetric-hidden){display:none}
 .pub.has-am:has(.altmetric-hidden){grid-template-columns:3.2em minmax(0,1fr)}
+
+.pub h3{text-wrap:pretty}
