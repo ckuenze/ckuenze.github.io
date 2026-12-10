@@ -19,6 +19,7 @@
   function authorsHtml(a) {
     return esc(a).replace(/(Kuenze CM?)([†*‡]*)/g, '<strong>$1$2</strong>');
   }
+  const AM_MIN = 20; // Altmetric Attention Score needed to show a badge (20+ is roughly the top 5% of research Altmetric tracks)
   function pubHtml(p, opts = {}) {
     const link = p.doi ? `https://doi.org/${p.doi}` : p.pmid ? `https://pubmed.ncbi.nlm.nih.gov/${p.pmid}/` : '';
     const title = link ? `<a href="${esc(link)}" rel="noopener">${esc(p.title)}</a>` : esc(p.title);
@@ -29,7 +30,9 @@
     if (p.pmcid) chips.push(`<a class="chip" href="https://www.ncbi.nlm.nih.gov/pmc/articles/${esc(p.pmcid)}/" rel="noopener">Free full text</a>`);
     if (p.traineeFirst) chips.push('<span class="chip" title="First author was a trainee">Trainee-led</span>');
     if (opts.copy) chips.push(`<button type="button" class="chip copy-cite" data-n="${p.n}" title="Copy this citation">Copy citation</button>`, `<button type="button" class="chip dl-cite" data-n="${p.n}" title="Download this citation for Zotero, EndNote, or Mendeley">Download .ris</button>`);
-    return `<article class="pub"><div class="num">${opts.noNum ? '' : p.n}</div><div><h3>${title}</h3></div>`
+    // Altmetric donut, shown only when the paper's Attention Score reaches AM_MIN (free researcher badge; embed.js loads on the publications page)
+    const am = opts.copy && p.doi ? `<div class="am"><span class="altmetric-embed" data-badge-type="donut" data-badge-popover="left" data-hide-less-than="${AM_MIN}" data-doi="${esc(p.doi)}"></span></div>` : '';
+    return `<article class="pub${am ? ' has-am' : ''}"><div class="num">${opts.noNum ? '' : p.n}</div><div><h3>${title}</h3></div>${am}`
       + `<div class="au">${authorsHtml(p.authors)}</div>`
       + `<div class="src"><em>${esc(p.journal)}</em> ${esc(p.year || '')}</div><div class="meta">${chips.join('')}</div></article>`;
   }
@@ -96,6 +99,12 @@
       const f = [fT?.checked && 'trainee', fS?.checked && 'senior', fO?.checked && 'open'].filter(Boolean); if (f.length) u.set('f', f.join(','));
       return location.pathname + (u.toString() ? '?' + u : '');
     }
+    // load Altmetric's badge script once, then ask it to draw badges after each re-render
+    let amReady = null;
+    function amInit() {
+      if (!amReady) amReady = new Promise(res => { const s = document.createElement('script'); s.src = 'https://embed.altmetric.com/assets/embed.js'; s.async = true; s.onload = res; document.head.appendChild(s); });
+      amReady.then(() => { if (window._altmetric_embed_init) window._altmetric_embed_init(list); });
+    }
     function render() {
       const terms = q.value.toLowerCase().split(/\s+/).filter(Boolean);
       let ps = d.pubs.filter(p => (!topic || p.topics.includes(topic)) &&
@@ -111,6 +120,7 @@
         for (const p of ps) { if (p.year !== yr) { yr = p.year; html += `<h2 class="yearhead">${esc(yr)}</h2>`; } html += pubHtml(p, { copy: true }); }
         list.innerHTML = html;
       } else list.innerHTML = ps.map(p => pubHtml(p, { copy: true })).join('');
+      amInit();
     }
     const flash = (btn, msg) => { const t = btn.textContent; btn.textContent = msg; setTimeout(() => { btn.textContent = t; }, 1600); };
     const copy = (text, btn) => (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(() => flash(btn, 'Copied'), () => flash(btn, 'Copy failed'));

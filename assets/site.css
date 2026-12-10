@@ -446,3 +446,8 @@ button.chip:hover{color:var(--accent)}
 .person .creds li{padding-left:12px;position:relative}
 .person .creds li::before{content:"";position:absolute;left:0;top:.6em;width:5px;height:5px;border-radius:50%;background:var(--accent)}
 .person .bio{margin:8px 0 0;padding-top:8px;border-top:1px solid var(--line);font-size:.9rem;color:var(--ink);line-height:1.5}
+
+.pub.has-am{grid-template-columns:3.2em minmax(0,1fr) auto}
+.pub .am{grid-column:3;grid-row:1 / span 4;align-self:start;padding:4px}
+.pub .am:has(.altmetric-hidden){display:none}
+.pub.has-am:has(.altmetric-hidden){grid-template-columns:3.2em minmax(0,1fr)}
